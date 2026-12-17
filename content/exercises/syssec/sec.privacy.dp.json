@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sec.privacy.dp.estimate",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Same coin-flip survey. 2000 people answer, 900 say \"yes\". Estimate the true fraction $\\pi = 2q - \\tfrac12$ as a decimal.",
+    "answer": "0.4",
+    "hints": [
+      "$q$ là tỉ lệ \"có\" quan sát được.",
+      "$900/2000 = 0.45$.",
+      "$2 \\cdot 0.45 - 0.5$."
+    ],
+    "solution": "$0.9 - 0.5 = 0.4$."
+  },
+  {
+    "id": "sec.privacy.dp.laplace-scale",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "You release the **average** salary of 500 people, each clipped to $[0, 100]$ (million VND), where changing one person's record keeps the count fixed. With $\\varepsilon = 0.1$, what Laplace scale $b$ is needed?",
+    "answer": "2",
+    "hints": [
+      "Một người đổi **tổng** tối đa 100.",
+      "Đổi trung bình tối đa $100/500 = 0.2$.",
+      "$b = \\Delta f/\\varepsilon$."
+    ],
+    "solution": "$0.2 / 0.1 = 2$ (triệu đồng)."
+  },
+  {
+    "id": "sec.privacy.dp.composition",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Your total budget is $\\varepsilon = 1$. Each daily report uses $\\varepsilon = 0.05$. After how many days is the budget used up (basic composition)?",
+    "answer": "20",
+    "hints": [
+      "$\\varepsilon$ cộng dồn.",
+      "$n \\cdot 0.05 = 1$.",
+      "Giải $n$."
+    ],
+    "solution": "20 ngày. Sau đó phải dừng, hoặc thừa nhận lời hứa đã yếu đi."
+  },
+  {
+    "id": "sec.privacy.dp.sensitivity-max",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Which query has sensitivity that does **not** shrink or stay small as the dataset grows, so Laplace noise ruins it?",
+    "options": [
+      "The fraction of smokers",
+      "The maximum salary (no clipping)",
+      "The average age, clipped to 0–120",
+      "The number of people over 60"
+    ],
+    "answer": 1,
+    "hints": [
+      "Với mỗi câu hỏi, một người đổi kết quả nhiều nhất bao nhiêu?",
+      "Thêm một tỉ phú vào làng.",
+      "Không có chặn trên thì $\\Delta f$ vô hạn."
+    ],
+    "solution": "Một người có thể đẩy maximum lên tùy ý, nên $\\Delta f = \\infty$. Đếm: $\\Delta = 1$. Tỉ lệ và trung bình đã chặn: $\\Delta \\propto 1/n$."
+  },
+  {
+    "id": "sec.privacy.dp.averaging",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if a server adds fresh $\\varepsilon$-DP noise each time, an analyst may repeat the same query 10,000 times with no loss of privacy.",
+    "answer": false,
+    "reasons": [
+      "It is true if the noise is Laplace.",
+      "It is true: each answer is private.",
+      "Averaging removes the noise; composition says the total is only $10{,}000\\,\\varepsilon$-DP, which is no promise at all.",
+      "It is false because the server would be too slow."
+    ],
+    "reason": 2,
+    "hints": [
+      "Trung bình của nhiều nhiễu độc lập tiến về đâu?",
+      "Sai số giảm theo $1/\\sqrt{n}$.",
+      "Cộng $\\varepsilon$."
+    ],
+    "solution": "**False.** Trung bình 10.000 lần giảm nhiễu 100 lần. Cách sửa: trả lại **cùng** một câu trả lời đã nhiễu (cache)."
+  },
+  {
+    "id": "sec.privacy.dp.epsilon-meaning",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A mechanism is $\\varepsilon$-DP with $\\varepsilon = \\ln 2$. Before seeing the output, an attacker believes you are in the data with odds 1:1. What are the largest odds he can have afterwards?",
+    "options": [
+      "$\\ln 2$ : 1",
+      "2:1",
+      "4:1",
+      "1:1"
+    ],
+    "answer": 1,
+    "hints": [
+      "Bayes dạng odds: posterior odds = prior odds × likelihood ratio.",
+      "Likelihood ratio bị chặn bởi $e^\\varepsilon$.",
+      "$e^{\\ln 2} = 2$."
+    ],
+    "solution": "Tỉ lệ khả dĩ tối đa là $e^\\varepsilon = 2$, nên odds tối đa 2:1, tức niềm tin từ 50% lên không quá 66,7%."
+  },
+  {
+    "id": "sec.privacy.dp.laplace-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that $M(D) = f(D) + \\text{Lap}(\\Delta f/\\varepsilon)$ is $\\varepsilon$-differentially private, by bounding the ratio of output densities at any point $y$.",
+    "rubric": [
+      "Writes both densities: $\\frac{1}{2b} e^{-|y - f(D)|/b}$ and the same with $D'$.",
+      "Forms the ratio $\\exp\\big((|y - f(D')| - |y - f(D)|)/b\\big)$.",
+      "Applies the triangle inequality: the numerator is at most $|f(D) - f(D')| \\le \\Delta f$.",
+      "Substitutes $b = \\Delta f/\\varepsilon$ to get $e^\\varepsilon$, then integrates over $S$."
+    ],
+    "hints": [
+      "Viết mật độ của $M(D)$ tại $y$.",
+      "Lấy tỉ số, hằng số $1/2b$ triệt tiêu.",
+      "$|u| - |v| \\le |u - v|$."
+    ],
+    "solution": "Với $b = \\Delta f/\\varepsilon$: $\\frac{p_D(y)}{p_{D'}(y)} = \\exp\\left(\\frac{|y - f(D')| - |y - f(D)|}{b}\\right) \\le \\exp\\left(\\frac{|f(D) - f(D')|}{b}\\right) \\le \\exp(\\Delta f/b) = e^\\varepsilon$, dùng bất đẳng thức tam giác. Tích phân trên $S$: $\\Pr[M(D) \\in S] = \\int_S p_D \\le e^\\varepsilon \\int_S p_{D'} = e^\\varepsilon \\Pr[M(D') \\in S]$. ∎"
+  }
+]

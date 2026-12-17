@@ -1,0 +1,95 @@
+---
+id: sec.os.isolation
+track: syssec
+chapter: os-security
+title: "Isolation — syscalls, containers, and races"
+minutes: 10
+prerequisites: [sec.mem.exploitation]
+researchBridge: "Mỗi lần bạn mở một tab trình duyệt hay chạy một Docker container, kernel đang thực thi đúng các ranh giới trong lesson này. Lỗi runC CVE-2019-5736 cho container ghi đè binary trên máy chủ."
+flashcards:
+  - front: "Why is the syscall interface the boundary that matters?"
+    back: "User code can touch the outside world only through syscalls, so whatever the kernel allows there is the attack surface."
+  - front: "Container versus VM?"
+    back: "Containers share the host kernel (namespaces + cgroups); VMs have their own kernel behind a hypervisor."
+  - front: "What is TOCTOU?"
+    back: "Time-of-check to time-of-use: the world changes between the permission check and the action."
+  - front: "Principle of least privilege?"
+    back: "Give each component only the rights it needs, so a bug in it yields little."
+  - front: "What does seccomp do?"
+    back: "Restricts which syscalls a process may make, shrinking the kernel attack surface."
+---
+
+<Why>
+
+**Puzzle.** Một chương trình chạy quyền root kiểm tra rất cẩn thận: "file này có thuộc về người dùng không?" Có. Rồi nó mở file và ghi vào. Kẻ tấn công vẫn ghi đè được `/etc/passwd`. Kiểm tra đúng, mở đúng tên file. Sai ở đâu?
+
+Sai ở **khoảng thời gian** giữa hai dòng code. Cách ly không chỉ là xây tường, mà còn là bảo đảm không ai đổi bức tường trong lúc bạn quay lưng.
+
+</Why>
+
+<Intuition>
+
+Hãy nghĩ tới một ngân hàng. Khách (user mode) không được vào kho; họ điền phiếu (<Term en="syscall">syscall</Term>) đưa qua quầy cho nhân viên (kernel). Kẻ trộm có hai đường: lừa nhân viên bằng phiếu dị dạng, hoặc đổi phiếu sau khi nhân viên đã duyệt.
+
+Các lớp cách ly xếp từ nhẹ tới nặng:
+
+- **Process:** bộ nhớ riêng, chung kernel.
+- **Container:** thêm namespaces (chỉ thấy file, mạng, tiến trình của mình) và cgroups (giới hạn tài nguyên). Vẫn **chung kernel**.
+- **VM:** kernel riêng, chỉ nói chuyện với hypervisor qua giao diện hẹp hơn nhiều.
+
+Vậy một lỗi kernel đủ để thoát khỏi mọi container trên máy, nhưng không đủ để thoát khỏi VM. Đó là lý do cloud chạy code của khách lạ trong microVM như Firecracker.
+
+</Intuition>
+
+<Definition title="Reference monitor">
+
+Access decisions must go through a mechanism that is
+1. **always invoked** (complete mediation),
+2. **tamper-proof**, and
+3. small enough to be **verified**.
+
+A <Term en="TOCTOU">TOCTOU</Term> bug violates (1): the check is made on one object and the use happens on another.
+
+</Definition>
+
+<Example title="winning the race">
+
+```
+if (access("/tmp/report", W_OK) == 0) {   // check, as the user
+    fd = open("/tmp/report", O_WRONLY);   // use, as root
+    write(fd, data, len);
+}
+```
+
+**Step 1 — prepare.** Kẻ tấn công tạo `/tmp/report` là file của mình. `access` trả lời "được".
+
+**Step 2 — swap.** Giữa hai dòng, hắn thay file bằng symbolic link trỏ tới `/etc/passwd`. `open` đi theo link với quyền root.
+
+**Step 3 — the odds.** Khe hở chỉ vài micro giây, giả sử trúng $1/1000$. Hắn thử 3000 lần: xác suất trượt hết là $(0.999)^{3000} \approx e^{-3} \approx 5\%$. Vậy **95%** thành công trong vài giây.
+
+**Step 4 — the fix.** Đừng hỏi về **tên**, hãy hỏi về **đối tượng đã mở**: mở file trước (với `O_NOFOLLOW`), rồi `fstat(fd)`. Tốt hơn nữa: hạ quyền xuống người dùng trước khi `open`, để kernel tự kiểm tra.
+
+</Example>
+
+**Aha:** smart contract có đúng lỗi này. Kiểm tra số dư, gọi ra ngoài, rồi mới trừ số dư: thế giới thay đổi giữa check và use. Tên của nó ở đó là reentrancy.
+
+**Reading a sample paper.** Với paper về <Term en="sandbox">sandbox</Term> hay container escape: ranh giới nào được bảo vệ (process, container, VM)? Kernel có nằm trong trusted base không? Bao nhiêu syscall còn mở? Overhead đo bằng tác vụ I/O hay chỉ CPU?
+
+<Pitfalls>
+
+- **Coi container là ranh giới bảo mật ngang VM.** Chạy `--privileged` hay mount `docker.sock` vào container thì gần như trao luôn quyền root của máy chủ.
+- **Nghĩ "khe hở quá nhỏ để trúng".** Kẻ tấn công thử hàng nghìn lần, và còn biết cách kéo dài khe hở bằng thư mục lồng sâu hay hệ thống tải nặng.
+- **Root trong container là vô hại.** Không có user namespace thì đó chính là uid 0 của host.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Syscall là quầy giao dịch; thu hẹp nó (seccomp) là thu hẹp bề mặt tấn công.
+- Container chung kernel, VM thì không.
+- TOCTOU: kiểm tra một thứ, dùng một thứ khác.
+- Khe hở nhỏ vẫn thua khi được thử nhiều lần.
+
+</Summary>

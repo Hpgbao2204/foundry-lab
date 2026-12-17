@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sec.mlsec.attacks.score-drop",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Linear model with $w = (1, -2, 4, -3)$. Each input coordinate may change by at most $\\varepsilon = 0.1$. By how much can the attacker lower the score $w \\cdot x$?",
+    "answer": "1",
+    "hints": [
+      "Mỗi tọa độ đóng góp $\\varepsilon |w_i|$.",
+      "$\\|w\\|_1 = 1 + 2 + 4 + 3$.",
+      "Nhân với $0.1$."
+    ],
+    "solution": "$0.1 \\cdot 10 = 1$."
+  },
+  {
+    "id": "sec.mlsec.attacks.min-eps",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Same $w = (1, -2, 4, -3)$, and the current score is $0.5$ (class changes at 0). What is the smallest $\\varepsilon$ that brings the score to exactly 0?",
+    "answer": "0.05",
+    "hints": [
+      "$\\varepsilon \\|w\\|_1 = 0.5$.",
+      "$\\|w\\|_1 = 10$.",
+      "Chia."
+    ],
+    "solution": "$0.5/10 = 0.05$."
+  },
+  {
+    "id": "sec.mlsec.attacks.dimension",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A model has $d = 10{,}000$ input coordinates, all with $|w_i| = 0.02$. The score margin is $2$. What $\\varepsilon$ per coordinate flips the decision?",
+    "answer": "0.01",
+    "hints": [
+      "$\\|w\\|_1 = 10{,}000 \\cdot 0.02$.",
+      "$= 200$.",
+      "$2/200$."
+    ],
+    "solution": "$0.01$: mỗi pixel đổi 1%. Với $d = 100$ và cùng $|w_i|$, cần $\\varepsilon = 1$. Chiều cao là bạn của kẻ tấn công."
+  },
+  {
+    "id": "sec.mlsec.attacks.agent-design",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "An email assistant reads your inbox, summarizes it, and can send emails. Which single change removes the most risk from injected instructions inside an email?",
+    "options": [
+      "Add \"ignore malicious instructions\" to the system prompt",
+      "Require your confirmation before any email is sent",
+      "Block emails containing the word \"ignore\"",
+      "Use a bigger model"
+    ],
+    "answer": 1,
+    "hints": [
+      "Giả sử model **đã bị lừa**. Điều gì ngăn được thiệt hại?",
+      "Kiểm soát nằm ngoài model thì mạnh hơn.",
+      "Ba thứ nguy hiểm: dữ liệu riêng, nội dung lạ, đường gửi ra."
+    ],
+    "solution": "Xác nhận của người dùng cắt đường gửi ra, đúng cả khi model bị lừa hoàn toàn. Ba cách kia đều trông vào việc model không bị lừa."
+  },
+  {
+    "id": "sec.mlsec.attacks.backdoor",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A backdoored traffic-sign model is 99% accurate on your clean test set, but reads every stop sign with a yellow sticker as \"speed limit 80\". Why did testing miss it?",
+    "options": [
+      "The test set was too small for 99%",
+      "Accuracy is always wrong for images",
+      "The trigger never appears in the test set, so clean accuracy says nothing about it",
+      "The model overfits"
+    ],
+    "answer": 2,
+    "hints": [
+      "Backdoor hoạt động khi nào?",
+      "Test set có ảnh dán nhãn vàng không?",
+      "Giống under-constrained circuit: test chỉ thử trường hợp trung thực."
+    ],
+    "solution": "Backdoor được thiết kế để im lặng trên dữ liệu sạch. Test hành vi bình thường không chứng minh được sự vắng mặt của hành vi ẩn."
+  },
+  {
+    "id": "sec.mlsec.attacks.gradient-mask",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: a defense that makes gradients zero or noisy, so FGSM and PGD fail, has made the model robust.",
+    "answer": false,
+    "reasons": [
+      "It is true for linear models.",
+      "The wrong region still exists; attackers reach it by transfer from another model or by estimating gradients from queries.",
+      "It is false because gradients cannot be zero.",
+      "It is true: no gradient, no attack."
+    ],
+    "reason": 1,
+    "hints": [
+      "Gradient là **công cụ** tìm lỗi hay chính là lỗi?",
+      "Tắt đèn có làm cái hố biến mất không?",
+      "Transfer attack và query attack."
+    ],
+    "solution": "**False.** Đây là gradient masking. Hố vẫn ở đó, chỉ khó nhìn hơn bằng một loại đèn."
+  },
+  {
+    "id": "sec.mlsec.attacks.linf-optimal",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "For a linear score $s(x) = w \\cdot x + b$, prove that among all $\\delta$ with $\\|\\delta\\|_\\infty \\le \\varepsilon$, the choice $\\delta = -\\varepsilon\\, \\text{sign}(w)$ lowers the score the most, and that the drop is $\\varepsilon \\|w\\|_1$.",
+    "rubric": [
+      "Writes $s(x + \\delta) - s(x) = \\sum_i w_i \\delta_i$.",
+      "Lower bound per coordinate: $w_i \\delta_i \\ge -|w_i|\\,|\\delta_i| \\ge -\\varepsilon |w_i|$.",
+      "Sums to get $\\ge -\\varepsilon \\|w\\|_1$ for every allowed $\\delta$.",
+      "Shows $\\delta_i = -\\varepsilon\\, \\text{sign}(w_i)$ reaches equality."
+    ],
+    "hints": [
+      "Sự thay đổi điểm số chỉ phụ thuộc $w \\cdot \\delta$.",
+      "Các tọa độ độc lập, tối ưu từng cái.",
+      "Chứng minh chặn dưới rồi chỉ ra dấu bằng."
+    ],
+    "solution": "$s(x+\\delta) - s(x) = \\sum_i w_i\\delta_i$. Với $|\\delta_i| \\le \\varepsilon$: $w_i \\delta_i \\ge -|w_i||\\delta_i| \\ge -\\varepsilon|w_i|$, cộng lại $\\ge -\\varepsilon\\|w\\|_1$. Lấy $\\delta_i = -\\varepsilon\\,\\text{sign}(w_i)$ thì $w_i\\delta_i = -\\varepsilon|w_i|$, đạt dấu bằng. Vậy mức giảm tối đa đúng bằng $\\varepsilon \\|w\\|_1$. ∎"
+  }
+]

@@ -1,0 +1,84 @@
+---
+id: sec.web.origins
+track: syssec
+chapter: web-security
+title: "Web security — origins, XSS, CSRF"
+minutes: 8
+prerequisites: [sec.os.isolation]
+researchBridge: "Giao diện dApp là trang web: một đoạn script bị chèn có thể đổi địa chỉ ví nhận tiền ngay trước khi bạn ký. Vụ BadgerDAO 2021 mất khoảng 120 triệu đô theo cách đó, contract không hề có lỗi."
+flashcards:
+  - front: "What defines an origin?"
+    back: "Scheme, host, and port, all three equal."
+  - front: "XSS in one line?"
+    back: "Attacker's script runs inside the victim site's origin, so it can do everything the user can."
+  - front: "CSRF in one line?"
+    back: "Another site makes the victim's browser send a request with the victim's cookies attached."
+  - front: "Why can't a CSRF attacker read the response?"
+    back: "The same-origin policy blocks reading; the damage is the side effect of the request."
+  - front: "Main defense for each?"
+    back: "XSS: context-aware output encoding plus CSP. CSRF: SameSite cookies plus an unguessable token."
+---
+
+<Why>
+
+**Puzzle.** Bạn đang đăng nhập ngân hàng ở tab 1. Tab 2 mở một trang ảnh mèo. Trang mèo không đọc được mật khẩu, không đọc được cookie, không đọc được số dư. Vậy mà tiền vẫn bị chuyển đi. Trang mèo đã làm gì?
+
+Nó không cần **đọc** gì cả. Nó chỉ nhờ trình duyệt của bạn **gửi** một yêu cầu, và trình duyệt tử tế gắn cookie vào giúp.
+
+</Why>
+
+<Intuition>
+
+Trình duyệt là một hệ điều hành chạy code của hàng trăm người lạ. Ranh giới của nó là **origin**: bộ ba (scheme, host, port). <Term en="same-origin policy">Same-origin policy</Term> nói: script chỉ được **đọc** những gì cùng origin.
+
+Hai lỗi kinh điển là hai cách lách luật này:
+
+- <Term en="XSS">XSS</Term>: kẻ tấn công **lọt vào trong** origin. Bình luận chứa `<script>` được in thẳng ra trang, nên script đó mang danh nghĩa của trang.
+- <Term en="CSRF">CSRF</Term>: kẻ tấn công **đứng ngoài** nhưng gửi được yêu cầu. Luật cấm đọc, không cấm gửi.
+
+</Intuition>
+
+<Definition title="Same-origin policy">
+
+Two URLs have the same origin iff their scheme, host and port are all equal. A script from origin $O$ may read documents, storage and responses of origin $O$ only, unless the other origin opts in (CORS). **Sending** simple cross-origin requests is allowed, and cookies follow the rules of their `SameSite` attribute.
+
+</Definition>
+
+<Example title="one comment box, four contexts">
+
+Trang in lại tên người dùng ở bốn chỗ. Nhập `"><img src=x onerror=steal()>`.
+
+**Step 1 — HTML text.** `<p>Hi NAME</p>`: phải đổi `<` thành `&lt;`.
+
+**Step 2 — attribute.** `<input value="NAME">`: dấu `"` đóng thuộc tính sớm, nên phải đổi cả `"` thành `&quot;`.
+
+**Step 3 — JavaScript string.** `var n = "NAME";`: ở đây HTML-encode là sai chỗ; cần escape kiểu JavaScript, tốt nhất là truyền qua `data-` attribute.
+
+**Step 4 — URL.** `<a href="NAME">`: encode đầy đủ vẫn thua `javascript:steal()`. Phải kiểm tra scheme.
+
+**Step 5 — second line.** Content Security Policy `script-src 'self'` bảo trình duyệt: script inline không chạy, dù có lọt vào. Lớp này cứu bạn khi lớp trên sót một chỗ.
+
+</Example>
+
+**Aha:** XSS, SQL injection, tràn bộ đệm và prompt injection là **một** lỗi: dữ liệu và lệnh đi chung một kênh, và có lúc dữ liệu bị hiểu thành lệnh. Cách chữa tận gốc luôn là tách kênh: prepared statement cho SQL, DEP cho bộ nhớ. Với LLM, chưa ai biết cách tách sạch.
+
+**Reading a sample paper.** Nhiều paper web là measurement: crawl 100.000 trang đầu bảng xếp hạng. Hãy hỏi: có đăng nhập không (phần lớn lỗi nằm sau đăng nhập), có đi sâu hơn trang chủ không, và phát hiện được xác nhận thế nào?
+
+<Pitfalls>
+
+- **Lọc bằng danh sách đen.** Chặn `<script>` thì còn `<img onerror>`, `<svg onload>` và hàng trăm cách khác. Encode theo ngữ cảnh, đừng lọc.
+- **Tưởng HTTPS chống được XSS hay CSRF.** HTTPS bảo vệ đường truyền, còn hai lỗi này nằm ở hai đầu.
+- **Dùng CORS để "chống CSRF".** CORS **nới** luật đọc. Nó không chặn một form POST đơn giản.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Origin = scheme + host + port; luật cấm đọc chéo, không cấm gửi chéo.
+- XSS chạy bên trong origin; CSRF gửi từ bên ngoài.
+- Encode theo ngữ cảnh, thêm CSP; SameSite và token chống CSRF.
+- Mọi injection là dữ liệu bị hiểu thành lệnh.
+
+</Summary>

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "sec.read.papers.precision",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A detector has TPR 100% and FPR 0.1%. Each day there are 10 attacks among 100,010 events. How many **false** alarms per day do you expect?",
+    "answer": "100",
+    "hints": [
+      "Có bao nhiêu sự kiện sạch?",
+      "$100{,}010 - 10 = 100{,}000$.",
+      "$0.1\\% = 1/1000$."
+    ],
+    "solution": "$100{,}000 / 1000 = 100$ báo động giả, so với 10 cái thật: precision $10/110 \\approx 9\\%$."
+  },
+  {
+    "id": "sec.read.papers.needed-fpr",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "1,000,000 clean files and 100 malicious ones per day; TPR is 100%. At most how many false alarms per day give a precision of at least 50%?",
+    "answer": "100",
+    "hints": [
+      "Precision = đúng / (đúng + giả).",
+      "$100/(100 + F) \\ge 1/2$.",
+      "Giải ra $F$."
+    ],
+    "solution": "$F \\le 100$, tức FPR $\\le 0.01\\%$. Yêu cầu khắt khe hơn 1% tới 100 lần."
+  },
+  {
+    "id": "sec.read.papers.paper-type",
+    "level": "A",
+    "type": "multiple-choice",
+    "prompt": "\"We scanned the entire IPv4 space weekly for 14 months and report how quickly administrators patched the bug.\" What type of paper is this?",
+    "options": [
+      "SoK",
+      "Defense paper",
+      "Measurement study",
+      "Attack paper"
+    ],
+    "answer": 2,
+    "hints": [
+      "Họ có đề xuất hệ thống hay tấn công mới không?",
+      "Họ quan sát thế giới thật trong thời gian dài.",
+      "Đóng góp là dữ liệu và phân tích."
+    ],
+    "solution": "Measurement study. Câu hỏi phản biện phù hợp: cách quét có thiên lệch không, và có xử lý đạo đức (opt-out, tải nhẹ) không."
+  },
+  {
+    "id": "sec.read.papers.weak-defense",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A defense paper reports: \"Our tool stops 100% of the 40 public exploits.\" What is the sharpest question to ask?",
+    "options": [
+      "Why only 40 and not 50 exploits?",
+      "Which CPU was used?",
+      "Can an attacker who knows the defense rewrite the exploit to avoid it?",
+      "Is the code written in Rust?"
+    ],
+    "answer": 2,
+    "hints": [
+      "40 exploit đó viết trước hay sau khi có defense?",
+      "Kẻ tấn công thật sẽ thích nghi.",
+      "Từ khóa: adaptive attacker."
+    ],
+    "solution": "Exploit cũ không biết defense tồn tại nên chặn được chúng chưa nói lên nhiều. Defense phải được thử trước kẻ tấn công **thích nghi**."
+  },
+  {
+    "id": "sec.read.papers.root-needed",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: an attack that needs administrator rights on the victim's machine is never interesting.",
+    "answer": false,
+    "reasons": [
+      "It is false because every attack needs root.",
+      "It is never interesting: the attacker already won.",
+      "It is interesting because admins are rare.",
+      "It matters when administrators are outside the trusted base, as with TEEs, or when it survives reinstalling or crosses a VM boundary."
+    ],
+    "reason": 3,
+    "hints": [
+      "\"Thắng\" nghĩa là gì phụ thuộc vào threat model.",
+      "TEE hứa bảo vệ trước ai?",
+      "Root trong máy ảo có nghĩa là root trên máy chủ không?"
+    ],
+    "solution": "**False.** SGX hứa chống lại chính hệ điều hành, nên attack từ root phá đúng lời hứa đó. Root trong VM thoát ra host cũng vậy. Luôn hỏi: ranh giới nào vừa bị vượt qua?"
+  },
+  {
+    "id": "sec.read.papers.threat-write",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Write a five-line review note (Problem / Threat model / Key idea / Evaluation / Weakness) for this imaginary abstract: \"BridgeGuard monitors cross-chain messages and pauses a bridge when a withdrawal has no matching deposit. On 12 historical bridge hacks it detects 11, with 2 false alarms per week and 4 s median delay.\"",
+    "rubric": [
+      "Problem: unbacked withdrawals on bridges, stated in one sentence.",
+      "Threat model: names what the attacker controls and notes that the monitor's own nodes and its view of both chains are trusted.",
+      "Key idea: the invariant \"each withdrawal matches a deposit\" checked online.",
+      "Evaluation: 12 historical cases, false alarms per week, delay; mentions the one miss.",
+      "Weakness: at least one sharp point, such as adaptive attackers, 4 s versus single-transaction hacks, pausing as a denial of service, or a tiny sample."
+    ],
+    "hints": [
+      "Viết mỗi mục đúng một câu.",
+      "Threat model: cái gì phải trung thực để BridgeGuard hoạt động?",
+      "Weakness: hack xong trong một transaction thì 4 giây có kịp không?"
+    ],
+    "solution": "**Problem:** tiền bị rút khỏi bridge mà không có khoản nạp tương ứng. **Threat model:** kẻ tấn công lừa được contract hoặc chiếm khóa validator; node giám sát và dữ liệu hai chain được tin. **Key idea:** kiểm tra online bất biến \"mỗi lần rút khớp một lần nạp\". **Evaluation:** 11/12 hack lịch sử, 2 báo nhầm mỗi tuần, trễ 4 s. **Weakness:** hack gói trong một transaction đã xong trước 4 s; kẻ tấn công có thể cố tình gây báo động để dừng bridge; 12 mẫu là rất ít và tác giả đã biết trước chúng."
+  }
+]

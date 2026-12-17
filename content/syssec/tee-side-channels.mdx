@@ -1,0 +1,85 @@
+---
+id: sec.hw.tee-side-channels
+track: syssec
+chapter: hardware-tee
+title: "TEEs and side channels — when the hardware whispers"
+minutes: 10
+prerequisites: [sec.os.isolation]
+researchBridge: "Intel SGX/TDX, AMD SEV-SNP và AWS Nitro Enclaves hứa bảo vệ dữ liệu kể cả khi nhà cung cấp cloud có ác ý. Nhiều dự án blockchain và confidential AI đặt cược vào lời hứa đó."
+flashcards:
+  - front: "What does a TEE promise?"
+    back: "Code and data in the enclave stay confidential and unmodified even if the OS or cloud operator is malicious."
+  - front: "What does remote attestation prove?"
+    back: "That a specific code measurement runs on genuine hardware, signed by a key rooted in the vendor, bound to your fresh nonce."
+  - front: "Flush+Reload in three steps?"
+    back: "Flush a shared line from cache, let the victim run, time a reload: fast means the victim touched it."
+  - front: "Spectre's core idea?"
+    back: "Mispredicted speculative code is rolled back, but its trace in the cache is not."
+  - front: "Constant-time rule?"
+    back: "No secret-dependent branches, memory addresses, or variable-time instructions."
+---
+
+<Why>
+
+**Puzzle.** Bạn thuê két sắt trong ngân hàng của đối thủ. Két không phá nổi. Nhưng đối thủ ngồi nghe tiếng bạn xoay núm, và sau một tuần hắn biết mã. Két có hỏng không?
+
+Phần cứng hiện đại là chiếc két đó. CPU tính đúng, mã hóa đúng, nhưng **mất bao lâu** và **chạm vào ngăn nhớ nào** thì ai chung máy cũng nghe được.
+
+</Why>
+
+<Intuition>
+
+<Term en="TEE">TEE</Term> đổi câu hỏi "tôi có tin nhà cung cấp cloud không?" thành "tôi có tin nhà sản xuất chip không?". Muốn biết bên trong đang chạy code gì, bạn hỏi phần cứng: nó đo (hash) code, ký bằng khóa khắc trong chip, và trả lại **attestation**.
+
+<Term en="side channel">Side channel</Term> phổ biến nhất là **cache**. Đọc từ cache mất khoảng 40–80 chu kỳ, đọc từ RAM hơn 200. Chênh lệch này đo được từ phần mềm thường. Nếu nạn nhân tra bảng tại vị trí phụ thuộc khóa, thì việc ô nào "ấm" cho bạn biết một phần khóa.
+
+Spectre đi thêm một bước. CPU đoán trước kết quả `if` và chạy thử. Đoán sai thì xóa kết quả, nhưng **không xóa dấu trong cache**. Code chưa từng "thật sự chạy" vẫn để lại tiếng vọng.
+
+</Intuition>
+
+<Definition title="Attestation and constant-time code">
+
+A <Term en="remote attestation">remote attestation</Term> is a signature $\mathsf{Sign}(sk_{hw}, (H(\text{code}), \text{data}, \text{nonce}))$. The verifier checks the vendor's certificate chain, the expected code hash, the firmware version, and its own fresh nonce.
+
+A program is **constant-time** if for any two secrets $s, s'$ and equal public inputs, the sequence of branches taken and memory addresses accessed is identical.
+
+</Definition>
+
+<Example title="how many key bits does one AES table lookup leak?">
+
+AES phiên bản phần mềm cũ tra bảng $T[p_i \oplus k_i]$, mỗi ô 4 byte, bảng 256 ô.
+
+**Step 1 — what the spy sees.** Cache làm việc theo **dòng 64 byte**, nên một dòng chứa $64/4 = 16$ ô. Kẻ rình biết dòng nào bị chạm, không biết ô nào trong dòng.
+
+**Step 2 — count.** 256 ô chia thành 16 dòng. Biết dòng là biết 4 bit cao của chỉ số $p_i \oplus k_i$.
+
+**Step 3 — remove the plaintext.** Biết $p_i$ thì suy ra 4 bit cao của $k_i$.
+
+**Step 4 — all 16 bytes.** $16 \cdot 4 = 64$ bit khóa lộ chỉ từ vòng đầu. AES-128 còn $2^{64}$ khả năng, và vòng thứ hai lấy nốt phần còn lại.
+
+**Step 5 — the fix.** Lệnh phần cứng AES-NI: không tra bảng, thời gian cố định.
+
+</Example>
+
+**Aha:** AES không hề yếu đi. Chứng minh IND-CPA vẫn đúng. Chỉ là mô hình chứng minh không có chữ "cache". Mọi chứng minh an toàn đều có một danh sách im lặng những thứ nó **không** xét.
+
+**Reading a sample paper.** Paper tấn công TEE: kẻ tấn công là OS độc hại hay chỉ là người thuê chung máy? Cần truy cập vật lý không? Vá bằng microcode được không, mất bao nhiêu hiệu năng? Paper **dùng** TEE: họ có thẳng thắn ghi side channel vào phần "out of scope" không?
+
+<Pitfalls>
+
+- **Nghĩ attestation nghĩa là code an toàn.** Nó chỉ nói **đúng** code đó đang chạy. Code có lỗi thì bạn được xác nhận là đang chạy đúng code có lỗi.
+- **Quên nonce.** Không có nonce mới, kẻ gian phát lại attestation cũ của một phiên bản đã bị hủy.
+- **Viết `if (secret) ...` rồi hy vọng trình biên dịch làm nó constant-time.** Trình biên dịch còn có thể biến code không nhánh thành có nhánh.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- TEE chuyển niềm tin sang nhà sản xuất chip; attestation cho biết code nào đang chạy.
+- Cache làm lộ **địa chỉ** được truy cập, thường là vài bit mỗi lần.
+- Spectre: chạy suy đoán bị hủy nhưng dấu cache ở lại.
+- Constant-time: không nhánh, không địa chỉ phụ thuộc bí mật.
+
+</Summary>

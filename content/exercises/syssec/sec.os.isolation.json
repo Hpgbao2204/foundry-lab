@@ -1,0 +1,104 @@
+[
+  {
+    "id": "sec.os.isolation.race-tries",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A race succeeds with probability $1/200$ per attempt. About what is the probability of at least one success in 600 attempts? Use $(1-p)^n \\approx e^{-pn}$ and round to two decimals.",
+    "answer": "0.95",
+    "hints": [
+      "$pn = 3$.",
+      "Xác suất trượt hết là $e^{-3}$.",
+      "$e^{-3} \\approx 0.05$."
+    ],
+    "solution": "$1 - e^{-3} \\approx 0.95$."
+  },
+  {
+    "id": "sec.os.isolation.seccomp",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A kernel exposes 350 syscalls. A sandbox profile allows 70. What percentage of the syscall surface is removed?",
+    "answer": "80",
+    "hints": [
+      "Bị chặn: $350 - 70$.",
+      "$280/350$.",
+      "Đổi ra phần trăm."
+    ],
+    "solution": "$280/350 = 80\\%$. Con số này chỉ là gần đúng: một syscall như `ioctl` chứa cả trăm chức năng bên trong."
+  },
+  {
+    "id": "sec.os.isolation.kernel-bug",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "An attacker controls root inside a Docker container and has an exploit for a host kernel bug. A second customer runs in a VM on the same machine (same hypervisor). What falls?",
+    "options": [
+      "Nothing, because namespaces isolate the kernel",
+      "Every container and every VM immediately",
+      "Only the attacker's container",
+      "All containers on that kernel and the host itself; the VM only if the hypervisor also has a bug"
+    ],
+    "answer": 3,
+    "hints": [
+      "Container dùng kernel của ai?",
+      "VM dùng kernel của ai?",
+      "Với KVM, kernel host cũng là một phần của hypervisor. Đề bài nói gì?"
+    ],
+    "solution": "Các container chung kernel nên cùng sụp, và host bị chiếm. Với hypervisor tách biệt, VM còn một lớp nữa. Lưu ý thực tế: nếu hypervisor là KVM trong chính kernel đó thì chiếm host cũng là chiếm mọi VM trên nó, nên câu trả lời phụ thuộc nơi kernel đó chạy."
+  },
+  {
+    "id": "sec.os.isolation.fix-race",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Which change really removes the TOCTOU bug in the example?",
+    "options": [
+      "Drop privileges to the user's uid before calling `open`",
+      "Add a random sleep between the two calls",
+      "Call `access` twice",
+      "Check that the file name does not contain \"..\""
+    ],
+    "answer": 0,
+    "hints": [
+      "Muốn check và use là **một** thao tác.",
+      "Ai nên làm việc kiểm tra?",
+      "Kernel kiểm tra quyền ngay trong `open`."
+    ],
+    "solution": "Khi đã hạ quyền, `open` tự kiểm tra bằng uid của người dùng, trong cùng một bước. Kiểm tra hai lần hay ngủ ngẫu nhiên chỉ đổi xác suất."
+  },
+  {
+    "id": "sec.os.isolation.readonly",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: mounting `/var/run/docker.sock` into a container is safe as long as the process inside is not root.",
+    "answer": false,
+    "reasons": [
+      "It is true: the process has no root rights.",
+      "Anyone who can write to the socket can ask the daemon (running as root) to start a new privileged container with the host disk mounted.",
+      "It is true if the container has no network.",
+      "It is false because sockets are slow."
+    ],
+    "reason": 1,
+    "hints": [
+      "Docker daemon chạy với quyền gì?",
+      "Socket đó nhận lệnh gì?",
+      "Nhờ daemon mở một container mới mount `/`."
+    ],
+    "solution": "**False.** Đây là confused deputy: bạn không có quyền root, nhưng bạn ra lệnh cho một kẻ có quyền root."
+  },
+  {
+    "id": "sec.os.isolation.reentrancy-link",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Show that the reentrancy bug in `withdraw() { require(bal[msg.sender] >= x); msg.sender.call{value: x}(\"\"); bal[msg.sender] -= x; }` is a TOCTOU bug, and prove that moving the subtraction before the call fixes it for this function.",
+    "rubric": [
+      "Identifies the check (`require`), the use (sending money), and the window (control passes to the attacker inside `call`).",
+      "Shows that a nested call passes the same check because `bal` has not changed yet.",
+      "After the fix: states the invariant that at every external call, `bal` already reflects all money sent so far.",
+      "Concludes by induction over nested calls that total payouts never exceed the starting balance."
+    ],
+    "hints": [
+      "Đâu là lúc kiểm tra, đâu là lúc cập nhật?",
+      "Trong `call`, ai đang giữ quyền điều khiển?",
+      "Sau khi sửa, phát biểu bất biến đúng tại mọi lời gọi ra ngoài."
+    ],
+    "solution": "Check là `require`, trạng thái được cập nhật ở dòng cuối, còn `call` ở giữa trao quyền điều khiển cho kẻ tấn công: khe hở này không cần may rủi. Lời gọi lồng thấy `bal` cũ nên qua kiểm tra, và cứ thế. Sau khi sửa: gọi $B$ là số dư ban đầu. Bất biến: tại mỗi lần gọi ra ngoài, $\\text{bal} = B - (\\text{tổng đã và đang gửi})$ và $\\text{bal} \\ge 0$. Lời gọi ngoài cùng: `require` cho $B \\ge x$, trừ xong $\\text{bal} = B - x \\ge 0$ ✓. Lời gọi lồng bắt đầu từ trạng thái thỏa bất biến, lặp lại đúng lập luận đó. Vậy tổng gửi $\\le B$. ∎ (Solidity từ 0.8 sẽ revert khi trừ xuống âm, nhưng đừng dựa vào điều đó.)"
+  }
+]

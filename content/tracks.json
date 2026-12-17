@@ -129,12 +129,6 @@
     ]
   },
   {
-    "id": "syssec",
-    "title": "Systems Security",
-    "description": "How real systems get broken and defended: memory bugs, fuzzing, sandboxes, side channels, web, privacy.",
-    "chapters": []
-  },
-  {
     "id": "rust",
     "title": "Rust",
     "description": "Ownership, borrowing, traits — learn Rust by building field and curve arithmetic.",
@@ -154,9 +148,100 @@
     ]
   },
   {
+    "id": "syssec",
+    "title": "Systems Security",
+    "description": "How real systems get broken and defended: memory bugs, fuzzing, sandboxes, side channels, web, privacy.",
+    "chapters": [
+      {
+        "id": "reading-papers",
+        "title": "Reading security papers",
+        "lessons": [
+          "sec.read.papers"
+        ]
+      },
+      {
+        "id": "memory-safety",
+        "title": "Memory safety",
+        "lessons": [
+          "sec.mem.exploitation"
+        ]
+      },
+      {
+        "id": "fuzzing",
+        "title": "Fuzzing",
+        "lessons": [
+          "sec.fuzz.coverage"
+        ]
+      },
+      {
+        "id": "program-analysis",
+        "title": "Program analysis",
+        "lessons": [
+          "sec.analysis.symbolic"
+        ]
+      },
+      {
+        "id": "os-security",
+        "title": "OS & kernel security",
+        "lessons": [
+          "sec.os.isolation"
+        ]
+      },
+      {
+        "id": "hardware-tee",
+        "title": "Hardware & TEEs",
+        "lessons": [
+          "sec.hw.tee-side-channels"
+        ]
+      },
+      {
+        "id": "web-security",
+        "title": "Web security",
+        "lessons": [
+          "sec.web.origins"
+        ]
+      },
+      {
+        "id": "network-security",
+        "title": "Network security",
+        "lessons": [
+          "sec.net.tls-tor"
+        ]
+      },
+      {
+        "id": "authentication",
+        "title": "Authentication",
+        "lessons": [
+          "sec.auth.passwords-passkeys"
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Privacy",
+        "lessons": [
+          "sec.privacy.dp"
+        ]
+      },
+      {
+        "id": "ml-security",
+        "title": "Security & privacy of ML",
+        "lessons": [
+          "sec.mlsec.attacks"
+        ]
+      },
+      {
+        "id": "blockchain-security",
+        "title": "Blockchain & smart contract security",
+        "lessons": [
+          "sec.chain.defi-attacks"
+        ]
+      }
+    ]
+  },
+  {
     "id": "ml",
     "title": "ML / Deep Learning",
-    "description": "Từ linear regression tới Transformer, numpy from scratch.",
+    "description": "From logistic regression to attention, with numpy from scratch.",
     "chapters": []
   },
   {
@@ -168,7 +253,7 @@
   {
     "id": "trends",
     "title": "AI Trends",
-    "description": "Các hướng AI đang nóng và liên hệ với security/blockchain.",
+    "description": "Short pages on what is moving in AI and how it touches security and blockchain.",
     "chapters": []
   }
 ]

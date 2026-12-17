@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sec.fuzz.coverage.split",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A check compares 8 bytes. Split into single-byte comparisons, about how many tries does the climb take (256 per byte)?",
+    "answer": "2048",
+    "hints": [
+      "Mỗi byte là một tầng.",
+      "$8 \\cdot 256$.",
+      "So với $2^{64}$."
+    ],
+    "solution": "$2048$ thay vì $2^{64}$."
+  },
+  {
+    "id": "sec.fuzz.coverage.rule-of-three",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A fuzzer runs 30,000 independent inputs and finds nothing. With 95% confidence, the bug's probability per input is below about $3/n$. Give this bound as a decimal.",
+    "answer": "0.0001",
+    "hints": [
+      "Rule of three.",
+      "$3 / 30{,}000$.",
+      "$= 1/10{,}000$."
+    ],
+    "solution": "$10^{-4}$. Lý do: $(1-p)^n = 0.05$ cho $pn \\approx \\ln 20 \\approx 3$."
+  },
+  {
+    "id": "sec.fuzz.coverage.expected-runs",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A bug triggers with probability $p = 1/5000$ per run, and the fuzzer does 100 runs per second. How many seconds until the first trigger, on average?",
+    "answer": "50",
+    "hints": [
+      "Số lần thử trung bình của phân bố hình học là $1/p$.",
+      "5000 lần.",
+      "$5000 / 100$."
+    ],
+    "solution": "50 giây."
+  },
+  {
+    "id": "sec.fuzz.coverage.oracle",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "You fuzz a token contract. Transactions revert, but nothing ever \"crashes\". Which oracle can find real bugs?",
+    "options": [
+      "Report every reverted transaction",
+      "Report every transaction that uses more than 50k gas",
+      "After every sequence, assert that the sum of balances equals `totalSupply`",
+      "Report when coverage stops growing"
+    ],
+    "answer": 2,
+    "hints": [
+      "Revert có phải lỗi không?",
+      "Lỗi thật của token là gì?",
+      "Viết một tính chất luôn phải đúng."
+    ],
+    "solution": "Revert thường là hành vi đúng. Bất biến về tổng cung phát hiện được lỗi in tiền. Viết bất biến hay là phần khó nhất của fuzzing contract."
+  },
+  {
+    "id": "sec.fuzz.coverage.coverage-full",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if fuzzing reaches 100% edge coverage with no crash, the program has no memory bugs.",
+    "answer": false,
+    "reasons": [
+      "It is false because coverage can never reach 100%.",
+      "It is true when a sanitizer is on.",
+      "Covering an edge means one value passed through it; the bug may need a different value on the same path.",
+      "It is true for programs without loops."
+    ],
+    "reason": 2,
+    "hints": [
+      "Coverage đo cái gì: đường đi hay giá trị?",
+      "Xét `a[i]` với `i` từ 0 tới 255.",
+      "Một giá trị `i` hợp lệ đã đủ để \"phủ\" dòng đó."
+    ],
+    "solution": "**False.** `a[i]` được phủ với $i = 3$, trong khi lỗi cần $i = 200$."
+  },
+  {
+    "id": "sec.fuzz.coverage.compare",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Fuzzer A found 7 bugs in one 24 h run, fuzzer B found 5. What is the right conclusion?",
+    "options": [
+      "B is faster",
+      "A is better if the runs used the same CPU",
+      "Nothing yet: repeat many runs and use a statistical test",
+      "A is 40% better"
+    ],
+    "answer": 2,
+    "hints": [
+      "Fuzzing có ngẫu nhiên không?",
+      "Chạy lại A có ra đúng 7 không?",
+      "Nhớ lại lesson benchmarking."
+    ],
+    "solution": "Một lần chạy không đo được độ dao động. Chuẩn thường dùng: khoảng 30 lần, báo median, kiểm định Mann–Whitney U."
+  },
+  {
+    "id": "sec.fuzz.coverage.geometric",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "A bug is hit with probability $p$ on each independent run. Prove that the expected number of runs until the first hit is $1/p$, and that after $n$ silent runs the bound $p \\le 3/n$ holds with about 95% confidence.",
+    "rubric": [
+      "Writes $\\Pr[T > k] = (1-p)^k$.",
+      "Uses $\\mathbb{E}[T] = \\sum_{k \\ge 0} \\Pr[T > k] = \\sum (1-p)^k = 1/p$.",
+      "For the bound: if $p > 3/n$ then $\\Pr[\\text{silent}] = (1-p)^n \\le e^{-pn} < e^{-3}$.",
+      "Notes $e^{-3} \\approx 0.0498 < 0.05$."
+    ],
+    "hints": [
+      "Dùng $\\mathbb{E}[T] = \\sum_{k \\ge 0} \\Pr[T > k]$.",
+      "Chuỗi hình học.",
+      "$1 - p \\le e^{-p}$."
+    ],
+    "solution": "$\\Pr[T > k] = (1-p)^k$, nên $\\mathbb{E}[T] = \\sum_{k\\ge0}(1-p)^k = \\frac{1}{1-(1-p)} = 1/p$. Nếu $p > 3/n$, xác suất im lặng suốt $n$ lần là $(1-p)^n \\le e^{-pn} < e^{-3} \\approx 0.0498$. Vậy thấy im lặng mà vẫn khẳng định $p \\le 3/n$ thì sai dưới 5%. ∎"
+  }
+]

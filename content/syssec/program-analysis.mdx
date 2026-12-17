@@ -1,0 +1,96 @@
+---
+id: sec.analysis.symbolic
+track: syssec
+chapter: program-analysis
+title: "Program analysis — taint, symbolic execution, and the limits of both"
+minutes: 10
+prerequisites: [sec.fuzz.coverage, math.logic.proof-techniques]
+researchBridge: "Mythril, Manticore và hevm chạy symbolic execution trên EVM; Slither dùng data-flow và taint. Hiểu lesson này là hiểu vì sao cái đầu chậm mà sâu, cái sau nhanh mà ồn."
+flashcards:
+  - front: "Sound versus complete bug finder?"
+    back: "Sound: misses no bug (may give false alarms). Complete: every report is a real bug (may miss some)."
+  - front: "Why can't an analysis be sound, complete and always terminate?"
+    back: "Rice's theorem: every nontrivial semantic property of programs is undecidable."
+  - front: "What is a path condition?"
+    back: "The conjunction of all branch conditions along one path, as a formula over symbolic inputs."
+  - front: "Why does symbolic execution blow up?"
+    back: "k independent branches give 2^k paths; loops can give infinitely many."
+  - front: "Sources, sinks, sanitizers in taint analysis?"
+    back: "Source: where untrusted data enters. Sink: where it is dangerous. Sanitizer: code that makes it safe."
+---
+
+<Why>
+
+**Puzzle.** Trong lesson trước, fuzzer khổ sở với `if (x * 7 + 3 == 1000002)`: phải đoán trúng đúng một số trong hàng tỉ số. Còn bạn chỉ mất vài giây: $x = 999999 / 7 = 142857$. Bạn không đoán, bạn **giải phương trình**. Sao không để máy làm vậy?
+
+Đó là symbolic execution. Câu hỏi hay hơn: nếu máy giải được phương trình, vì sao ta chưa hết bug?
+
+</Why>
+
+<Intuition>
+
+Hai cách nhìn một chương trình mà không cần đoán đầu vào:
+
+- <Term en="taint analysis">Taint analysis</Term>: đổ mực đỏ vào dữ liệu người dùng (source) và xem mực có chảy tới câu lệnh SQL (sink) không. Rẻ, quét được cả triệu dòng, nhưng không biết `if` nào thật sự xảy ra.
+- <Term en="symbolic execution">Symbolic execution</Term>: để đầu vào là ẩn $x$, đi qua từng nhánh và ghi lại điều kiện. Tới chỗ nguy hiểm thì hỏi <Term en="SMT solver">SMT solver</Term>: "có $x$ nào đi tới đây không?" Nếu có, solver đưa luôn đầu vào khai thác.
+
+Giá phải trả là **bùng nổ đường đi**: 20 câu `if` độc lập cho hơn một triệu đường.
+
+</Intuition>
+
+<Definition title="Soundness, completeness, and Rice">
+
+A bug finder is **sound** if it reports every real bug, and **complete** if every report is a real bug.
+**Rice's theorem:** every nontrivial property of the function a program computes is undecidable. So no analysis is sound, complete, and terminating for all programs.
+
+The **path condition** $\pi$ of a path is the conjunction of its branch conditions over symbolic inputs. The path is feasible iff $\pi$ is satisfiable.
+
+(Some papers swap the two words, because they call "sound" what never proves a wrong statement. Always check.)
+
+</Definition>
+
+<Example title="solving your way into a bug">
+
+```
+function f(uint8 x, uint8 y) {
+  uint8 z = x + y;            // wraps mod 256
+  if (z < 10)
+    if (x > 200)
+      assert(false);          // reachable?
+}
+```
+
+**Step 1 — symbolic inputs.** $x, y$ là ẩn trong $[0, 255]$, $z = (x + y) \bmod 256$.
+
+**Step 2 — collect the path condition.** $\pi: \; (x + y) \bmod 256 < 10 \;\wedge\; x > 200$.
+
+**Step 3 — solve.** Với số nguyên thường, $x > 200$ và $x + y < 10$ mâu thuẫn. Nhưng trong số học mod 256, lấy $x = 201$: cần $201 + y \equiv 0$, tức $y = 55$. Solver trả về $(201, 55)$.
+
+**Step 4 — confirm.** $201 + 55 = 256 \to 0 < 10$ ✓ và $201 > 200$ ✓. `assert` bị chạm tới. Solver không chỉ báo lỗi, nó đưa ra **đầu vào khai thác**.
+
+**Step 5 — the lesson.** Nếu mô hình hóa `uint8` bằng số nguyên vô hạn, công cụ sẽ tuyên bố "không tới được" và sai. Mô hình sai cho kết luận sai.
+
+</Example>
+
+Nếu thêm `if (keccak(x) == 0x1234…)` thì solver bó tay: hash được thiết kế để không ai giải ngược được. Vì vậy công cụ thật **trộn** các cách: chạy cụ thể khi được, chạy ký hiệu khi cần (concolic execution), và fuzzing cho phần còn lại.
+
+**Reading a sample paper.** Với paper về static analyzer, hãy tìm: nguồn ground truth từ đâu, tỉ lệ báo nhầm do **ai** kiểm tra tay, và họ xử lý vòng lặp thế nào (cắt sau $k$ vòng nghĩa là bỏ sót).
+
+<Pitfalls>
+
+- **Tin câu "no issues found".** Hãy hỏi: công cụ có sound không, hay đã dừng vì hết giờ?
+- **Coi taint là bằng chứng có lỗi.** Nó chỉ nói dữ liệu **có thể** chảy tới. Một sanitizer mà công cụ không nhận ra là một báo động giả.
+- **Quên tương tác giữa các transaction.** Phân tích từng hàm riêng lẻ bỏ sót lỗi cần gọi hai hàm theo thứ tự.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Taint: rẻ, rộng, ồn. Symbolic: đắt, sâu, cho đầu vào khai thác.
+- Path condition + SMT solver trả lời "đường này đi được không?".
+- Số đường tăng theo hàm mũ; hash và vòng lặp là tường chắn.
+- Rice: không công cụ nào vừa không bỏ sót, vừa không báo nhầm, vừa luôn dừng.
+
+</Summary>

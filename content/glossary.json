@@ -418,5 +418,205 @@
     "en": "replay attack",
     "vi": "tấn công phát lại",
     "explain": "Gửi lại một tin nhắn hợp lệ cũ để hệ thống xử lý nó lần nữa."
+  },
+  {
+    "en": "threat model",
+    "vi": "mô hình mối đe dọa",
+    "explain": "Bản mô tả kẻ tấn công muốn gì, làm được gì, không làm được gì, và hệ thống tin vào cái gì."
+  },
+  {
+    "en": "base rate",
+    "vi": "tỉ lệ nền",
+    "explain": "Tần suất thật của sự kiện trong thực tế; nếu quá thấp, phần lớn cảnh báo sẽ là báo động giả."
+  },
+  {
+    "en": "precision",
+    "vi": "độ chính xác của cảnh báo",
+    "explain": "Trong những cái bị báo động, bao nhiêu phần trăm là thật."
+  },
+  {
+    "en": "buffer overflow",
+    "vi": "tràn bộ đệm",
+    "explain": "Ghi quá cuối một mảng, đè lên dữ liệu nằm cạnh nó trong bộ nhớ."
+  },
+  {
+    "en": "use-after-free",
+    "vi": "dùng sau khi giải phóng",
+    "explain": "Tiếp tục dùng con trỏ tới vùng nhớ đã trả lại, nay có thể chứa dữ liệu của kẻ tấn công."
+  },
+  {
+    "en": "ROP",
+    "vi": "lập trình bằng lệnh return",
+    "explain": "Ghép các mẩu code có sẵn kết thúc bằng ret thành chương trình theo ý kẻ tấn công."
+  },
+  {
+    "en": "ASLR",
+    "vi": "ngẫu nhiên hóa địa chỉ",
+    "explain": "Mỗi lần chạy, hệ điều hành đặt stack, heap và thư viện ở vị trí ngẫu nhiên."
+  },
+  {
+    "en": "CFI",
+    "vi": "toàn vẹn luồng điều khiển",
+    "explain": "Chỉ cho phép các lệnh nhảy gián tiếp đi tới những đích hợp lệ đã định trước."
+  },
+  {
+    "en": "fuzzing",
+    "vi": "kiểm thử bằng dữ liệu đột biến",
+    "explain": "Cho chương trình ăn hàng triệu đầu vào kỳ quặc và chờ nó đổ vỡ."
+  },
+  {
+    "en": "coverage-guided fuzzing",
+    "vi": "fuzzing dẫn đường bằng độ phủ",
+    "explain": "Giữ lại đầu vào nào chạm tới đoạn code mới và đột biến tiếp từ đó."
+  },
+  {
+    "en": "sanitizer",
+    "vi": "bộ phát hiện lỗi lúc chạy",
+    "explain": "Mã kiểm tra do trình biên dịch chèn vào để lỗi bộ nhớ dừng chương trình ngay lập tức."
+  },
+  {
+    "en": "taint analysis",
+    "vi": "phân tích vết bẩn",
+    "explain": "Đánh dấu dữ liệu không tin cậy và theo dõi nó có chảy tới nơi nguy hiểm không."
+  },
+  {
+    "en": "symbolic execution",
+    "vi": "thực thi ký hiệu",
+    "explain": "Chạy chương trình với biến ẩn thay cho giá trị cụ thể, gom điều kiện của từng nhánh thành công thức."
+  },
+  {
+    "en": "SMT solver",
+    "vi": "bộ giải ràng buộc logic",
+    "explain": "Công cụ tìm giá trị thỏa một công thức logic và số học, hoặc chứng minh không có."
+  },
+  {
+    "en": "syscall",
+    "vi": "lời gọi hệ thống",
+    "explain": "Cửa duy nhất để chương trình thường nhờ kernel làm việc: mở file, gửi mạng, tạo tiến trình."
+  },
+  {
+    "en": "sandbox",
+    "vi": "hộp cát cách ly",
+    "explain": "Môi trường hạn chế quyền, để code bị chiếm cũng không làm hại được bên ngoài."
+  },
+  {
+    "en": "TOCTOU",
+    "vi": "khe hở giữa lúc kiểm tra và lúc dùng",
+    "explain": "Lỗi đua: điều kiện đúng khi kiểm tra nhưng đã bị đổi khi hành động."
+  },
+  {
+    "en": "TEE",
+    "vi": "môi trường thực thi tin cậy",
+    "explain": "Vùng cách ly do phần cứng bảo vệ, ngay cả hệ điều hành cũng không đọc được."
+  },
+  {
+    "en": "remote attestation",
+    "vi": "chứng thực từ xa",
+    "explain": "Phần cứng ký xác nhận đúng đoạn code nào đang chạy bên trong để người ở xa kiểm tra."
+  },
+  {
+    "en": "side channel",
+    "vi": "kênh phụ",
+    "explain": "Thông tin rò qua thời gian, cache, điện năng, thay vì qua kết quả tính toán."
+  },
+  {
+    "en": "constant-time code",
+    "vi": "code chạy thời gian cố định",
+    "explain": "Cách viết mà thời gian và địa chỉ bộ nhớ không phụ thuộc bí mật."
+  },
+  {
+    "en": "same-origin policy",
+    "vi": "chính sách cùng nguồn",
+    "explain": "Script của trang này không được đọc dữ liệu của trang khác nguồn (giao thức, tên miền, cổng)."
+  },
+  {
+    "en": "XSS",
+    "vi": "chèn script vào trang",
+    "explain": "Dữ liệu người dùng bị trình duyệt hiểu thành code và chạy với quyền của trang đó."
+  },
+  {
+    "en": "CSRF",
+    "vi": "giả mạo yêu cầu từ trang khác",
+    "explain": "Trang lạ khiến trình duyệt nạn nhân gửi yêu cầu kèm sẵn cookie đăng nhập."
+  },
+  {
+    "en": "forward secrecy",
+    "vi": "bí mật hướng về sau",
+    "explain": "Lộ khóa dài hạn hôm nay không giúp giải mã các phiên đã ghi lại trước đó."
+  },
+  {
+    "en": "traffic correlation",
+    "vi": "đối chiếu lưu lượng",
+    "explain": "So thời điểm và kích thước gói tin ở hai đầu để biết ai đang nói chuyện với ai."
+  },
+  {
+    "en": "salt",
+    "vi": "muối, chuỗi ngẫu nhiên kèm mật khẩu",
+    "explain": "Giá trị ngẫu nhiên riêng cho từng người, băm chung với mật khẩu để hai người trùng mật khẩu có hash khác nhau."
+  },
+  {
+    "en": "passkey",
+    "vi": "khóa truy cập WebAuthn",
+    "explain": "Cặp khóa riêng cho từng website, nằm trong thiết bị; đăng nhập bằng cách ký một challenge."
+  },
+  {
+    "en": "phishing",
+    "vi": "lừa đảo giả trang",
+    "explain": "Dựng trang giống hệt để nạn nhân tự tay nhập thông tin đăng nhập."
+  },
+  {
+    "en": "differential privacy",
+    "vi": "quyền riêng tư vi phân",
+    "explain": "Bảo đảm kết quả công bố gần như không đổi dù một người bất kỳ có mặt trong dữ liệu hay không."
+  },
+  {
+    "en": "sensitivity",
+    "vi": "độ nhạy",
+    "explain": "Mức thay đổi lớn nhất của kết quả khi thêm hoặc bớt một người."
+  },
+  {
+    "en": "re-identification",
+    "vi": "nhận diện lại",
+    "explain": "Ghép dữ liệu \"ẩn danh\" với nguồn khác để tìm ra đó là ai."
+  },
+  {
+    "en": "adversarial example",
+    "vi": "mẫu đối kháng",
+    "explain": "Đầu vào bị sửa một chút, người nhìn không thấy khác, nhưng model trả lời sai."
+  },
+  {
+    "en": "data poisoning",
+    "vi": "đầu độc dữ liệu",
+    "explain": "Chèn dữ liệu xấu vào tập huấn luyện để model học sai hoặc có cửa hậu."
+  },
+  {
+    "en": "membership inference",
+    "vi": "suy luận thành viên",
+    "explain": "Đoán một bản ghi có nằm trong tập huấn luyện hay không."
+  },
+  {
+    "en": "prompt injection",
+    "vi": "chèn lệnh vào prompt",
+    "explain": "Giấu chỉ thị trong dữ liệu để LLM làm theo kẻ tấn công."
+  },
+  {
+    "en": "AMM",
+    "vi": "sàn tạo lập thị trường tự động",
+    "explain": "Contract giữ hai loại token và tự định giá theo công thức, thường là x·y = k."
+  },
+  {
+    "en": "MEV",
+    "vi": "giá trị trích được từ thứ tự giao dịch",
+    "explain": "Lợi nhuận do quyền chèn, bỏ hoặc sắp xếp lại giao dịch trong block."
+  },
+  {
+    "en": "flash loan",
+    "vi": "vay chớp nhoáng",
+    "explain": "Vay không thế chấp, phải trả trong cùng transaction, nếu không mọi thứ bị hủy."
+  },
+  {
+    "en": "oracle manipulation",
+    "vi": "thao túng nguồn giá",
+    "explain": "Làm lệch dữ liệu giá mà contract khác đang tin."
   }
 ]

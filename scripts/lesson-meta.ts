@@ -24,8 +24,12 @@ export function lessonMeta(contentDir = resolve('content')): Plugin {
       if (id !== '\0' + VIRTUAL) return;
       const meta: Record<string, unknown> = {};
       for (const f of mdxFiles(contentDir)) {
-        const m = readFileSync(f, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
-        if (m) meta['/content/' + relative(contentDir, f).replace(/\\/g, '/')] = parse(m[1]!);
+        const src = readFileSync(f, 'utf8');
+        const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        if (m) meta['/content/' + relative(contentDir, f).replace(/\\/g, '/')] = {
+          ...parse(m[1]!),
+          terms: [...new Set([...src.matchAll(/<Term en="([^"]+)"/g)].map((t) => t[1]!))],
+        };
       }
       return `export default ${JSON.stringify(meta)}`;
     },

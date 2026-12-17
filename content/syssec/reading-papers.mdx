@@ -1,0 +1,84 @@
+---
+id: sec.read.papers
+track: syssec
+chapter: reading-papers
+title: "How to read a systems security paper"
+minutes: 7
+prerequisites: [math.stats.benchmarking]
+researchBridge: "Quy trình ba lượt này dùng được cho mọi paper ở USENIX Security, IEEE S&P, CCS, NDSS, và cũng là cách reviewer đọc paper của bạn."
+flashcards:
+  - front: "The three passes?"
+    back: "1) title, abstract, figures, conclusion; 2) threat model and key idea; 3) attack the evaluation."
+  - front: "What must a threat model state?"
+    back: "Attacker's goal, capabilities, what they cannot do, and what is trusted."
+  - front: "Why are base rates deadly for detectors?"
+    back: "With rare attacks, even a tiny false-positive rate produces far more false alarms than real ones."
+  - front: "What is an SoK paper?"
+    back: "Systematization of Knowledge: it organizes and evaluates existing work instead of proposing a new system."
+---
+
+<Why>
+
+**Puzzle.** Một paper khoe detector bắt được 99% malware và chỉ báo nhầm 1%. Công ty bạn lắp vào, và **hơn 99% cảnh báo là báo động giả**. Paper không nói dối. Vậy bạn đã đọc sót gì?
+
+Đọc paper systems security là một kỹ năng riêng: biết tìm thông tin ở đâu, và biết câu hỏi nào làm một paper lung lay.
+
+</Why>
+
+<Intuition>
+
+Đọc ba lượt, mỗi lượt trả lời một câu khác:
+
+1. **Lướt (10 phút):** tựa đề, abstract, hình, kết luận. *Paper này thuộc loại nào, có đáng đọc tiếp không?* Loại thường gặp: attack, defense, measurement, SoK, replication.
+2. **Hiểu (1 giờ):** <Term en="threat model">threat model</Term> và ý tưởng chính. *Nếu chỉ được giữ một câu, đó là câu nào?*
+3. **Phản biện (vài giờ):** evaluation và limitations. *Kẻ tấn công biết về phòng thủ này thì sao? Baseline có công bằng không? Con số nào bị giấu?*
+
+Ghi vào một mẫu cố định: **Problem / Threat model / Key idea / Evaluation / Weakness**. Năm dòng cho mỗi paper, sau 30 paper bạn có một bản đồ.
+
+</Intuition>
+
+<Definition title="Threat model and precision">
+
+A **threat model** fixes: the attacker's goal, capabilities, explicit non-capabilities, and the trusted computing base.
+
+For a detector with true-positive rate $\text{TPR}$, false-positive rate $\text{FPR}$ and <Term en="base rate">base rate</Term> $\pi = \Pr[\text{attack}]$,
+$$
+\text{precision} = \Pr[\text{attack} \mid \text{alarm}] = \frac{\text{TPR} \cdot \pi}{\text{TPR} \cdot \pi + \text{FPR} \cdot (1 - \pi)}.
+$$
+
+</Definition>
+
+<Example title="the 99% detector meets reality">
+
+**Step 1 — the paper's test set.** 5.000 file độc, 5.000 file sạch. Bắt đúng 4.950, báo nhầm 50. Precision $= 4950/5000 = 99\%$. Đẹp.
+
+**Step 2 — your company.** Mỗi ngày có 1.000.000 file, trong đó 100 file độc: $\pi = 0.0001$.
+
+**Step 3 — recount.** Bắt đúng $99$. Báo nhầm $1\% \cdot 999{,}900 = 9{,}999$.
+
+**Step 4 — precision in the wild.** $99 / (99 + 9999) \approx 0.98\%$. Cứ 100 cảnh báo thì 99 cái là giả. Nhân viên tắt thông báo sau hai ngày.
+
+**Step 5 — what to write under "Weakness".** "Test set cân bằng 50/50 trong khi ngoài đời 1 trên 10.000; tác giả không báo cáo precision ở base rate thật." Một câu này đáng giá hơn mười câu "cần thêm thí nghiệm".
+
+</Example>
+
+**Aha:** cùng detector, cùng TPR, cùng FPR, precision rơi từ 99% xuống 1%. Không có gì trong hệ thống thay đổi, chỉ có **thế giới** xung quanh nó.
+
+<Pitfalls>
+
+- **Đọc tuần tự từ trang 1 tới trang 18.** Bạn sẽ mất hai giờ trước khi biết paper không liên quan.
+- **Bỏ qua threat model.** Một attack cần quyền root sẵn thì thường không phải attack. Một defense giả định kẻ tấn công không biết nó tồn tại thì không phải defense.
+- **Tin con số trung bình.** Overhead trung bình 3% có thể che một benchmark chậm 60%.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Ba lượt: lướt, hiểu, phản biện; ghi năm dòng cố định.
+- Threat model là phần đọc kỹ nhất.
+- Precision phụ thuộc base rate; test set cân bằng che giấu điều đó.
+- Câu hỏi mạnh nhất: kẻ tấn công **thích nghi** thì sao?
+
+</Summary>

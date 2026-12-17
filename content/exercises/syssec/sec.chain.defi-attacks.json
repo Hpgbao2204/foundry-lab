@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sec.chain.defi-attacks.swap",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Pool $(200, 300)$, no fee. You pay in 100 X. How many Y do you receive?",
+    "answer": "100",
+    "hints": [
+      "$\\Delta y = \\frac{y \\Delta x}{x + \\Delta x}$.",
+      "$\\frac{300 \\cdot 100}{300}$.",
+      "Spot price ban đầu là 1.5."
+    ],
+    "solution": "$100$ Y. Giá trung bình 1.0 so với spot 1.5: slippage 33% vì giao dịch lớn bằng nửa hồ."
+  },
+  {
+    "id": "sec.chain.defi-attacks.oracle-price",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Pool $(100, 100)$, no fee. An attacker pays in 300 Y and takes out X. What is the new spot price of X, $y/x$?",
+    "answer": "16",
+    "hints": [
+      "$y$ mới là 400.",
+      "$x = 10{,}000 / 400 = 25$.",
+      "$400/25$."
+    ],
+    "solution": "Giá từ 1 lên 16. Tăng $y$ gấp $m$ lần thì giá tăng $m^2$ lần."
+  },
+  {
+    "id": "sec.chain.defi-attacks.bridge-threshold",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A bridge needs 5 of 9 validator signatures. One company runs 4 validators and also holds a temporary permission to sign for a fifth. How many separate organizations must an attacker compromise?",
+    "answer": "1",
+    "hints": [
+      "Đếm **tổ chức**, đừng đếm khóa.",
+      "$4 + 1 = 5$.",
+      "Công ty đó nắm đủ chưa?"
+    ],
+    "solution": "Chỉ 1. Đây là tình huống của Ronin: \"5 trên 9\" trên giấy, \"1 trên 1\" trong thực tế."
+  },
+  {
+    "id": "sec.chain.defi-attacks.min-out",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "In the sandwich example (victim swaps 10 X in a pool $(100,100)$, expects 9.09 Y), the victim sets `minAmountOut = 8.26`, about 9% below. What can an attacker do?",
+    "options": [
+      "Steal the victim's remaining tokens",
+      "Run a smaller sandwich that pushes the victim down to just above 8.26",
+      "Nothing at all",
+      "Run the full sandwich with 10 X as before"
+    ],
+    "answer": 1,
+    "hints": [
+      "Bảo vệ này chặn hay chỉ giới hạn?",
+      "Kẻ tấn công chọn được lượng front-run.",
+      "Với front-run 10 X nạn nhân nhận 7.58, bị revert. Với front-run nhỏ hơn thì sao?"
+    ],
+    "solution": "`minAmountOut` chỉ **giới hạn** thiệt hại. Front-run 4.9 X thì nạn nhân nhận khoảng 8.30, qua được kiểm tra. Đặt sát hơn thì an toàn hơn, nhưng dễ revert khi thị trường biến động."
+  },
+  {
+    "id": "sec.chain.defi-attacks.classify-hack",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A lending contract lets users borrow against LP tokens, priced by `pool.getReserves()` at the moment of the call. An attacker drains it in one transaction. Which class is this, and which fix is right?",
+    "options": [
+      "Signature replay; add a nonce",
+      "Oracle manipulation; use a time-weighted or external price",
+      "Reentrancy; add a lock",
+      "Sandwich; use a private mempool"
+    ],
+    "answer": 1,
+    "hints": [
+      "Contract tin dữ liệu nào từ bên ngoài?",
+      "Ai thay đổi được dữ liệu đó trong cùng transaction?",
+      "Flash loan bỏ rào cản về vốn."
+    ],
+    "solution": "`getReserves()` là spot. Một flash loan bóp méo nó, vay quá tay, rồi khôi phục. TWAP buộc kẻ tấn công giữ giá méo qua nhiều block và chịu rủi ro bị arbitrage."
+  },
+  {
+    "id": "sec.chain.defi-attacks.private-mempool",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if a user sends transactions through a private relay, MEV extraction from them becomes impossible.",
+    "answer": false,
+    "reasons": [
+      "It is true: nobody can see the transaction.",
+      "The relay and the block builder still see the transaction and choose its position; trust moved, it did not disappear.",
+      "It is false because private relays are illegal.",
+      "It is true on layer 2."
+    ],
+    "reason": 1,
+    "hints": [
+      "Ai còn nhìn thấy giao dịch?",
+      "Ai quyết định thứ tự?",
+      "So với VPN ở lesson trước."
+    ],
+    "solution": "**False.** Bạn đổi \"tin không ai\" thành \"tin relay và builder\". Giống VPN: người đứng giữa vẫn thấy hết."
+  },
+  {
+    "id": "sec.chain.defi-attacks.price-squared",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "For a no-fee constant-product pool, prove: (a) if a trade multiplies the Y reserve by $m$, the spot price $y/x$ is multiplied by $m^2$; (b) buying and immediately selling back with nobody in between gives zero profit.",
+    "rubric": [
+      "(a) New reserves are $(x/m, my)$ because $xy = k$ is fixed.",
+      "(a) New price $= my/(x/m) = m^2 \\cdot y/x$.",
+      "(b) After buying, reserves are $(x + \\Delta x,\\, k/(x+\\Delta x))$; returning $\\Delta y$ brings Y back to $y$.",
+      "(b) Then X must be $k/y = x$, so exactly $\\Delta x$ comes back. Concludes the sandwich profit comes only from the victim's trade."
+    ],
+    "hints": [
+      "Tích $k$ không đổi, nên biết một cột là biết cột kia.",
+      "(b): trạng thái pool được xác định hoàn toàn bởi $y$.",
+      "Đi rồi về cùng một trạng thái."
+    ],
+    "solution": "(a) $x' y' = xy$ và $y' = my$ cho $x' = x/m$. Giá mới $\\frac{my}{x/m} = m^2 \\frac{y}{x}$. (b) Mua: $(x, y) \\to (x + \\Delta x, y - \\Delta y)$. Bán lại $\\Delta y$: cột Y về $y$, nên cột X phải là $k/y = x$, tức pool trả lại đúng $\\Delta x$. Lợi nhuận bằng 0. Vậy lợi nhuận sandwich chỉ có thể đến từ giao dịch của nạn nhân chen ở giữa. (Có phí thì đi rồi về còn lỗ.) ∎"
+  }
+]

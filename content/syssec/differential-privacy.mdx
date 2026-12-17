@@ -1,0 +1,85 @@
+---
+id: sec.privacy.dp
+track: syssec
+chapter: privacy
+title: "Differential privacy — useful answers, deniable people"
+minutes: 10
+prerequisites: [sec.read.papers, zk.games.ind-cpa]
+researchBridge: "Tổng điều tra dân số Mỹ 2020, Apple và Google đều dùng differential privacy để công bố thống kê. Chính định nghĩa này là cách chuẩn để nói một model ML \"không nhớ\" dữ liệu của bạn."
+flashcards:
+  - front: "ε-differential privacy?"
+    back: "For neighbouring datasets D, D' and every set S: Pr[M(D) ∈ S] ≤ e^ε · Pr[M(D') ∈ S]."
+  - front: "Laplace mechanism?"
+    back: "Release f(D) + Lap(Δf/ε), where Δf is the most one person can change f."
+  - front: "Randomized response with truth probability 3/4 gives which ε?"
+    back: "ln 3, because the two answer probabilities are 3/4 and 1/4."
+  - front: "Basic composition?"
+    back: "Running ε1-DP and ε2-DP mechanisms on the same data is (ε1 + ε2)-DP."
+  - front: "Why does removing names not anonymize?"
+    back: "Combinations of harmless fields (ZIP code, birth date, sex) single out most people and can be linked to public lists."
+---
+
+<Why>
+
+**Puzzle.** Bạn muốn biết bao nhiêu phần trăm sinh viên từng gian lận thi cử. Hỏi thẳng thì ai cũng nói "không". Có cách nào để **không ai**, kể cả bạn, biết từng người trả lời thật hay không, mà con số tổng vẫn gần đúng?
+
+Có, chỉ cần một đồng xu. Ý tưởng có từ năm 1965, và bốn mươi năm sau trở thành định nghĩa chuẩn của quyền riêng tư.
+
+</Why>
+
+<Intuition>
+
+Mỗi người tung đồng xu ở chỗ kín. Ngửa: trả lời **thật**. Sấp: tung lần nữa, ngửa nói "có", sấp nói "không". Ai trả lời "có" cũng có thể bảo: "đồng xu bắt tôi nói vậy". Không ai bị buộc tội, nhưng nhiễu này có **quy luật đã biết**, nên trừ ra được ở mức tổng.
+
+Tổng quát hơn, <Term en="differential privacy">differential privacy</Term> hứa: kết quả gần như y hệt dù **bạn** có trong dữ liệu hay không. Vậy thì tham gia cũng chẳng hại gì thêm.
+
+Muốn công bố một con số, thêm nhiễu vừa đủ che **một** người. Đếm số người: một người đổi kết quả tối đa 1, nên nhiễu nhỏ là đủ. Tính tổng lương: một tỉ phú đổi kết quả rất nhiều, nên phải thêm nhiễu khổng lồ, hoặc chặn trên giá trị trước.
+
+</Intuition>
+
+<Definition title="ε-differential privacy and the Laplace mechanism">
+
+A randomized algorithm $M$ is $\varepsilon$-**differentially private** if for all datasets $D, D'$ differing in one person and all output sets $S$,
+$$
+\Pr[M(D) \in S] \le e^{\varepsilon} \Pr[M(D') \in S].
+$$
+The <Term en="sensitivity">sensitivity</Term> of $f$ is $\Delta f = \max_{D \sim D'} |f(D) - f(D')|$. Adding noise $\text{Lap}(b)$ with $b = \Delta f / \varepsilon$ (density $\frac{1}{2b} e^{-|x|/b}$, standard deviation $\sqrt{2}\, b$) is $\varepsilon$-DP.
+
+</Definition>
+
+<Example title="the cheating survey">
+
+**Step 1 — answer probabilities.** Người thật sự "có" nói "có" với xác suất $\frac12 + \frac12 \cdot \frac12 = \frac34$. Người thật sự "không" nói "có" với xác suất $\frac14$.
+
+**Step 2 — the privacy level.** Tỉ lệ lớn nhất: $\frac{3/4}{1/4} = 3 = e^{\varepsilon}$, nên $\varepsilon = \ln 3 \approx 1.1$.
+
+**Step 3 — recover the truth.** Gọi $\pi$ là tỉ lệ thật. Tỉ lệ "có" quan sát được: $q = \frac34 \pi + \frac14 (1 - \pi) = \frac14 + \frac{\pi}{2}$, nên $\pi = 2q - \frac12$.
+
+**Step 4 — plug in.** 1000 sinh viên, 400 người nói "có": $q = 0.4$, $\pi = 0.8 - 0.5 = 0.3$. Khoảng 30% từng gian lận, và không ai bị lộ.
+
+**Step 5 — the price.** Sai số của $q$ khoảng $\sqrt{0.4 \cdot 0.6 / 1000} \approx 1.5\%$, nhân 2 thành khoảng $3\%$ cho $\pi$. Riêng tư trả bằng độ chính xác, và trả ít hơn khi có nhiều người.
+
+</Example>
+
+**Aha:** hãy so với IND-CPA. Cả hai đều nói "hai thế giới trông giống nhau". Khác ở chỗ mật mã đòi **không phân biệt được**, còn DP cho phép lệch một lượng $\varepsilon$ có kiểm soát. Nếu đòi $\varepsilon = 0$ thì kết quả không phụ thuộc dữ liệu chút nào, tức vô dụng.
+
+**Reading a sample paper.** Đọc ngay giá trị $\varepsilon$. Nhiều triển khai dùng $\varepsilon = 8$ hay hơn: $e^8 \approx 2981$, một lời hứa khá lỏng. Hỏi thêm: "một người" là một bản ghi hay toàn bộ lịch sử của người đó? Ngân sách $\varepsilon$ tính cho một ngày hay mãi mãi?
+
+<Pitfalls>
+
+- **"Đã xóa tên nên ẩn danh."** Latanya Sweeney dùng mã bưu điện, ngày sinh và giới tính để tìm ra hồ sơ bệnh án của thống đốc bang Massachusetts. Đây là <Term en="re-identification">re-identification</Term>.
+- **Trả lời cùng câu hỏi nhiều lần với nhiễu mới.** Lấy trung bình 10.000 câu trả lời là nhiễu tan hết. Composition tính đúng điều đó: $\varepsilon$ cộng dồn.
+- **Tưởng DP giấu được sự thật chung.** Nếu nghiên cứu cho thấy hút thuốc gây ung thư, người hút thuốc vẫn bị suy luận, kể cả khi họ không tham gia.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- DP: có bạn hay không có bạn, phân bố kết quả lệch tối đa hệ số $e^\varepsilon$.
+- Laplace: nhiễu tỉ lệ với độ nhạy chia $\varepsilon$.
+- Randomized response cho mỗi người quyền phủ nhận.
+- $\varepsilon$ cộng dồn qua mỗi lần hỏi; ngân sách là hữu hạn.
+
+</Summary>

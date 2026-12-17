@@ -1,0 +1,121 @@
+[
+  {
+    "id": "sec.hw.tee-side-channels.cache-set",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A cache has 64-byte lines and 64 sets. The set index is $\\lfloor \\text{addr}/64 \\rfloor \\bmod 64$. Which set does address 6720 map to?",
+    "answer": "41",
+    "hints": [
+      "Chia cho kích thước dòng trước.",
+      "$6720 / 64 = 105$.",
+      "$105 \\bmod 64$."
+    ],
+    "solution": "$105 - 64 = 41$."
+  },
+  {
+    "id": "sec.hw.tee-side-channels.leak-bits",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A lookup table has 256 entries of 8 bytes. Cache lines are 64 bytes. How many high bits of the secret index does one observed line reveal?",
+    "answer": "5",
+    "hints": [
+      "Một dòng chứa bao nhiêu ô?",
+      "$64/8 = 8$ ô, vậy có $256/8 = 32$ dòng.",
+      "$\\log_2 32$."
+    ],
+    "solution": "$5$ bit. Ô càng to thì rò càng nhiều."
+  },
+  {
+    "id": "sec.hw.tee-side-channels.compare-time",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "`memcmp` stops at the first wrong byte and time reveals where. At most how many guesses recover a 32-byte MAC tag (256 per byte)?",
+    "answer": "8192",
+    "hints": [
+      "Từng byte một.",
+      "$32 \\cdot 256$.",
+      "So với $2^{256}$."
+    ],
+    "solution": "$8192$. Vì vậy so sánh MAC phải dùng hàm constant-time như `CRYPTO_memcmp`."
+  },
+  {
+    "id": "sec.hw.tee-side-channels.attest-check",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A client checks only that the attestation signature chains to the vendor. What can a malicious cloud still do? Select all.",
+    "options": [
+      "Replay an old attestation: there is no fresh nonce",
+      "Run different code: the client never compared the code hash",
+      "Run on outdated vulnerable firmware: the version was not checked",
+      "Forge the vendor's signature"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "hints": [
+      "Attestation ký lên những trường nào?",
+      "Mỗi trường không kiểm tra là một lỗ hổng.",
+      "Chữ ký của hãng thì có giả được không?"
+    ],
+    "solution": "Chữ ký đúng chỉ nói \"một con chip thật đã nói câu gì đó\". Phải đọc **câu đó nói gì**: hash code, nonce, phiên bản firmware."
+  },
+  {
+    "id": "sec.hw.tee-side-channels.constant-time",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Which snippet is constant-time with respect to the secret bit `s` (0 or 1)?",
+    "options": [
+      "`r = table[s]`",
+      "`r = s ? a : b` compiled to a conditional jump",
+      "`if (s) r = a; else r = b;`",
+      "`r = b ^ ((0 - s) & (a ^ b))`"
+    ],
+    "answer": 3,
+    "hints": [
+      "Tìm đoạn không có nhánh và không có địa chỉ phụ thuộc `s`.",
+      "`0 - s` là toàn bit 0 hoặc toàn bit 1.",
+      "Mặt nạ chọn giữa `a` và `b`."
+    ],
+    "solution": "Với $s = 1$, mặt nạ toàn 1: $b \\oplus a \\oplus b = a$. Với $s = 0$: $b$. Chỉ có XOR, AND, trừ: thời gian cố định."
+  },
+  {
+    "id": "sec.hw.tee-side-channels.spectre",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: bounds checks such as `if (i < len) x = a[i];` fully protect `a`'s neighbours on a CPU with speculative execution.",
+    "answer": false,
+    "reasons": [
+      "It is true in Rust.",
+      "It is false because `len` can be negative.",
+      "It is true: the result is rolled back.",
+      "The CPU may speculatively read `a[i]` before the check resolves, and a dependent access leaves that value's trace in the cache."
+    ],
+    "reason": 3,
+    "hints": [
+      "Khi `len` nằm ngoài cache, CPU phải đợi. Nó làm gì trong lúc đợi?",
+      "Rollback khôi phục cái gì, không khôi phục cái gì?",
+      "Đây là Spectre v1."
+    ],
+    "solution": "**False.** Thanh ghi được khôi phục, cache thì không. Kết quả kiến trúc đúng, kết quả vi kiến trúc bị rò."
+  },
+  {
+    "id": "sec.hw.tee-side-channels.mask-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that for $k$-bit words the expression $r = b \\oplus ((0 - s) \\wedge (a \\oplus b))$ equals $a$ when $s = 1$ and $b$ when $s = 0$, and explain why it satisfies the constant-time definition.",
+    "rubric": [
+      "Computes $0 - s$ modulo $2^k$: all zeros for $s = 0$, all ones for $s = 1$.",
+      "Case $s = 0$: the mask kills the term and $r = b$.",
+      "Case $s = 1$: $r = b \\oplus a \\oplus b = a$ using $b \\oplus b = 0$.",
+      "Constant-time: the same instructions run in both cases, with no branch and no memory address depending on $s$."
+    ],
+    "hints": [
+      "Tính $-1 \\bmod 2^k$ dưới dạng bit.",
+      "Xét hai giá trị của $s$.",
+      "Đối chiếu định nghĩa: chuỗi nhánh và địa chỉ có giống nhau không?"
+    ],
+    "solution": "Mod $2^k$: $0 - 0 = 00\\ldots0$, $0 - 1 = 2^k - 1 = 11\\ldots1$. $s = 0$: $r = b \\oplus 0 = b$. $s = 1$: $r = b \\oplus (a \\oplus b) = a$. Cả hai trường hợp chạy đúng cùng bốn lệnh trên thanh ghi, không nhánh, không truy cập bộ nhớ theo $s$, nên chuỗi nhánh và địa chỉ giống hệt nhau. ∎ (Vẫn phải xem mã máy: trình biên dịch có thể đổi ý.)"
+  }
+]

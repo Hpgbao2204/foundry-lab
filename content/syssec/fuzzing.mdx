@@ -1,0 +1,88 @@
+---
+id: sec.fuzz.coverage
+track: syssec
+chapter: fuzzing
+title: "Fuzzing — finding bugs with guided luck"
+minutes: 10
+prerequisites: [sec.mem.exploitation, math.prob.birthday]
+researchBridge: "OSS-Fuzz của Google đã tìm ra hơn mười nghìn lỗ hổng trong phần mềm mã nguồn mở. Echidna và Foundry đem cùng ý tưởng sang smart contract."
+flashcards:
+  - front: "What does coverage-guided fuzzing keep?"
+    back: "Any mutated input that reaches new code (a new edge) goes into the corpus and is mutated further."
+  - front: "Why can't blind fuzzing pass `if (x == 0xDEADBEEF)`?"
+    back: "A random 32-bit value matches with probability 2^−32."
+  - front: "How does comparison splitting help?"
+    back: "It checks one byte at a time, so each correct byte gives new coverage: 4·256 tries instead of 2^32."
+  - front: "What does a sanitizer add?"
+    back: "It turns silent memory corruption into an immediate crash, so the fuzzer notices."
+  - front: "Rule of three for fuzzing?"
+    back: "No bug in n independent trials means, with 95% confidence, the bug rate is below about 3/n."
+---
+
+<Why>
+
+**Puzzle.** Năm 2014, một nhà nghiên cứu đưa cho công cụ AFL một file chứa chữ `hello` và một thư viện đọc ảnh JPEG. Vài ngày sau, công cụ tự "nghĩ ra" những file JPEG hợp lệ. Không ai dạy nó định dạng JPEG. Nó học bằng cách nào?
+
+Bằng tiến hóa: đột biến ngẫu nhiên, cộng với một tín hiệu cho biết "đột biến này đi được xa hơn".
+
+</Why>
+
+<Intuition>
+
+Fuzzing mù như bịt mắt gõ khóa số: phải trúng cả mã mới có phản hồi. <Term en="coverage-guided fuzzing">Coverage-guided fuzzing</Term> gắn cảm biến vào từng bánh răng. Vòng lặp:
+
+1. Lấy một đầu vào từ kho (corpus).
+2. Đột biến: lật bit, chèn, cắt, ghép với đầu vào khác.
+3. Chạy. Có chạm **nhánh mới** không? Có thì cất vào kho.
+4. Có đổ vỡ không? Có thì báo cáo.
+
+<Term en="sanitizer">Sanitizer</Term> là người bạn đồng hành: đọc quá một byte thường không làm chương trình chết, nên fuzzer không biết. AddressSanitizer biến lỗi âm thầm thành một cú sập rõ ràng, đổi lại chạy chậm khoảng 2 lần.
+
+</Intuition>
+
+<Definition title="Coverage-guided fuzzing">
+
+Let $\text{cov}(x)$ be the set of control-flow edges executed on input $x$, and $S$ the corpus. The fuzzer repeats: pick $x \in S$, let $x' = \text{mutate}(x)$, run the target on $x'$; if $\text{cov}(x') \not\subseteq \bigcup_{s \in S} \text{cov}(s)$, add $x'$ to $S$.
+
+If a bug triggers with probability $p$ per independent run, then $\Pr[\text{not found in } n \text{ runs}] = (1-p)^n \approx e^{-pn}$.
+
+</Definition>
+
+<Example title="a four-byte password, three ways">
+
+Lỗi nằm sau `if (input == "FUZZ")`.
+
+**Step 1 — blind.** $2^{32}$ khả năng. Ở 10.000 lần chạy mỗi giây, trung bình khoảng $2^{32}/10^4 \approx 430{,}000$ giây, gần **5 ngày** cho một câu `if`.
+
+**Step 2 — split the comparison.** Trình biên dịch tách thành bốn `if` lồng nhau, mỗi cái một byte. Đầu vào bắt đầu bằng `F` mở ra nhánh mới và được cất lại.
+
+**Step 3 — climb.** Mỗi tầng trung bình 256 lần thử đúng vị trí, tổng khoảng $4 \cdot 256 = 1024$ lần. Chưa tới một giây (thực tế lâu hơn vài lần vì còn phải đột biến trúng vị trí).
+
+**Step 4 — when splitting fails.** `if (crc32(body) == header)`: không có "đúng một phần". Người ta tắt kiểm tra CRC khi fuzz, hoặc dùng symbolic execution cho riêng câu `if` đó.
+
+</Example>
+
+**Aha:** đây lại là bài học canary: phản hồi từng phần biến tích thành tổng. Kẻ tấn công dùng nó để đoán bí mật, fuzzer dùng nó để vượt qua `if`. Cùng một toán, hai phe.
+
+**Fuzzing smart contract.** Contract hiếm khi "sập", nên oracle phải là **bất biến** bạn viết ra: "tổng số dư bằng tổng cung", "không ai rút nhiều hơn đã nạp". Đầu vào là cả **chuỗi** transaction, vì lỗi thường cần 3–4 bước chuẩn bị.
+
+**Reading a sample paper.** Với paper về fuzzer, bài "Evaluating Fuzz Testing" (Klees và cộng sự, CCS 2018) là thước đo: có chạy nhiều lần (khoảng 30) không, có chạy đủ lâu (24 giờ) không, có kiểm định thống kê không, và đếm **bug** hay chỉ đếm crash?
+
+<Pitfalls>
+
+- **Đếm crash thành bug.** Một lỗi có thể sinh hàng nghìn crash khác nhau. Phải gộp theo nguyên nhân gốc.
+- **Nghĩ coverage 100% là hết lỗi.** `a / b` được phủ khi $b = 2$, nhưng lỗi chỉ lộ khi $b = 0$.
+- **So sánh hai fuzzer bằng một lần chạy.** Fuzzing là ngẫu nhiên; một lần chạy là một lần tung xúc xắc.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Coverage là phản hồi từng phần, giúp fuzzer leo qua điều kiện phức tạp.
+- Sanitizer làm lỗi âm thầm trở nên nhìn thấy được.
+- Không tìm ra lỗi sau $n$ lần chỉ chứng tỏ tần suất lỗi dưới khoảng $3/n$.
+- Smart contract cần bất biến làm oracle và chuỗi transaction làm đầu vào.
+
+</Summary>

@@ -1,0 +1,87 @@
+---
+id: sec.auth.passwords-passkeys
+track: syssec
+chapter: authentication
+title: "Passwords, salts, and why passkeys resist phishing"
+minutes: 8
+prerequisites: [sec.web.origins, zk.sigma.schnorr]
+researchBridge: "Passkeys trên điện thoại bạn đang dùng chính là giao thức challenge–response kiểu Schnorr. Phishing vẫn là cửa vào của rất nhiều vụ xâm nhập lớn, và đây là cách xác thực phổ biến đầu tiên chống được nó về mặt cấu trúc."
+flashcards:
+  - front: "What does a salt stop?"
+    back: "Precomputed tables and cracking many accounts at once. It does not slow the attack on one account."
+  - front: "What does a slow hash (Argon2, bcrypt) do?"
+    back: "Multiplies the cost of every guess; Argon2 also needs much memory, which hurts GPUs."
+  - front: "Why can TOTP codes be phished?"
+    back: "The user types the code into the fake site, which relays it to the real one within 30 seconds."
+  - front: "Why do passkeys resist phishing?"
+    back: "The signature covers the origin the browser is really on, so a signature made at the fake site is useless at the real one."
+  - front: "What does a server store for passkeys?"
+    back: "Only a public key: stealing the database gives no login secret."
+---
+
+<Why>
+
+**Puzzle.** Một kỹ sư bảo mật giỏi, mật khẩu 20 ký tự, có mã 6 số trên điện thoại, vẫn mất tài khoản sau một lần bấm link. Người bên cạnh không biết gì về bảo mật, dùng vân tay với passkey, bấm cùng link đó, và **không mất gì**. Vì sao?
+
+Vì phòng thủ của người thứ nhất dựa vào việc **con người** nhận ra trang giả. Phòng thủ của người thứ hai do **trình duyệt** nhận ra, mà trình duyệt thì không bao giờ mệt.
+
+</Why>
+
+<Intuition>
+
+**Lưu mật khẩu.** Server không được giữ mật khẩu, chỉ giữ hash. Nhưng hash nhanh là món quà cho kẻ trộm: GPU thử hàng tỉ hash mỗi giây. Hai lớp sửa chữa: <Term en="salt">salt</Term> để mỗi tài khoản phải phá riêng, và hash **cố tình chậm** để mỗi lần đoán đều đắt.
+
+**Chứng minh mà không gửi.** Mật khẩu có một lỗi gốc: muốn đăng nhập phải **đưa** bí mật cho bên kia. Đưa nhầm người là xong. <Term en="passkey">Passkey</Term> sửa đúng chỗ này: server gửi challenge, thiết bị ký. Giống Schnorr, bí mật không rời khỏi máy.
+
+Và chi tiết quyết định: thiết bị ký cả **tên miền trình duyệt đang mở**.
+
+</Intuition>
+
+<Definition title="WebAuthn assertion, simplified">
+
+At registration the device creates $(sk, pk)$ for the site's domain and sends $pk$. To log in, the server sends a fresh random challenge $r$; the device returns
+$$
+\sigma = \mathsf{Sign}(sk,\; H(\text{domain}) \,\|\, \text{flags} \,\|\, \text{counter} \,\|\, H(r, \text{origin}, \ldots)).
+$$
+The browser, not the page, fills in the origin. The server checks $\sigma$, its challenge, and that the origin is its own.
+
+</Definition>
+
+<Example title="the cost of cracking">
+
+Một database bị lộ với 1 triệu tài khoản. Mật khẩu: 8 chữ thường ngẫu nhiên.
+
+**Step 1 — the space.** $26^8 = 208{,}827{,}064{,}576 \approx 2 \cdot 10^{11}$.
+
+**Step 2 — fast hash, no salt.** GPU đạt $10^{10}$ SHA-256 mỗi giây: quét hết trong khoảng **21 giây**, và một lần quét phá **cả** triệu tài khoản.
+
+**Step 3 — add salts.** Giờ phải quét riêng từng người: $21$ triệu giây, khoảng 242 ngày cho tất cả. Nhưng **một** người vẫn chỉ 21 giây.
+
+**Step 4 — slow hash.** Argon2 chỉnh ở mức 1000 lần đoán mỗi giây: $2 \cdot 10^{8}$ giây, khoảng **6,6 năm** cho một người.
+
+**Step 5 — reality.** Người ta không chọn ngẫu nhiên. Nếu mật khẩu nằm trong danh sách 1 triệu mật khẩu phổ biến thì Argon2 chỉ giữ được 1000 giây. Hash chậm mua thời gian, không cứu được `qwerty123`.
+
+</Example>
+
+**Aha:** so phishing với tấn công của Lowe. Ở cả hai, kẻ đứng giữa **chuyển tiếp** câu trả lời thật sang nơi khác. Và cách sửa cũng y hệt: nhét **tên người nhận** vào trong thông điệp được ký.
+
+**Reading a sample paper.** Paper usable security là thí nghiệm trên người: bao nhiêu người tham gia, tuyển từ đâu, có được hội đồng đạo đức duyệt không, và họ có biết mình đang bị quan sát về bảo mật không (biết thì hành vi sẽ khác)?
+
+<Pitfalls>
+
+- **Bắt đổi mật khẩu mỗi 90 ngày.** Người dùng chuyển từ `Summer2025!` sang `Autumn2025!`. NIST đã khuyên bỏ quy định này.
+- **Nghĩ TOTP chống phishing.** Nó chống dùng lại mật khẩu bị lộ, không chống trang giả chuyển tiếp ngay lập tức.
+- **Giữ SMS làm đường khôi phục cho passkey.** Hệ thống mạnh bằng đường khôi phục **yếu nhất**.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Salt chống phá hàng loạt; hash chậm làm đắt từng lần đoán.
+- Mật khẩu và TOTP đều phải đưa bí mật ra, nên đều phish được.
+- Passkey ký challenge kèm origin; chữ ký tạo ở trang giả vô dụng ở trang thật.
+- Đường khôi phục quyết định độ mạnh thật.
+
+</Summary>

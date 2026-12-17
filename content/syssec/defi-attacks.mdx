@@ -1,0 +1,93 @@
+---
+id: sec.chain.defi-attacks
+track: syssec
+chapter: blockchain-security
+title: "DeFi attacks with a calculator — sandwich, oracle, bridge"
+minutes: 10
+prerequisites: [sec.os.isolation, sec.analysis.symbolic, zk.formal.protocol-verification]
+researchBridge: "Ronin (2022, khoảng 620 triệu đô), Wormhole (2022, khoảng 320 triệu đô) và Nomad (2022, khoảng 190 triệu đô) là ba kiểu hỏng khác nhau của cùng một thứ: bridge. Lesson này cho bạn khung để phân loại chúng."
+flashcards:
+  - front: "Constant-product AMM rule?"
+    back: "x·y = k. Buying pushes the price against you; that gap is slippage."
+  - front: "Sandwich attack?"
+    back: "Buy just before the victim's swap, let the victim push the price, sell right after."
+  - front: "Why is an AMM spot price a bad oracle?"
+    back: "One large trade, funded by a flash loan, moves it within a single transaction."
+  - front: "What is a flash loan?"
+    back: "An uncollateralized loan that must be repaid in the same transaction, or everything reverts."
+  - front: "Checks-effects-interactions?"
+    back: "Validate, update your own state, and only then call other contracts."
+---
+
+<Why>
+
+**Puzzle.** Một người không có đồng nào. Mười giây sau họ có vài triệu đô, và **không contract nào bị lỗi code**: mọi phép tính đều đúng như thiết kế. Tiền ở đâu ra?
+
+Từ chỗ hở **giữa** các contract đúng. Trên blockchain, mọi người đọc được giao dịch của bạn trước khi nó chạy, và ai cũng mượn được một núi tiền trong một transaction. Hai điều này không có trong bảo mật truyền thống.
+
+</Why>
+
+<Intuition>
+
+Sàn <Term en="AMM">AMM</Term> là một cái hồ có hai loại token, lượng $x$ và $y$, và giữ tích $x \cdot y = k$. Múc bớt $y$ thì phải đổ thêm $x$, và càng múc nhiều thì gáo sau càng đắt. Từ đó sinh ra ba họ tấn công:
+
+1. **Thứ tự** (<Term en="MEV">MEV</Term>): tôi thấy bạn sắp mua, nên tôi mua trước rồi bán lại ngay sau bạn.
+2. **Nguồn tin** (<Term en="oracle manipulation">oracle manipulation</Term>): tôi bóp méo giá trong hồ, rồi đem giá méo đó đi vay ở chỗ khác.
+3. **Niềm tin qua ranh giới** (bridge): chain B không thấy được chain A, nó chỉ tin một người đưa tin. Tôi lừa hoặc chiếm người đưa tin.
+
+</Intuition>
+
+<Definition title="Constant-product swap (no fee)">
+
+A pool holds $(x, y)$ with $k = xy$. Paying in $\Delta x$ returns
+$$
+\Delta y = y - \frac{k}{x + \Delta x} = \frac{y\, \Delta x}{x + \Delta x}.
+$$
+The **spot price** of X in units of Y is $y/x$. The trader's average price $\Delta y / \Delta x$ is always worse than the spot price; the difference is the slippage.
+
+</Definition>
+
+<Example title="a sandwich, step by step">
+
+Pool $(100, 100)$, $k = 10{,}000$, không phí. Nạn nhân muốn đổi 10 X.
+
+**Step 1 — without attack.** $\Delta y = \frac{100 \cdot 10}{110} = 9.09$ Y.
+
+**Step 2 — front-run.** Kẻ tấn công thấy giao dịch đang chờ, tự đổi 10 X trước: nhận 9.09 Y. Pool: $(110, 90.91)$.
+
+**Step 3 — the victim trades.** Nhận $\frac{90.91 \cdot 10}{120} = 7.58$ Y. Pool: $(120, 83.33)$. Nạn nhân mất khoảng 17%.
+
+**Step 4 — back-run.** Kẻ tấn công bán lại 9.09 Y: pool có $92.42$ Y, cần $\frac{10000}{92.42} = 108.20$ X, nên hắn nhận $120 - 108.20 = 11.80$ X.
+
+**Step 5 — profit.** Bỏ 10, thu 11.80: lời **1.80 X**, không rủi ro, vì cả ba giao dịch nằm trong một block.
+
+**Step 6 — defense.** Nạn nhân đặt `minAmountOut = 9.0`. Ở Step 3 giao dịch chỉ cho 7.58 nên revert, và chiếc bánh kẹp rỗng ruột.
+
+</Example>
+
+**Oracle.** Với pool $(100, 100)$, giá là 1. Dùng <Term en="flash loan">flash loan</Term> đổ 100 Y vào: pool thành $(50, 200)$, giá X thành **4**. Một contract cho vay đọc giá này sẽ tin 1 X đáng 4 Y và cho vay gấp bốn. Chống: dùng giá trung bình theo thời gian (TWAP) hoặc nhiều nguồn độc lập.
+
+**Bridge.** Ba lỗi, ba loại: Ronin mất **khóa** (5 trong 9 validator bị chiếm), Wormhole sai **kiểm tra chữ ký**, Nomad sai **khởi tạo** (root bằng 0 được coi là hợp lệ, nên ai cũng chép lại được giao dịch của người đầu tiên).
+
+**Aha:** mọi bước trong sandwich đều hợp lệ khi đứng riêng. Công cụ kiểm tra từng contract không báo gì. Lỗi là **tính chất của tổ hợp**, giống hệt Needham–Schroeder.
+
+**Reading a sample paper.** Paper phát hiện tấn công DeFi: dữ liệu lấy từ block nào tới block nào, "tấn công" được gán nhãn ra sao, và phân biệt arbitrage lành mạnh với thao túng bằng tiêu chí gì?
+
+<Pitfalls>
+
+- **Đặt `minAmountOut = 0`.** Đó là tấm biển mời ăn bánh kẹp.
+- **"Có audit nên an toàn."** Audit xem một phiên bản của một contract. Proxy nâng cấp được, thành phần ghép nối thay đổi được.
+- **Nghĩ flash loan là lỗ hổng.** Nó chỉ xóa điều kiện "kẻ tấn công phải giàu". Threat model đúng: **ai cũng giàu trong một transaction**.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- AMM giữ $xy = k$; giao dịch lớn tự làm giá xấu đi.
+- Sandwich kiếm lời từ thứ tự; `minAmountOut` giới hạn thiệt hại.
+- Spot price dùng làm oracle là mời thao túng bằng flash loan.
+- Bridge hỏng ở khóa, ở kiểm tra, hoặc ở khởi tạo.
+
+</Summary>

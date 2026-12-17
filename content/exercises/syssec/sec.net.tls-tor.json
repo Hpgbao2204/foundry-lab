@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sec.net.tls-tor.dns-bits",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "An off-path attacker must guess a 16-bit transaction ID and a 16-bit source port. He wins with probability $2^{-e}$ per forged packet. What is $e$?",
+    "answer": "32",
+    "hints": [
+      "Hai giá trị độc lập.",
+      "Nhân xác suất, cộng số mũ.",
+      "$16 + 16$."
+    ],
+    "solution": "$2^{-32}$. Trước 2008, port thường cố định nên chỉ còn $2^{-16}$, và một cuộc tấn công mất vài giây."
+  },
+  {
+    "id": "sec.net.tls-tor.tor-fraction",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "An attacker controls 20% of entry capacity and 20% of exit capacity. For one random circuit, what is the probability (as a decimal) that he sees both ends?",
+    "answer": "0.04",
+    "hints": [
+      "Hai lựa chọn độc lập.",
+      "$0.2 \\cdot 0.2$.",
+      "Trạm giữa không quan trọng."
+    ],
+    "solution": "$0.04$, tức 1 trên 25 mạch."
+  },
+  {
+    "id": "sec.net.tls-tor.amplification",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A spoofed 60-byte query triggers a 3000-byte answer to the victim. The attacker has 10 Mbit/s upstream. How many Mbit/s hit the victim?",
+    "answer": "500",
+    "hints": [
+      "Hệ số khuếch đại là tỉ lệ kích thước.",
+      "$3000/60 = 50$.",
+      "$10 \\cdot 50$."
+    ],
+    "solution": "500 Mbit/s. Gốc rễ là UDP cho phép giả mạo địa chỉ nguồn."
+  },
+  {
+    "id": "sec.net.tls-tor.forward-secrecy",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Someone records your TLS 1.3 traffic today and steals the server's certificate key next year. What can they do?",
+    "options": [
+      "Impersonate the server in new sessions until the certificate is revoked, but not decrypt the recording",
+      "Decrypt the recording",
+      "Nothing at all",
+      "Decrypt the recording only if they also have the client's IP"
+    ],
+    "answer": 0,
+    "hints": [
+      "Khóa trong certificate dùng để làm gì trong TLS 1.3?",
+      "Khóa phiên sinh từ $g^{ab}$ với $a, b$ đã xóa.",
+      "Ký và giải mã là hai việc khác nhau."
+    ],
+    "solution": "Khóa dài hạn chỉ để ký, nên giả danh được trong tương lai. Muốn mở bản ghi phải giải Diffie–Hellman. (Một máy tính lượng tử trong tương lai thì làm được, nên trình duyệt đã bắt đầu thêm trao đổi khóa hậu lượng tử.)"
+  },
+  {
+    "id": "sec.net.tls-tor.why-transcript",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "In TLS the server signs the hash of the entire transcript. An engineer proposes signing only $g^b$ to save time. What breaks?",
+    "options": [
+      "The signature becomes forgeable",
+      "The signature can be replayed into another session or combined with downgraded parameters, since nothing ties it to this client's messages",
+      "Forward secrecy disappears",
+      "Nothing: $g^b$ is fresh"
+    ],
+    "answer": 1,
+    "hints": [
+      "Chữ ký đó có nói nó thuộc về cuộc trò chuyện nào không?",
+      "Nhớ tấn công của Lowe và Frozen Heart.",
+      "Danh sách cipher client đề nghị nằm ở đâu?"
+    ],
+    "solution": "Cùng một bài học: chữ ký phải bao trùm **ngữ cảnh**. Không có nonce và danh sách cipher của client trong đó, kẻ đứng giữa phát lại được hoặc ép dùng thuật toán yếu."
+  },
+  {
+    "id": "sec.net.tls-tor.tor-https",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: Tor users do not need HTTPS, because Tor already encrypts three times.",
+    "answer": false,
+    "reasons": [
+      "It is false because Tor uses weak encryption.",
+      "It is true: three layers are stronger than one.",
+      "The exit relay removes the last layer and sees the plain request, so without HTTPS it can read and change it.",
+      "It is true for sites without login."
+    ],
+    "reason": 2,
+    "hints": [
+      "Lớp cuối cùng được bóc ở đâu?",
+      "Từ trạm ra tới website, gói tin ở dạng gì?",
+      "Ai vận hành trạm ra?"
+    ],
+    "solution": "**False.** Tor giấu bạn là **ai**; HTTPS giấu bạn nói **gì**. Trạm ra do tình nguyện viên lạ vận hành, và đã có nhiều vụ chèn mã độc."
+  },
+  {
+    "id": "sec.net.tls-tor.guard-analysis",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "An attacker controls fraction $c$ of entries and of exits. Compare the probability of being observed at least once in $n$ circuits for (a) a fresh random entry per circuit and (b) one fixed guard. Show that (a) tends to 1 and (b) never exceeds $c$.",
+    "rubric": [
+      "(a) Each circuit is compromised independently with probability $c^2$, giving $1 - (1 - c^2)^n$.",
+      "Shows $(1 - c^2)^n \\to 0$ for $0 < c < 1$, so the probability tends to 1.",
+      "(b) Conditions on the guard: clean with probability $1 - c$ means never observed.",
+      "Writes (b) as $c\\,(1 - (1-c)^n) \\le c$ and interprets the trade-off."
+    ],
+    "hints": [
+      "Viết xác suất **không** bị lộ ở cả $n$ mạch.",
+      "Trường hợp (b): chia theo guard sạch hay bẩn.",
+      "Guard sạch thì kẻ tấn công không bao giờ có cả hai đầu."
+    ],
+    "solution": "(a) Các mạch độc lập, mỗi mạch lộ với xác suất $c^2$: $P_a = 1 - (1-c^2)^n \\to 1$ vì $0 < 1 - c^2 < 1$. (b) Guard bẩn với xác suất $c$; khi đó mỗi mạch lộ nếu trạm ra bẩn (xác suất $c$), nên $P_b = c\\,(1 - (1-c)^n) \\le c$. Guard sạch thì không bao giờ lộ. Vậy (b) bị chặn bởi $c$ với mọi $n$, đổi lại nhóm xui gặp guard bẩn gần như chắc chắn lộ. ∎"
+  }
+]

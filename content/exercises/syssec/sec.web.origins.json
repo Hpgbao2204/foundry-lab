@@ -1,0 +1,120 @@
+[
+  {
+    "id": "sec.web.origins.same-origin",
+    "level": "A",
+    "type": "multiple-choice",
+    "prompt": "Which URLs have the **same origin** as `https://app.uit.edu/login`? Select all.",
+    "options": [
+      "`https://app.uit.edu:443/`",
+      "`https://app.uit.edu/admin?x=1`",
+      "`https://app.uit.edu:8443/login`",
+      "`https://uit.edu/login`",
+      "`http://app.uit.edu/login`"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "hints": [
+      "So scheme, host, port.",
+      "Port mặc định của https là 443.",
+      "Đường dẫn không tính."
+    ],
+    "solution": "Path không thuộc origin, và 443 là cổng mặc định. Ba cái còn lại khác scheme, khác host, khác port."
+  },
+  {
+    "id": "sec.web.origins.context",
+    "level": "A",
+    "type": "multiple-choice",
+    "prompt": "User input is placed here: `<a href=\"INPUT\">profile</a>`, with perfect HTML attribute encoding. What still works for the attacker?",
+    "options": [
+      "`\"><script>alert(1)</script>`",
+      "`' onclick='alert(1)`",
+      "Nothing",
+      "`javascript:alert(1)`"
+    ],
+    "answer": 3,
+    "hints": [
+      "Encode xử lý dấu ngoặc, còn gì không cần dấu ngoặc?",
+      "URL có scheme.",
+      "Chuỗi nào không chứa ký tự đặc biệt nào mà vẫn là code?"
+    ],
+    "solution": "`javascript:` không chứa ký tự nào bị encode. Phải cho phép chỉ `https:` và `http:`."
+  },
+  {
+    "id": "sec.web.origins.csrf-token",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Why does a hidden random token in the form stop CSRF?",
+    "options": [
+      "The token encrypts the cookie",
+      "The browser refuses to send hidden fields cross-origin",
+      "The token makes the request slower",
+      "The attacker's page cannot read the token, because reading cross-origin is blocked, so it cannot build a valid request"
+    ],
+    "answer": 3,
+    "hints": [
+      "Trang lạ gửi được, nhưng có đọc được form của ngân hàng không?",
+      "Server so token với phiên đăng nhập.",
+      "Không đoán được, không đọc được."
+    ],
+    "solution": "Token biến \"gửi được\" thành \"phải đọc được mới gửi đúng\", và SOP cấm đọc. Nếu trang có XSS thì kẻ tấn công ở cùng origin, đọc được token, và phòng thủ này mất tác dụng."
+  },
+  {
+    "id": "sec.web.origins.xss-httponly",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: setting `HttpOnly` on the session cookie makes XSS harmless.",
+    "answer": false,
+    "reasons": [
+      "It is true: the session cannot be stolen.",
+      "The script cannot read the cookie, but it can still send requests as the user from inside the page.",
+      "It is true if CSP is also set.",
+      "It is false because HttpOnly cookies are sent over HTTP."
+    ],
+    "reason": 1,
+    "hints": [
+      "Kẻ tấn công có cần cầm cookie trong tay không?",
+      "Trình duyệt tự gắn cookie vào mọi request cùng origin.",
+      "Script có thể bấm nút \"Chuyển tiền\"."
+    ],
+    "solution": "**False.** `HttpOnly` ngăn **lấy** cookie mang đi, không ngăn **dùng** nó tại chỗ."
+  },
+  {
+    "id": "sec.web.origins.dapp",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A wallet dApp's smart contract is formally verified. The site loads an analytics script from a third-party CDN, and that CDN is hacked. What can happen?",
+    "options": [
+      "The script runs in the dApp's origin and can replace the recipient or ask for a token approval to the attacker",
+      "Nothing: the contract is verified",
+      "Only analytics numbers become wrong",
+      "The browser blocks it because of the same-origin policy"
+    ],
+    "answer": 0,
+    "hints": [
+      "Script từ CDN chạy với origin của ai?",
+      "Contract nhận tham số từ đâu?",
+      "Nhớ vụ BadgerDAO."
+    ],
+    "solution": "`<script src>` chạy với origin của trang **nhúng** nó. Contract đúng vẫn thực hiện đúng lệnh sai. Phòng: Subresource Integrity, CSP, và ví hiển thị rõ giao dịch."
+  },
+  {
+    "id": "sec.web.origins.csrf-argument",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Argue carefully that a random 128-bit per-session token, checked by the server on every state-changing request, stops CSRF by a page from another origin. State every assumption you use.",
+    "rubric": [
+      "States the attacker's power: can make the victim's browser send cross-origin requests with cookies.",
+      "Uses the same-origin policy: the attacker's page cannot read the form, so it learns nothing about the token.",
+      "Bounds guessing: each forged request succeeds with probability $2^{-128}$, so $n$ requests with at most $n/2^{128}$.",
+      "Lists assumptions: no XSS on the site, token not leaked (for example in URLs), correct browser, a good random generator, server really compares."
+    ],
+    "hints": [
+      "Kẻ tấn công làm được gì và không làm được gì?",
+      "Nếu không đọc được thì chỉ còn cách đoán.",
+      "Union bound cho $n$ lần thử."
+    ],
+    "solution": "Kẻ tấn công khiến trình duyệt gửi yêu cầu kèm cookie, nhưng yêu cầu chỉ được nhận khi chứa đúng token. Theo SOP, trang khác origin không đọc được trang chứa token, nên token độc lập với mọi thứ hắn thấy; mỗi lần đoán đúng với xác suất $2^{-128}$, và $n$ lần thì tối đa $n \\cdot 2^{-128}$ (union bound). Giả định: site không có XSS, token không lọt ra URL hay log, trình duyệt thực thi đúng SOP, token sinh từ CSPRNG, server so sánh token ở mọi request đổi trạng thái. ∎"
+  }
+]

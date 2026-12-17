@@ -12,6 +12,8 @@ export interface LessonMeta {
   prerequisites: string[];
   researchBridge: string;
   flashcards: Flashcard[];
+  /** Glossary terms used in the lesson body (filled in by scripts/lesson-meta.ts). */
+  terms?: string[];
 }
 
 export interface Chapter {

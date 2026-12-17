@@ -1,0 +1,87 @@
+---
+id: sec.net.tls-tor
+track: syssec
+chapter: network-security
+title: "The network is hostile — TLS, DNS, and Tor"
+minutes: 10
+prerequisites: [sec.web.origins, zk.formal.protocol-verification]
+researchBridge: "Tấn công DNS và BGP từng cướp giao diện của nhiều dự án DeFi dù contract an toàn. Bài toán của Tor, giấu ai nói chuyện với ai, cũng chính là bài toán của mixer và private mempool."
+flashcards:
+  - front: "What does TLS 1.3 authenticate and how?"
+    back: "The server signs the whole handshake transcript with the key in its certificate."
+  - front: "What is forward secrecy?"
+    back: "Stealing the long-term key later does not decrypt past sessions, because each used fresh ephemeral keys."
+  - front: "Why did source-port randomization help DNS?"
+    back: "It added about 16 more bits for an off-path attacker to guess on top of the 16-bit transaction ID."
+  - front: "What is traffic correlation on Tor?"
+    back: "Seeing both the entry and the exit lets an attacker match timing and volume."
+  - front: "Why does Tor use long-lived guards?"
+    back: "With random entries you lose eventually; with one fixed guard you lose only if that guard is bad."
+---
+
+<Why>
+
+**Puzzle.** Một tổ chức tình báo ghi lại toàn bộ lưu lượng đã mã hóa của bạn suốt 10 năm. Năm thứ 11, họ trộm được private key của server. Họ đọc được bao nhiêu trong 10 năm đó?
+
+Với TLS kiểu cũ (RSA key exchange): **tất cả**. Với TLS 1.3: **không một byte**. Một thay đổi trong thứ tự dùng khóa tạo ra khác biệt này.
+
+</Why>
+
+<Intuition>
+
+**TLS.** Tách hai việc mà trước kia gộp chung: *tạo khóa* và *chứng minh danh tính*. Hai bên làm Diffie–Hellman bằng số ngẫu nhiên mới rồi xóa đi. Khóa dài hạn chỉ dùng để **ký** lên cuộc trò chuyện. Trộm được khóa ký chỉ giúp giả mạo về sau, không mở được quá khứ: <Term en="forward secrecy">forward secrecy</Term>.
+
+**DNS.** "Danh bạ" của internet ra đời khi ai cũng tin nhau. Câu trả lời nào tới trước với đúng mã số 16 bit thì được tin. Kẻ ở xa chỉ cần đoán trúng.
+
+**Tor.** Mã hóa giấu **nội dung**, không giấu **ai nói với ai**. Tor gói tin nhắn trong ba lớp và chuyển qua ba trạm. Không trạm nào biết cả hai đầu, trừ khi một người sở hữu cả trạm đầu lẫn trạm cuối.
+
+</Intuition>
+
+<Definition title="TLS 1.3 handshake, simplified">
+
+1. Client → Server: $g^a$, nonce.
+2. Server → Client: $g^b$, then encrypted under keys from $g^{ab}$: certificate, $\mathsf{Sign}(sk, H(\text{transcript}))$, MAC of the transcript.
+3. Client → Server: MAC of the transcript, then application data.
+
+Signing the **whole transcript** binds identity, parameters and session together, so messages cannot be spliced from another session or silently downgraded.
+
+</Definition>
+
+<Example title="why Tor keeps the same entry for months">
+
+Kẻ tấn công sở hữu tỉ lệ $c = 10\%$ năng lực trạm. Hắn thắng một mạch (circuit) nếu có cả trạm vào và trạm ra.
+
+**Step 1 — one circuit.** $c^2 = 0.1 \cdot 0.1 = 1\%$. Có vẻ ổn.
+
+**Step 2 — many circuits.** Bạn tạo mạch mới liên tục. Sau 100 mạch với trạm vào ngẫu nhiên: $1 - 0.99^{100} \approx 63\%$ bị lộ ít nhất một lần.
+
+**Step 3 — the long run.** Sau 500 mạch: hơn 99%. Với xác suất nhỏ lặp lại đủ lâu, **ai cũng thua**.
+
+**Step 4 — fix the entry.** Chọn một trạm vào (guard) và giữ vài tháng. Với xác suất 90%, guard sạch và bạn an toàn **suốt** thời gian đó, bất kể tạo bao nhiêu mạch. Với 10%, bạn xui, và lộ gần như chắc chắn.
+
+**Step 5 — the trade.** Từ "gần như ai cũng lộ một ít" thành "90% người không lộ gì". Với ẩn danh, lộ một lần thường đã là quá nhiều.
+
+</Example>
+
+**Aha:** cùng kỳ vọng số lần lộ (1% số mạch), nhưng **phân bố** khác hẳn. Bảo mật hay quan tâm "có từng bị lộ không" hơn là số lần trung bình.
+
+**Reading a sample paper.** Paper về website fingerprinting trên Tor hay khoe 95% độ chính xác. Áp dụng bài base rate: test trong thế giới đóng 100 trang, hay thế giới mở với hàng triệu trang?
+
+<Pitfalls>
+
+- **"Có ổ khóa HTTPS nên trang này đáng tin."** Ổ khóa nói bạn đang nói chuyện **riêng tư với đúng tên miền**, không nói chủ tên miền tử tế.
+- **Tưởng VPN là ẩn danh.** Bạn chỉ chuyển niềm tin từ nhà mạng sang công ty VPN, nơi thấy cả hai đầu.
+- **Tưởng DNSSEC mã hóa truy vấn.** Nó ký câu trả lời để chống giả mạo. Giấu truy vấn là việc của DNS over HTTPS.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- TLS 1.3: Diffie–Hellman tạm thời cho khóa, chữ ký lên transcript cho danh tính.
+- Forward secrecy: khóa dài hạn lộ không mở được quá khứ.
+- Entropy đoán được (16 bit, rồi 32 bit) quyết định số phận của DNS thời đầu.
+- Tor: xác suất nhỏ lặp nhiều lần thành chắc chắn, nên giữ guard cố định.
+
+</Summary>

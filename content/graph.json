@@ -117,5 +117,50 @@
   ],
   "zk.formal.protocol-verification": [
     "zk.games.euf-cma"
+  ],
+  "sec.read.papers": [
+    "math.stats.benchmarking"
+  ],
+  "sec.mem.exploitation": [
+    "rust.basics.ownership",
+    "sec.read.papers"
+  ],
+  "sec.fuzz.coverage": [
+    "sec.mem.exploitation",
+    "math.prob.birthday"
+  ],
+  "sec.analysis.symbolic": [
+    "sec.fuzz.coverage",
+    "math.logic.proof-techniques"
+  ],
+  "sec.os.isolation": [
+    "sec.mem.exploitation"
+  ],
+  "sec.hw.tee-side-channels": [
+    "sec.os.isolation"
+  ],
+  "sec.web.origins": [
+    "sec.os.isolation"
+  ],
+  "sec.net.tls-tor": [
+    "sec.web.origins",
+    "zk.formal.protocol-verification"
+  ],
+  "sec.auth.passwords-passkeys": [
+    "sec.web.origins",
+    "zk.sigma.schnorr"
+  ],
+  "sec.privacy.dp": [
+    "sec.read.papers",
+    "zk.games.ind-cpa"
+  ],
+  "sec.mlsec.attacks": [
+    "sec.privacy.dp",
+    "sec.web.origins"
+  ],
+  "sec.chain.defi-attacks": [
+    "sec.os.isolation",
+    "sec.analysis.symbolic",
+    "zk.formal.protocol-verification"
   ]
 }

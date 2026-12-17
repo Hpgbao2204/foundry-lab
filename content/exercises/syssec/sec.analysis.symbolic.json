@@ -1,0 +1,140 @@
+[
+  {
+    "id": "sec.analysis.symbolic.paths",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A function has 12 independent `if` statements in a row and no loops. How many paths does symbolic execution face?",
+    "answer": "4096",
+    "verify": {
+      "fn": "pow",
+      "args": [
+        2,
+        12
+      ]
+    },
+    "hints": [
+      "Mỗi `if` nhân đôi số đường.",
+      "$2^{12}$.",
+      "$2^{10} = 1024$."
+    ],
+    "solution": "$2^{12} = 4096$."
+  },
+  {
+    "id": "sec.analysis.symbolic.solve-branch",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Find the `uint8` value $x$ with $3x \\bmod 256 = 2$. (What a solver does for `if (uint8(3*x) == 2)`.)",
+    "answer": "86",
+    "modulus": 256,
+    "verify": {
+      "fn": "solveLinear",
+      "args": [
+        3,
+        0,
+        2,
+        256
+      ]
+    },
+    "hints": [
+      "Cần nghịch đảo của 3 mod 256.",
+      "$3 \\cdot 171 = 513 = 2 \\cdot 256 + 1$.",
+      "$171 \\cdot 2 = 342$."
+    ],
+    "solution": "$342 - 256 = 86$. Kiểm tra: $3 \\cdot 86 = 258 \\equiv 2$ ✓. Trên số nguyên thường phương trình này vô nghiệm."
+  },
+  {
+    "id": "sec.analysis.symbolic.classify",
+    "level": "A",
+    "type": "multiple-choice",
+    "prompt": "A tool scans 100 contracts with 20 real bugs. It reports 50 issues, and all 20 bugs are among them. On this benchmark it behaves like…",
+    "options": [
+      "neither",
+      "a complete but not sound finder",
+      "both sound and complete",
+      "a sound but not complete finder"
+    ],
+    "answer": 3,
+    "hints": [
+      "Sound: không bỏ sót.",
+      "Complete: không báo nhầm.",
+      "50 báo cáo, 20 cái thật."
+    ],
+    "solution": "Không sót lỗi nào nhưng có 30 báo nhầm: sound, không complete (trên benchmark này)."
+  },
+  {
+    "id": "sec.analysis.symbolic.infeasible",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A path has the condition $x > 10 \\wedge y = x + 1 \\wedge y < 5$ over the (unbounded) integers. What should the engine do?",
+    "options": [
+      "Drop the path: the condition is unsatisfiable",
+      "Unroll one more loop",
+      "Ask the fuzzer for $x$",
+      "Report a bug"
+    ],
+    "answer": 0,
+    "hints": [
+      "Thay $y = x + 1$ vào bất đẳng thức cuối.",
+      "$x < 4$ và $x > 10$.",
+      "Không có $x$ nào."
+    ],
+    "solution": "$x > 10$ và $x < 4$ mâu thuẫn, đường này không bao giờ đi được. Loại sớm là cách chính để giảm bùng nổ. Với `uint8` có wrap-around thì phải xét lại ($x = 255$ cho $y = 0$)."
+  },
+  {
+    "id": "sec.analysis.symbolic.bounded",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: an engine that unrolls every loop at most 5 times and finds no bug has proved the program safe.",
+    "answer": false,
+    "reasons": [
+      "It is false because loops always contain bugs.",
+      "It is true: 5 iterations cover all behaviours.",
+      "It is true if the solver never timed out.",
+      "A bug that needs 6 or more iterations was never explored."
+    ],
+    "reason": 3,
+    "hints": [
+      "Lỗi cần bao nhiêu vòng lặp?",
+      "Đây là bounded model checking.",
+      "Kết luận đúng phải kèm giới hạn."
+    ],
+    "solution": "**False.** Kết luận đúng: \"không có lỗi nào trong vòng 5 lần lặp\". Muốn chứng minh mọi số vòng phải có loop invariant và quy nạp."
+  },
+  {
+    "id": "sec.analysis.symbolic.reentrancy-taint",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A taint tool marks `msg.sender` as a source and `selfdestruct(target)` as a sink. It flags `require(msg.sender == owner); selfdestruct(payable(msg.sender));`. What is this report?",
+    "options": [
+      "A false positive: the `require` acts as a sanitizer the tool did not model",
+      "A solver timeout",
+      "A false negative",
+      "A true positive: tainted data reaches the sink"
+    ],
+    "answer": 0,
+    "hints": [
+      "Dữ liệu bẩn có chảy tới sink không?",
+      "Sau `require`, `msg.sender` chỉ có thể là ai?",
+      "Công cụ taint có hiểu `if` không?"
+    ],
+    "solution": "Dữ liệu có chảy tới, nhưng sau `require` nó bằng `owner`. Taint thuần không hiểu điều kiện, nên báo nhầm."
+  },
+  {
+    "id": "sec.analysis.symbolic.halting",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that no program $D$ can decide, for every program $P$, whether $P$ ever reaches an `assert(false)`. Reduce from the halting problem.",
+    "rubric": [
+      "Assumes such a decider $D$ exists.",
+      "Given any program $Q$ and input $w$, builds $P$: run $Q(w)$, then execute `assert(false)`.",
+      "Shows $P$ reaches the assert iff $Q$ halts on $w$ (after removing any asserts inside $Q$).",
+      "Concludes $D$ would decide the halting problem, a contradiction."
+    ],
+    "hints": [
+      "Giả sử $D$ tồn tại và dùng nó để giải halting problem.",
+      "Dựng chương trình chạy $Q(w)$ rồi mới tới dòng assert.",
+      "Khi nào dòng cuối được chạm tới?"
+    ],
+    "solution": "Giả sử $D$ tồn tại. Cho $Q, w$ bất kỳ, dựng $P$ = \"chạy $Q(w)$ (đã bỏ mọi assert bên trong); sau đó `assert(false)`\". $P$ chạm assert khi và chỉ khi $Q(w)$ dừng. Vậy $D(P)$ trả lời halting problem cho $(Q, w)$, mâu thuẫn với định lý Turing. ∎"
+  }
+]

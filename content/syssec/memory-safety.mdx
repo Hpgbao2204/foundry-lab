@@ -1,0 +1,97 @@
+---
+id: sec.mem.exploitation
+track: syssec
+chapter: memory-safety
+title: "Memory bugs — from one byte too many to full control"
+minutes: 10
+prerequisites: [rust.basics.ownership, sec.read.papers]
+researchBridge: "Microsoft và Google đều từng công bố khoảng 70% lỗ hổng nghiêm trọng của họ là lỗi bộ nhớ. Đây là nền cho hàng trăm paper về exploit, CFI và cả lý do Rust vào nhân Linux."
+flashcards:
+  - front: "Why does a stack buffer overflow give control?"
+    back: "The saved return address sits above the local buffer, so writing past the end replaces where the function returns to."
+  - front: "What does each defense stop?"
+    back: "Canary: linear overwrite of the return address. DEP/NX: running injected data. ASLR: knowing addresses. CFI: jumping to unintended targets."
+  - front: "Why was ROP invented?"
+    back: "DEP forbids injected code, so the attacker chains small pieces of existing code that end in `ret`."
+  - front: "What is use-after-free?"
+    back: "Using a pointer after its memory was freed; the attacker refills that memory with data they control."
+  - front: "Why does one leaked pointer often defeat ASLR?"
+    back: "A whole module is shifted by one offset, so one known address reveals all the others."
+---
+
+<Why>
+
+**Puzzle.** Một chương trình hỏi tên bạn và dành sẵn 16 ô nhớ. Bạn gõ 40 ký tự. Vài giây sau, máy chủ làm theo lệnh của bạn. Làm sao một cái **tên** biến thành một **chương trình**?
+
+Vì trong bộ nhớ, dữ liệu và "bước tiếp theo phải làm gì" nằm cạnh nhau, và C không canh ranh giới giữa chúng. Ba mươi năm bảo mật hệ thống là lịch sử của việc vá rồi vượt qua ranh giới đó.
+
+</Why>
+
+<Intuition>
+
+Khi gọi hàm, CPU ghi lại **địa chỉ quay về** lên stack, rồi tới biến cục bộ. Mảng ghi từ địa chỉ thấp lên cao, đúng hướng của địa chỉ quay về. <Term en="buffer overflow">Buffer overflow</Term> là viết tên dài quá ô, chữ tràn sang dòng "xong việc thì đi đâu".
+
+Cuộc rượt đuổi diễn ra như sau:
+
+| Attack | Defense | Next attack |
+|---|---|---|
+| overwrite return address | stack canary | leak the canary, or skip over it |
+| jump to injected code | DEP / NX: data is not executable | <Term en="ROP">ROP</Term>: reuse existing code |
+| jump to known addresses | <Term en="ASLR">ASLR</Term> | leak one pointer |
+| corrupt function pointers | <Term en="CFI">CFI</Term> | data-only attacks |
+
+Nhóm lỗi thứ hai là lỗi **thời gian**: <Term en="use-after-free">use-after-free</Term>. Bạn trả phòng khách sạn nhưng giữ chìa khóa. Người mới dọn vào, và bạn vẫn mở được cửa.
+
+</Intuition>
+
+<Definition title="Memory safety">
+
+A program is **spatially safe** if every access through a pointer stays inside the object the pointer was made for, and **temporally safe** if the object is still alive at that moment.
+
+Buffer overflow breaks spatial safety; use-after-free and double free break temporal safety. Safe Rust enforces both: bounds checks for the first, ownership and lifetimes for the second.
+
+</Definition>
+
+<Example title="reading a stack frame byte by byte">
+
+```
+void greet(char *input) {
+    char name[16];
+    strcpy(name, input);   // no length check
+}
+```
+
+**Step 1 — the layout (x86-64, no canary).** Từ thấp lên cao: `name` 16 byte, saved `rbp` 8 byte, return address 8 byte.
+
+**Step 2 — the distance.** Từ đầu `name` tới return address: $16 + 8 = 24$ byte. Ký tự thứ 25 trở đi ghi đè nơi quay về.
+
+**Step 3 — add a canary.** Trình biên dịch chèn 8 byte ngẫu nhiên giữa biến cục bộ và saved `rbp`, kiểm tra trước khi `ret`. Ghi tuyến tính tới return address buộc phải đi qua nó. Trên Linux 64 bit, một byte của canary luôn là 0, nên đoán mò chỉ trúng với xác suất $2^{-56}$.
+
+**Step 4 — but forking servers leak.** Nếu server `fork` cho mỗi kết nối, mọi tiến trình con có **cùng** canary. Kẻ tấn công đoán từng byte: tối đa $256$ lần mỗi byte, $7 \cdot 256 = 1792$ lần thay vì $2^{56}$.
+
+**Step 5 — the Rust version.** `name.copy_from_slice(input)` với độ dài sai sẽ panic: chương trình dừng, không ai chiếm quyền.
+
+</Example>
+
+**Aha:** Step 4 dạy một điều rất chung: bí mật $2^{56}$ chỉ mạnh khi phải đoán **nguyên khối**. Cho kẻ tấn công biết "byte đầu đúng rồi" là biến phép nhân thành phép cộng. Tấn công đo thời gian so sánh mật khẩu cũng y như vậy.
+
+**Reading a sample paper.** Khi gặp paper về CFI hay sandbox bộ nhớ, tìm bốn điều: (1) kẻ tấn công có quyền đọc/ghi bộ nhớ tùy ý không; (2) đích nhảy được chia mịn đến đâu; (3) overhead trên SPEC CPU, cả trung bình lẫn tệ nhất; (4) họ có bàn về data-only attack không.
+
+<Pitfalls>
+
+- **Nghĩ ASLR sửa được lỗi.** Nó chỉ làm exploit khó hơn. Một con trỏ bị lộ là đủ để tính lại mọi địa chỉ trong cùng module.
+- **Tưởng Rust miễn nhiễm hoàn toàn.** Khối `unsafe`, FFI và lỗi logic vẫn còn. Tràn số nguyên trong bản release quay vòng âm thầm.
+- **Nghĩ phải chiếm luồng điều khiển mới nguy hiểm.** Heartbleed chỉ **đọc** quá giới hạn mà lộ được private key.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Overflow phá an toàn không gian; use-after-free phá an toàn thời gian.
+- Canary, DEP, ASLR, CFI mỗi thứ chặn một bước, và mỗi thứ đều có cách vượt.
+- Bí mật đoán được từng phần thì yếu hơn rất nhiều so với đoán nguyên khối.
+- Rust loại cả hai nhóm lỗi trong code safe.
+
+</Summary>

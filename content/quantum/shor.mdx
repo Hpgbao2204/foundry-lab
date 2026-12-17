@@ -1,0 +1,90 @@
+---
+id: q.algo.shor
+track: quantum
+chapter: algorithms
+title: "Shor's algorithm — factoring by listening to a rhythm"
+minutes: 10
+prerequisites: [q.algo.grover, math.nt.fermat, math.algebra.subgroups-cosets]
+researchBridge: "Đây là lý do thế giới đang thay RSA, Diffie–Hellman và chữ ký elliptic curve. Nó cũng phá các SNARK dựa trên pairing như Groth16 và KZG."
+flashcards:
+  - front: "Shor reduces factoring N to which problem?"
+    back: "Finding the order r of a random a mod N (the period of aˣ mod N)."
+  - front: "Given even order r, how do you get factors of N?"
+    back: "Compute gcd(a^(r/2) − 1, N) and gcd(a^(r/2) + 1, N); it works when a^(r/2) ≢ −1."
+  - front: "What does the quantum Fourier transform do to a state with period r?"
+    back: "It concentrates the amplitude near multiples of Q/r."
+  - front: "What is \"harvest now, decrypt later\"?"
+    back: "Recording encrypted traffic today to decrypt it once a large quantum computer exists."
+---
+
+<Why>
+
+**Puzzle.** Tính các lũy thừa của 7 theo modulo 15: $7, 4, 13, 1, 7, 4, 13, 1, \ldots$ Dãy lặp lại sau 4 bước. Chỉ từ con số **4** đó, bạn có tìm được thừa số của 15 không?
+
+Được: $7^{4/2} = 49$, và $\gcd(49 - 1, 15) = 3$, $\gcd(49 + 1, 15) = 5$. Xong. Nghe được **nhịp** là phân tích được số. Với số 2048 bit, nghe ra nhịp là việc máy thường bó tay.
+
+</Why>
+
+<Intuition>
+
+Thuật toán có hai nửa:
+
+- **Nửa số học (máy thường):** biết order $r$ của $a$ thì suy ra thừa số bằng $\gcd$.
+- **Nửa lượng tử:** tìm $r$, tức chu kỳ của $x \mapsto a^x \bmod N$.
+
+Làm sao nghe ra chu kỳ? Trải đều mọi $x$, tính $a^x \bmod N$ vào thanh ghi thứ hai. Thanh ghi đầu giờ chứa các $x$ cách đều nhau $r$, nhưng lệch một đoạn ngẫu nhiên, nên đo ngay thì vô ích. <Term en="quantum Fourier transform">Quantum Fourier transform</Term> làm việc của tai người: nó bỏ qua độ lệch và chỉ giữ **tần số**. Các biên độ ở sai tần số triệt tiêu nhau, ở bội của $\frac{Q}{r}$ thì cộng hưởng.
+
+</Intuition>
+
+<Definition title="QFT and order finding">
+
+For $Q = 2^m$, the QFT maps $\lvert x\rangle \mapsto \frac{1}{\sqrt{Q}}\sum_{y=0}^{Q-1} e^{2\pi i xy/Q}\lvert y\rangle$. It needs only about $\frac{m^2}{2}$ gates.
+
+<Term en="period finding">Order finding</Term>: prepare $\frac{1}{\sqrt{Q}}\sum_x \lvert x\rangle\lvert a^x \bmod N\rangle$, apply the QFT to the first register, measure $y$. With good probability $\frac{y}{Q} \approx \frac{j}{r}$ for a random integer $j$, and continued fractions recover $r$.
+
+</Definition>
+
+<Theorem title="Order gives factors">
+
+Let $r$ be the order of $a$ modulo $N$. If $r$ is even and $a^{r/2} \not\equiv -1 \pmod N$, then $\gcd(a^{r/2} - 1, N)$ is a non-trivial factor of $N$.
+
+</Theorem>
+
+<Example title="hear the period 4 with 8 positions">
+
+$Q = 8$, $r = 4$. Giả sử độ lệch là 0: trạng thái $\frac{1}{\sqrt{2}}(\lvert 0\rangle + \lvert 4\rangle)$.
+
+**Step 1 — QFT amplitude of y.** $\frac{1}{\sqrt{8}} \cdot \frac{1}{\sqrt{2}}\left(1 + e^{2\pi i \cdot 4y/8}\right) = \frac{1}{4}\left(1 + (-1)^y\right)$.
+
+**Step 2 — cancel.** $y$ lẻ: 0. $y$ chẵn: $\frac{1}{2}$, xác suất $\frac{1}{4}$.
+
+**Step 3 — read.** Chỉ đo được $0, 2, 4, 6$: bội của $\frac{Q}{r} = 2$ ✓.
+
+**Step 4 — recover r.** Đo được 6: $\frac{6}{8} = \frac{3}{4}$, mẫu số cho $r = 4$ ✓. Đo được 4: $\frac{1}{2}$, đoán $r = 2$, thử $7^2 = 49 \equiv 4 \neq 1$: sai, chạy lại.
+
+</Example>
+
+Mạch dưới tạo $\frac{1}{\sqrt{2}}(\lvert 000\rangle + \lvert 100\rangle)$ rồi áp QFT 3 qubit. Đổi `H 0` đầu tiên thành `X 2; H 0` (lệch đi 1) và thấy: biên độ đổi, **xác suất không đổi**.
+
+<QuantumLab qubits={3} circuit="H 0; H 0; CP(90) 1 0; CP(45) 2 0; H 1; CP(90) 2 1; H 2; SWAP 0 2" />
+
+**Aha:** QFT và NTT là **cùng một phép biến đổi**, chỉ khác "căn bậc $Q$ của 1" sống ở đâu. NTT làm chứng minh ZK nhanh hơn; QFT phá những đường cong mà chứng minh đó dựa vào.
+
+<Pitfalls>
+
+- **"QFT cho ta biến đổi Fourier siêu nhanh."** Không đọc được các hệ số; chỉ đo được một $y$. Nó chỉ hữu ích khi phổ có vài đỉnh nhọn.
+- **Nhầm mức nguy hiểm.** Shor phá RSA, DH, ECC (discrete log cũng là bài toán chu kỳ). Hash và AES chỉ bị Grover, nhẹ hơn nhiều.
+- **"Chưa có máy lớn thì chưa phải lo."** *Harvest now, decrypt later*: dữ liệu cần bí mật 20 năm đang bị ghi lại hôm nay.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Phân tích $N$ quy về tìm order của $a$ mod $N$.
+- QFT biến chu kỳ thành đỉnh tại bội của $\frac{Q}{r}$.
+- $\gcd(a^{r/2} \pm 1, N)$ cho thừa số, xác suất thành công cao sau vài lần thử.
+- RSA, DH, ECC, pairing đều gãy; hash và khóa đối xứng thì không.
+
+</Summary>

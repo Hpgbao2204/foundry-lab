@@ -200,5 +200,28 @@
   ],
   "ml.transformers.diffusion": [
     "ml.deep.optimizers"
+  ],
+  "q.basics.qubits": [
+    "math.prob.birthday"
+  ],
+  "q.basics.entanglement": [
+    "q.basics.qubits",
+    "math.linalg.systems-fp"
+  ],
+  "q.algo.deutsch-jozsa": [
+    "q.basics.entanglement"
+  ],
+  "q.algo.grover": [
+    "q.algo.deutsch-jozsa"
+  ],
+  "q.algo.shor": [
+    "q.algo.grover",
+    "math.nt.fermat",
+    "math.algebra.subgroups-cosets"
+  ],
+  "q.pqc.lwe": [
+    "q.algo.shor",
+    "math.linalg.systems-fp",
+    "zk.poly.fri"
   ]
 }

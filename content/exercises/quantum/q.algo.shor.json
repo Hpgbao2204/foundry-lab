@@ -1,0 +1,111 @@
+[
+  {
+    "id": "q.algo.shor.order-21",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Find the order of 2 modulo 21.",
+    "answer": "6",
+    "verify": {
+      "fn": "order",
+      "args": [
+        2,
+        21
+      ]
+    },
+    "hints": [
+      "Nhân đôi liên tục: $2, 4, 8, 16, \\ldots$",
+      "$32 \\equiv 11$.",
+      "$22 \\equiv 1$."
+    ],
+    "solution": "$2, 4, 8, 16, 11, 1$: order 6."
+  },
+  {
+    "id": "q.algo.shor.factor-21",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Use the order 6 of 2 modulo 21. What is $\\gcd(2^{3} - 1, 21)$?",
+    "answer": "7",
+    "verify": {
+      "fn": "gcd",
+      "args": [
+        7,
+        21
+      ]
+    },
+    "hints": [
+      "$2^3 = 8$.",
+      "$8 \\not\\equiv -1 \\pmod{21}$, điều kiện ổn.",
+      "$\\gcd(7, 21)$."
+    ],
+    "solution": "$7$, và $\\gcd(9, 21) = 3$. $21 = 3 \\cdot 7$ ✓."
+  },
+  {
+    "id": "q.algo.shor.read-period",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$Q = 256$, the measurement gives $y = 96$. Write $\\frac{y}{Q}$ in lowest terms. What is the denominator (the first guess for $r$)?",
+    "answer": "8",
+    "hints": [
+      "$\\gcd(96, 256) = 32$.",
+      "$\\frac{96}{256} = \\frac{3}{8}$.",
+      "Đọc mẫu số."
+    ],
+    "solution": "$\\frac{3}{8}$, đoán $r = 8$ rồi kiểm tra $a^8 \\equiv 1$."
+  },
+  {
+    "id": "q.algo.shor.what-breaks",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A large fault-tolerant quantum computer appears. Which of these does Shor's algorithm break?",
+    "options": [
+      "ECDSA signatures",
+      "AES-256",
+      "Soundness of Groth16 proofs",
+      "SHA-256 preimages",
+      "RSA-4096 encryption"
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "hints": [
+      "Cái nào dựa trên factoring hoặc discrete log?",
+      "Groth16 dựa trên pairing, tức discrete log trên curve.",
+      "Hash và AES không có cấu trúc chu kỳ như vậy."
+    ],
+    "solution": "Ba cái đầu. Tăng RSA lên 4096 bit không cứu được: Shor chạy trong thời gian đa thức."
+  },
+  {
+    "id": "q.algo.shor.postprocess",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Write the classical half. `order_from_measurement(y, Q, a, N)` uses continued fractions to guess $r$ (the denominator of the best fraction for $\\frac{y}{Q}$ with denominator below $N$) and returns it only if $a^r \\equiv 1 \\pmod N$, otherwise `None`. `factors(a, r, N)` returns the two factors as a sorted tuple, or `None` when this $a$ is unlucky.",
+    "starter": "from fractions import Fraction\nfrom math import gcd\n\ndef order_from_measurement(y, Q, a, N):\n    pass\n\ndef factors(a, r, N):\n    pass\n",
+    "tests": "def test_exact_peak():\n    assert order_from_measurement(192, 256, 7, 15) == 4   # 3/4\n\ndef test_wrong_denominator_is_rejected():\n    assert order_from_measurement(128, 256, 7, 15) is None  # 1/2, but 7^2 != 1\n    assert order_from_measurement(0, 256, 7, 15) is None\n\ndef test_rounded_peak():\n    # order of 2 mod 21 is 6; 5/6 of 512 is 426.67\n    assert order_from_measurement(427, 512, 2, 21) == 6\n\ndef test_factors():\n    assert factors(7, 4, 15) == (3, 5)\n    assert factors(2, 6, 21) == (3, 7)\n\ndef test_unlucky():\n    assert factors(4, 3, 21) is None     # odd order\n    assert factors(14, 2, 15) is None    # 14 = -1 mod 15\n",
+    "hints": [
+      "`Fraction(y, Q).limit_denominator(N - 1)` chính là continued fractions.",
+      "Kiểm tra `pow(a, r, N) == 1`. Với $y = 0$, mẫu số là 1 và $a^1 \\neq 1$: tự bị loại.",
+      "`factors`: loại `r` lẻ, rồi loại `pow(a, r // 2, N) == N - 1`."
+    ],
+    "solution": "Python's `Fraction` does the continued fractions for us:\n\n```python\nfrom fractions import Fraction\nfrom math import gcd\n\ndef order_from_measurement(y, Q, a, N):\n    r = Fraction(y, Q).limit_denominator(N - 1).denominator\n    return r if pow(a, r, N) == 1 else None\n\ndef factors(a, r, N):\n    if r % 2:\n        return None\n    h = pow(a, r // 2, N)\n    if h == N - 1:\n        return None\n    p = gcd(h - 1, N)\n    return tuple(sorted((p, N // p)))\n```\n\nKhông cần tin phép đo: mọi đáp án sai đều bị phát hiện bằng một phép lũy thừa, nên cứ chạy lại tới khi đúng."
+  },
+  {
+    "id": "q.algo.shor.order-factors",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Let $r$ be the order of $a$ modulo $N$, $r$ even, $h = a^{r/2} \\bmod N$ and $h \\not\\equiv -1 \\pmod N$. Prove that $\\gcd(h - 1, N)$ is neither 1 nor $N$.",
+    "rubric": [
+      "$h^2 \\equiv 1$, so $N \\mid (h-1)(h+1)$.",
+      "$h \\not\\equiv 1$ because $r/2 < r$ contradicts minimality of the order; hence the gcd is not $N$.",
+      "If $\\gcd(h-1, N) = 1$, then $N \\mid h + 1$, i.e. $h \\equiv -1$, which is excluded.",
+      "Concludes the gcd is a proper factor."
+    ],
+    "hints": [
+      "$h^2 = a^r$.",
+      "Vì sao $h \\neq 1$? Nhớ order là **nhỏ nhất**.",
+      "Nếu $\\gcd(h-1, N) = 1$ thì $N$ phải chia hết cái gì?"
+    ],
+    "solution": "$h^2 \\equiv a^r \\equiv 1$ nên $N \\mid (h-1)(h+1)$. Nếu $\\gcd(h-1, N) = N$ thì $h \\equiv 1$, tức $a^{r/2} \\equiv 1$ với $0 < r/2 < r$, trái với tính nhỏ nhất của $r$. Nếu $\\gcd(h-1, N) = 1$ thì $N \\mid h + 1$, tức $h \\equiv -1$, trái giả thiết. Vậy $1 < \\gcd(h-1, N) < N$. ∎"
+  }
+]

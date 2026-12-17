@@ -283,7 +283,32 @@
     "id": "quantum",
     "title": "Quantum Computing",
     "description": "Qubit, gates, Grover, Shor, post-quantum crypto.",
-    "chapters": []
+    "chapters": [
+      {
+        "id": "qubits",
+        "title": "Qubits and gates",
+        "lessons": [
+          "q.basics.qubits",
+          "q.basics.entanglement"
+        ]
+      },
+      {
+        "id": "algorithms",
+        "title": "Quantum algorithms",
+        "lessons": [
+          "q.algo.deutsch-jozsa",
+          "q.algo.grover",
+          "q.algo.shor"
+        ]
+      },
+      {
+        "id": "post-quantum",
+        "title": "Post-quantum cryptography",
+        "lessons": [
+          "q.pqc.lwe"
+        ]
+      }
+    ]
   },
   {
     "id": "trends",

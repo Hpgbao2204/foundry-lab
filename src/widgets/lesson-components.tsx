@@ -5,6 +5,7 @@ import { exercisesFor } from '../engine/exercises';
 import { ExerciseCard } from './ExerciseCard';
 import { InterpolationPlot } from './InterpolationPlot';
 import { EcAddPlot } from './EcAddPlot';
+import { QuantumLab } from './QuantumLab';
 
 export const LessonContext = createContext<LessonMeta | null>(null);
 
@@ -147,4 +148,4 @@ export function Term({ en, children }: P & { en: string }) {
   );
 }
 
-export const mdxComponents = { Why, Intuition, Definition, Theorem, Proof, Example, Pitfalls, Exercises, Summary, Term, InterpolationPlot, EcAddPlot };
+export const mdxComponents = { Why, Intuition, Definition, Theorem, Proof, Example, Pitfalls, Exercises, Summary, Term, InterpolationPlot, EcAddPlot, QuantumLab };

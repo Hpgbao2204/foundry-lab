@@ -1,0 +1,88 @@
+---
+id: q.basics.qubits
+track: quantum
+chapter: qubits
+title: "Qubits — a coin that can un-flip itself"
+minutes: 9
+prerequisites: [math.prob.birthday]
+researchBridge: "Phân phối khóa lượng tử, cảm biến lượng tử và mọi thuật toán lượng tử đều bắt đầu từ một ý: biên độ có dấu nên có thể triệt tiêu nhau. Xác suất thường thì không."
+flashcards:
+  - front: "What is a qubit state?"
+    back: "A vector α|0⟩ + β|1⟩ with complex α, β and |α|² + |β|² = 1."
+  - front: "What happens when you measure α|0⟩ + β|1⟩?"
+    back: "You get 0 with probability |α|² or 1 with probability |β|², and the state becomes the result."
+  - front: "What does H do to |0⟩, and what does H·H do?"
+    back: "H|0⟩ = (|0⟩ + |1⟩)/√2; H·H is the identity."
+  - front: "Global phase versus relative phase?"
+    back: "A phase on the whole state changes nothing measurable; a phase between |0⟩ and |1⟩ can change later results."
+---
+
+<Why>
+
+**Puzzle.** Một đồng xu nằm ngửa trong hộp kín. Tung nó: 50/50. Không nhìn, tung thêm lần nữa: vẫn 50/50, hiển nhiên.
+
+Giờ có một "đồng xu lượng tử" và một cú tung tên là $H$. Tung một lần rồi nhìn: 50/50. Nhưng tung **hai lần** rồi mới nhìn: luôn luôn ngửa, 100%. Cú tung thứ hai đã *gỡ* sự ngẫu nhiên của cú thứ nhất. Xác suất thông thường không thể làm vậy. Cái gì làm được?
+
+</Why>
+
+<Intuition>
+
+Xác suất là số không âm, nên cộng vào chỉ có tăng. Lượng tử dùng <Term en="amplitude">amplitude</Term>: những con số **có dấu** (tổng quát là số phức), và xác suất là bình phương độ lớn. Có dấu thì triệt tiêu được: $\frac{1}{2} - \frac{1}{2} = 0$.
+
+Đó là sóng nước: hai đỉnh sóng gặp nhau thì cao gấp đôi, đỉnh gặp đáy thì phẳng lặng. Thuật toán lượng tử là nghệ thuật sắp xếp để **đáp án sai triệt tiêu nhau, đáp án đúng cộng hưởng**.
+
+Một <Term en="qubit">qubit</Term> ở trạng thái <Term en="superposition">superposition</Term> không phải là "0 và 1 cùng lúc" theo kiểu chứa được hai bit. Khi đo, bạn chỉ nhận **một** bit.
+
+</Intuition>
+
+<Definition title="Qubit, measurement, gate">
+
+A qubit is a unit vector $\lvert\psi\rangle = \alpha\lvert 0\rangle + \beta\lvert 1\rangle = \begin{pmatrix}\alpha\\ \beta\end{pmatrix}$ with $\alpha, \beta \in \mathbb{C}$, $|\alpha|^2 + |\beta|^2 = 1$.
+
+Measuring gives 0 with probability $|\alpha|^2$ and 1 with probability $|\beta|^2$; afterwards the state **is** the result.
+
+A gate is a <Term en="unitary">unitary</Term> matrix. The basic ones:
+$$
+X = \begin{pmatrix}0&1\\1&0\end{pmatrix}, \quad Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}, \quad H = \frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}, \quad P(\theta) = \begin{pmatrix}1&0\\0&e^{i\theta}\end{pmatrix}.
+$$
+
+</Definition>
+
+<Example title="H, Z, H — a hidden sign becomes visible">
+
+**Step 1 — first H.** $H\lvert 0\rangle = \frac{1}{\sqrt{2}}(1, 1)$. Đo lúc này: 50/50.
+
+**Step 2 — apply Z.** $\frac{1}{\sqrt{2}}(1, -1)$. Đo lúc này: **vẫn** 50/50. Dấu trừ vô hình.
+
+**Step 3 — second H.** Thành phần 0: $\frac{1}{2}(1 + (-1)) = 0$. Thành phần 1: $\frac{1}{2}(1 - (-1)) = 1$.
+
+**Step 4 — measure.** Luôn ra 1. Dấu trừ vô hình đã lật hẳn kết quả.
+
+**Check.** Bỏ Z đi: thành phần 0 là $\frac{1}{2}(1 + 1) = 1$. Luôn ra 0, đúng như puzzle.
+
+</Example>
+
+Thử ngay. Xóa `Z 0` và xem kết quả, rồi thay bằng `P(90) 0`. Mũi tên là Bloch vector: lên trên là 0, xuống dưới là 1.
+
+<QuantumLab qubits={1} circuit="H 0; Z 0; H 0" />
+
+**Aha:** mẫu "H → đánh dấu bằng dấu trừ → H" này là bộ xương của Deutsch–Jozsa, Grover và cả Shor.
+
+<Pitfalls>
+
+- **Đo giữa chừng.** Nhìn sau cú $H$ đầu tiên thì trạng thái sụp về 0 hoặc 1, và cú $H$ thứ hai lại cho 50/50. Đo là phá giao thoa.
+- **"Một qubit chứa vô hạn thông tin."** $\alpha, \beta$ liên tục, nhưng đo một qubit chỉ lấy được tối đa một bit.
+- **Nhầm hai loại phase.** $-\lvert\psi\rangle$ và $\lvert\psi\rangle$ không phân biệt được bằng bất cứ phép đo nào. Dấu trừ **giữa** hai thành phần thì có.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Trạng thái là vector biên độ; xác suất là bình phương độ lớn.
+- Gate là ma trận unitary: đảo ngược được, giữ độ dài.
+- Biên độ có dấu nên giao thoa: cộng hưởng hoặc triệt tiêu.
+- Đo cho một bit và phá superposition.
+
+</Summary>

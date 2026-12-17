@@ -1,0 +1,79 @@
+[
+  {
+    "id": "q.algo.grover.n8-one-step",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$N = 8$, one marked item. What is the probability of measuring it after **one** Grover iteration? (Fraction.)",
+    "answer": "25/32",
+    "hints": [
+      "Đặt $a = \\frac{1}{\\sqrt{8}}$. Sau khi đánh dấu: bảy cái $a$, một cái $-a$.",
+      "$\\mu = \\frac{6a}{8} = \\frac{3a}{4}$.",
+      "Mã đúng: $2\\mu + a = \\frac{5a}{2}$."
+    ],
+    "solution": "$(\\frac{5a}{2})^2 = \\frac{25}{4} \\cdot \\frac{1}{8} = \\frac{25}{32} \\approx 78\\%$, so với 12.5% khi đoán mò."
+  },
+  {
+    "id": "q.algo.grover.key-bits",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "You want at least 128 bits of security against Grover for a symmetric cipher. What is the smallest key length in bits by the square-root rule?",
+    "answer": "256",
+    "hints": [
+      "$\\sqrt{2^k} = 2^{k/2}$.",
+      "Cần $k/2 \\ge 128$.",
+      "Nhân đôi."
+    ],
+    "solution": "256 bit: AES-256."
+  },
+  {
+    "id": "q.algo.grover.overshoot",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "After the optimal number of iterations you run the same number again. What happens?",
+    "options": [
+      "It stays near 1",
+      "It becomes exactly $\\frac{1}{2}$",
+      "The success probability drops to almost 0, because the state rotates past the target",
+      "The marked item changes"
+    ],
+    "answer": 2,
+    "hints": [
+      "Góc sau $k$ vòng là $(2k+1)\\theta$.",
+      "Tối ưu khi góc gần $90°$.",
+      "Gấp đôi thì góc gần bao nhiêu?"
+    ],
+    "solution": "Góc gần $180°$, $\\sin \\approx 0$. Grover không \"hội tụ\" mà quay vòng."
+  },
+  {
+    "id": "q.algo.grover.simulate",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Simulate Grover. `grover_step(a, w)` does one iteration on a real amplitude vector and returns a new vector. `search(N, w)` starts uniform, runs the best number of iterations and returns `(iterations, success_probability)`. Use $k = \\mathrm{round}\\left(\\frac{\\pi}{4\\theta} - \\frac{1}{2}\\right)$ with $\\sin\\theta = \\frac{1}{\\sqrt{N}}$.",
+    "starter": "import numpy as np\n\ndef grover_step(a, w):\n    pass\n\ndef search(N, w):\n    pass\n",
+    "tests": "import numpy as np\n\ndef test_n4_is_certain():\n    assert np.allclose(grover_step(np.full(4, 0.5), 3), [0, 0, 0, 1])\n\ndef test_input_not_modified():\n    a = np.full(4, 0.5); grover_step(a, 0)\n    assert np.all(a == 0.5)\n\ndef test_formula():\n    N, a, t = 100, np.full(100, 0.1), np.arcsin(0.1)\n    for k in range(1, 12):\n        a = grover_step(a, 42)\n        assert abs(a[42] - np.sin((2 * k + 1) * t)) < 1e-9\n\ndef test_search():\n    k, p = search(8, 5)\n    assert k == 2 and abs(p - 0.9453125) < 1e-9\n    k, p = search(1_000_000, 123)\n    assert k == 785 and p > 0.999\n",
+    "hints": [
+      "Sao chép mảng trước khi đổi dấu: `b = a.copy()`.",
+      "Lật quanh trung bình: `2 * b.mean() - b`.",
+      "`search`: `np.full(N, 1 / np.sqrt(N))`, lặp `k` lần, trả `a[w] ** 2`."
+    ],
+    "solution": "Two lines are the whole algorithm:\n\n```python\nimport numpy as np\n\ndef grover_step(a, w):\n    b = a.copy()\n    b[w] = -b[w]\n    return 2 * b.mean() - b\n\ndef search(N, w):\n    k = round(np.pi / (4 * np.arcsin(1 / np.sqrt(N))) - 0.5)\n    a = np.full(N, 1 / np.sqrt(N))\n    for _ in range(k):\n        a = grover_step(a, w)\n    return k, a[w] ** 2\n```\n\nBản mô phỏng phải giữ cả $N$ biên độ nên không nhanh hơn thử từng mã. Máy lượng tử giữ chúng trong $\\log_2 N$ qubit."
+  },
+  {
+    "id": "q.algo.grover.rotation",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Let $\\mu$ be the mean after marking. Write the state as $(\\alpha, \\beta)$ where $\\alpha = a_w$ and every other amplitude equals $\\frac{\\beta}{\\sqrt{N-1}}$, with $\\alpha = \\sin\\phi$, $\\beta = \\cos\\phi$. Show that one Grover iteration maps $\\phi$ to $\\phi + 2\\theta$ where $\\sin\\theta = \\frac{1}{\\sqrt{N}}$.",
+    "rubric": [
+      "Computes $2\\mu = \\frac{2}{N}\\left(-\\alpha + \\sqrt{N-1}\\,\\beta\\right)$.",
+      "New marked amplitude: $2\\mu + \\alpha = \\alpha\\left(1 - \\frac{2}{N}\\right) + \\frac{2\\sqrt{N-1}}{N}\\beta$.",
+      "Identifies $\\cos 2\\theta = 1 - \\frac{2}{N}$ and $\\sin 2\\theta = \\frac{2\\sqrt{N-1}}{N}$.",
+      "Uses $\\sin(\\phi + 2\\theta) = \\sin\\phi\\cos2\\theta + \\cos\\phi\\sin2\\theta$ (and the same check for $\\beta$, or length preservation plus direction)."
+    ],
+    "hints": [
+      "Tổng của $N - 1$ biên độ còn lại là $\\sqrt{N-1}\\,\\beta$.",
+      "$\\cos\\theta = \\sqrt{\\frac{N-1}{N}}$.",
+      "Nhận ra công thức cộng góc."
+    ],
+    "solution": "Sau khi đánh dấu, tổng biên độ là $-\\alpha + \\sqrt{N-1}\\,\\beta$, nên $2\\mu = \\frac{2}{N}(-\\alpha + \\sqrt{N-1}\\beta)$. Biên độ mới của $w$: $2\\mu - (-\\alpha) = (1 - \\frac{2}{N})\\alpha + \\frac{2\\sqrt{N-1}}{N}\\beta$. Vì $\\cos 2\\theta = 1 - 2\\sin^2\\theta = 1 - \\frac{2}{N}$ và $\\sin 2\\theta = 2\\sin\\theta\\cos\\theta = \\frac{2\\sqrt{N-1}}{N}$, nó bằng $\\sin\\phi\\cos 2\\theta + \\cos\\phi\\sin 2\\theta = \\sin(\\phi + 2\\theta)$. Với phần còn lại: $\\sqrt{N-1}\\,(2\\mu) - \\beta = \\beta\\left(\\frac{2(N-1)}{N} - 1\\right) - \\frac{2\\sqrt{N-1}}{N}\\alpha = \\cos\\phi\\cos2\\theta - \\sin\\phi\\sin2\\theta = \\cos(\\phi + 2\\theta)$. Trạng thái đầu có $\\phi = \\theta$, nên sau $k$ vòng là $(2k+1)\\theta$. ∎"
+  }
+]

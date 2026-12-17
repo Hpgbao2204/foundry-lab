@@ -1,0 +1,80 @@
+[
+  {
+    "id": "q.pqc.lwe.decrypt",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$q = 23$, $s = (3, 5)$. Decrypt the ciphertext $a = (8, 6)$, $b = 19$: what is $v = b - a \\cdot s \\bmod 23$?",
+    "answer": "11",
+    "modulus": 23,
+    "hints": [
+      "$a \\cdot s = 24 + 30$.",
+      "$54 \\bmod 23 = 8$.",
+      "$19 - 8$."
+    ],
+    "solution": "$v = 11 = \\lfloor 23/2 \\rfloor$: bit là 1, tổng sai số đúng bằng 0 (hai sai số $+1$ và $-1$ triệt tiêu)."
+  },
+  {
+    "id": "q.pqc.lwe.noise-budget",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$q = 97$ and every error is in $\\{-1, 0, 1\\}$. Decryption is always correct when the total error is strictly smaller than $\\frac{1}{2}\\lfloor q/2 \\rfloor$ in absolute value. What is the largest subset size that is always safe?",
+    "answer": "23",
+    "hints": [
+      "$\\lfloor 97/2 \\rfloor = 48$.",
+      "Cần $|E| < 24$.",
+      "Trường hợp xấu nhất $|E|$ bằng kích thước tập con."
+    ],
+    "solution": "Tập con 23 phần tử có $|E| \\le 23 < 24$. Với 24 phần tử, trường hợp xấu nhất nằm đúng giữa 0 và 48."
+  },
+  {
+    "id": "q.pqc.lwe.proof-systems",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A chain stores Groth16 proofs. A large quantum computer appears in 2045. What is the main danger?",
+    "options": [
+      "Verification becomes too slow",
+      "From then on, someone can forge proofs of false statements",
+      "Nothing changes, because pairings resist quantum attacks",
+      "Old proofs reveal their witnesses, because zero-knowledge was only computational"
+    ],
+    "answer": 1,
+    "hints": [
+      "Soundness và zero-knowledge dựa vào những thứ khác nhau.",
+      "Groth16 có zero-knowledge không điều kiện.",
+      "Biết discrete log của trusted setup thì làm được gì?"
+    ],
+    "solution": "Biết toxic waste là giả mạo được proof. Zero-knowledge của Groth16 không dựa vào giả định tính toán, nên proof cũ không lộ witness."
+  },
+  {
+    "id": "q.pqc.lwe.regev",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Implement toy Regev encryption. `keygen(s, A, e, q)` returns the vector `b`. `encrypt(A, b, q, subset, m)` uses the given list of row indices. `decrypt(s, ct, q)` returns the bit.",
+    "starter": "import numpy as np\n\ndef keygen(s, A, e, q):\n    pass\n\ndef encrypt(A, b, q, subset, m):\n    # return (a, c)\n    pass\n\ndef decrypt(s, ct, q):\n    pass\n",
+    "tests": "import numpy as np\n\nA = np.array([[1, 4], [7, 2], [2, 9]])\ns = np.array([3, 5])\n\ndef test_lesson_key():\n    assert keygen(s, A, np.array([1, -1, 0]), 23).tolist() == [1, 7, 5]\n\ndef test_lesson_ciphertext():\n    a, c = encrypt(A, np.array([1, 7, 5]), 23, [0, 2], 1)\n    assert a.tolist() == [3, 13] and c == 17\n    assert decrypt(s, (a, c), 23) == 1\n\ndef test_negative_noise_for_zero():\n    b = keygen(s, A, np.array([1, -1, 0]), 23)\n    assert decrypt(s, encrypt(A, b, 23, [1], 0), 23) == 0   # v = 22, which is close to 0\n\ndef test_random_round_trips():\n    rng = np.random.default_rng(0)\n    q, n, m = 3329, 16, 40\n    A2, s2 = rng.integers(0, q, (m, n)), rng.integers(0, q, n)\n    b2 = keygen(s2, A2, rng.integers(-2, 3, m), q)\n    for _ in range(200):\n        bit = int(rng.integers(0, 2))\n        sub = list(np.flatnonzero(rng.random(m) < 0.5))\n        assert decrypt(s2, encrypt(A2, b2, q, sub, bit), q) == bit\n",
+    "hints": [
+      "`keygen` là một dòng: `(A @ s + e) % q`.",
+      "`encrypt`: cộng các hàng được chọn, cộng thêm `m * (q // 2)`.",
+      "`decrypt`: khoảng cách vòng `dist(x) = min(x % q, -x % q)`; so `dist(v)` với `dist(v - q // 2)`."
+    ],
+    "solution": "Distance must be measured around the circle, otherwise small negative noise looks huge:\n\n```python\nimport numpy as np\n\ndef keygen(s, A, e, q):\n    return (A @ s + e) % q\n\ndef encrypt(A, b, q, subset, m):\n    return A[subset].sum(axis=0) % q, int((b[subset].sum() + m * (q // 2)) % q)\n\ndef decrypt(s, ct, q):\n    a, c = ct\n    v = int(c - a @ s)\n    dist = lambda x: min(x % q, -x % q)\n    return int(dist(v - q // 2) < dist(v))\n```\n\nTest thứ ba là cái bẫy: sai số $-1$ hiện ra thành 22, và `22 > 11` không có nghĩa là bit 1."
+  },
+  {
+    "id": "q.pqc.lwe.regev-correct",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Let $E = \\sum_{i \\in S} e_i$ and $h = \\lfloor q/2 \\rfloor$. Prove that if $|E| < \\frac{h}{2}$, decryption returns the right bit.",
+    "rubric": [
+      "Computes $v \\equiv E + mh \\pmod q$ because the $a \\cdot s$ terms cancel.",
+      "Case $m = 0$: distance to 0 is $|E| < \\frac h2$.",
+      "Uses the triangle inequality on the circle: distance to the other center is at least $h - |E| > \\frac h2$.",
+      "Case $m = 1$ in the same way with the centers swapped; concludes."
+    ],
+    "hints": [
+      "Thay $b$ vào $b - a \\cdot s$.",
+      "Hai \"tâm\" 0 và $h$ cách nhau $h$ trên vòng mod $q$.",
+      "Bất đẳng thức tam giác."
+    ],
+    "solution": "$v \\equiv \\sum_S (a_i \\cdot s + e_i) + mh - \\sum_S a_i \\cdot s = E + mh \\pmod q$. Gọi $d$ là khoảng cách trên vòng mod $q$; $d(0, h) = h$ vì $h \\le q - h$. Đặt $c = mh$ là tâm đúng, $c'$ là tâm kia. $d(v, c) = |E| < \\frac{h}{2}$ (vì $|E| < q/2$). Bất đẳng thức tam giác: $d(v, c') \\ge d(c, c') - d(v, c) > h - \\frac{h}{2} = \\frac{h}{2}$. Vậy $v$ gần tâm đúng hơn. ∎"
+  }
+]

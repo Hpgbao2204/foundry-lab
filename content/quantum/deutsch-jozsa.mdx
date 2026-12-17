@@ -1,0 +1,91 @@
+---
+id: q.algo.deutsch-jozsa
+track: quantum
+chapter: algorithms
+title: "Deutsch–Jozsa — one question instead of five hundred"
+minutes: 8
+prerequisites: [q.basics.entanglement]
+researchBridge: "Bài toán này nhân tạo, nhưng kỹ thuật của nó (ghi đáp án vào dấu, rồi dùng H để giao thoa) chính là thứ Grover và Shor dùng lại."
+flashcards:
+  - front: "What is a phase oracle?"
+    back: "A gate that maps |x⟩ to (−1)^f(x) |x⟩."
+  - front: "Amplitude of |0…0⟩ at the end of Deutsch–Jozsa?"
+    back: "The average of (−1)^f(x) over all x: ±1 if f is constant, 0 if balanced."
+  - front: "Classical worst case for deciding constant versus balanced on n bits?"
+    back: "2^(n−1) + 1 queries (deterministic, no errors)."
+  - front: "Does a quantum computer \"try all answers and read them all\"?"
+    back: "No. Measurement returns one outcome; interference must make the useful one likely."
+---
+
+<Why>
+
+**Puzzle.** Một cái hộp tính $f$ trên chuỗi 10 bit và trả về 0 hoặc 1. Bạn được hứa: hoặc $f$ **không đổi** (luôn cùng một đáp án), hoặc **cân bằng** (đúng một nửa số đầu vào cho 1). Là loại nào?
+
+Hỏi 512 lần mà toàn nhận 0: vẫn chưa chắc. Phải tới lần **513** mới chắc chắn. Máy lượng tử hỏi đúng **một** lần.
+
+</Why>
+
+<Intuition>
+
+Cách hiểu sai phổ biến: "nó thử cả 1024 đầu vào cùng lúc rồi đọc hết". Không đọc hết được; đo chỉ ra một kết quả.
+
+Cách hiểu đúng: ta không cần biết từng $f(x)$, chỉ cần một tính chất **toàn cục**. Ghi mỗi đáp án thành một dấu: $f(x) = 0$ thì $+$, $f(x) = 1$ thì $-$. Rồi cho tất cả giao thoa vào một chỗ:
+
+- Toàn cùng dấu: cộng hưởng, biên độ $\pm 1$.
+- Nửa cộng nửa trừ: triệt tiêu hoàn toàn, biên độ 0.
+
+Nhìn một điểm là biết.
+
+</Intuition>
+
+<Definition title="Phase oracle and the algorithm">
+
+The <Term en="phase oracle">phase oracle</Term> of $f$ maps $\lvert x\rangle \mapsto (-1)^{f(x)}\lvert x\rangle$.
+
+Algorithm: apply $H$ to all $n$ qubits of $\lvert 0\ldots0\rangle$, apply the oracle once, apply $H$ to all qubits, measure. The final amplitude of $\lvert 0\ldots0\rangle$ is
+$$
+\frac{1}{2^n}\sum_{x \in \{0,1\}^n} (-1)^{f(x)}.
+$$
+
+</Definition>
+
+<Example title="f(x₁, x₂) = x₁ ⊕ x₂">
+
+$f$ cân bằng: hai đầu vào cho 1.
+
+**Step 1 — spread.** Bốn biên độ đều bằng $\frac{1}{2}$.
+
+**Step 2 — write signs.** $f = (0, 1, 1, 0)$ nên biên độ là $\frac{1}{2}(1, -1, -1, 1)$.
+
+**Step 3 — amplitude of 00 after H.** $\frac{1}{4}(1 - 1 - 1 + 1) = 0$.
+
+**Step 4 — where did it go?** Biên độ của $\lvert 11\rangle$: dấu của $H$ là $(-1)^{x_1 + x_2}$, trùng với dấu của $f$, nên $\frac{1}{4}(1 + 1 + 1 + 1) = 1$.
+
+**Step 5 — conclude.** Đo ra 11, khác 00: cân bằng. Một lần hỏi.
+
+</Example>
+
+Oracle này chỉ là `Z 0; Z 1`. Thay nó bằng `CZ 0 1` (tức $f = x_1 \wedge x_2$, không cân bằng cũng không hằng) và xem chuyện gì xảy ra khi lời hứa bị phá.
+
+<QuantumLab qubits={2} circuit="H 0; H 1; Z 0; Z 1; H 0; H 1" />
+
+**Aha:** kết quả đo 11 còn cho biết nhiều hơn. Nếu $f(x) = s \cdot x$ với chuỗi bí mật $s$, phép đo trả về **chính** $s$ (Bernstein–Vazirani). Máy thường cần $n$ câu hỏi để biết $n$ bit, ở đây chỉ một.
+
+<Pitfalls>
+
+- **Tưởng đây là lợi thế thực tế khổng lồ.** Máy thường hỏi ngẫu nhiên 20 đầu vào đã gần như chắc chắn. Khoảng cách 513 so với 1 chỉ đúng khi đòi **không được sai**.
+- **Quên hàng H cuối.** Không có nó, mọi dấu trừ đều vô hình khi đo.
+- **Oracle có sẵn miễn phí?** Oracle là một mạch, phải xây từ code của $f$. Với hàm thật, nó có thể rất đắt.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Ghi $f(x)$ vào dấu, rồi dùng $H$ để cộng các dấu lại.
+- Hằng: biên độ $\pm 1$ tại $0\ldots0$. Cân bằng: 0.
+- Một câu hỏi về tính chất toàn cục, không phải đọc mọi đáp án.
+- Cùng mạch tìm được chuỗi bí mật $s$ trong $f(x) = s \cdot x$.
+
+</Summary>

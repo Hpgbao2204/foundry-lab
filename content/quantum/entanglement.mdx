@@ -1,0 +1,91 @@
+---
+id: q.basics.entanglement
+track: quantum
+chapter: qubits
+title: "Entanglement — two qubits, one state, and no photocopier"
+minutes: 9
+prerequisites: [q.basics.qubits, math.linalg.systems-fp]
+researchBridge: "Phân phối khóa lượng tử (BB84) an toàn nhờ định lý no-cloning: kẻ nghe lén không thể photo qubit rồi đo từ từ. Entanglement còn là nguyên liệu của teleportation và sửa lỗi lượng tử."
+flashcards:
+  - front: "How many amplitudes describe n qubits?"
+    back: "2ⁿ."
+  - front: "What makes a two-qubit state (a, b, c, d) entangled?"
+    back: "It is not a product of two one-qubit states; equivalently ad − bc ≠ 0."
+  - front: "Circuit for the Bell state (|00⟩ + |11⟩)/√2?"
+    back: "H on qubit 0, then CNOT from 0 to 1."
+  - front: "State the no-cloning theorem."
+    back: "No quantum operation copies an arbitrary unknown state."
+---
+
+<Why>
+
+**Puzzle.** Bỏ một đôi găng vào hai hộp, gửi một hộp lên Mặt Trăng. Mở hộp của bạn thấy găng trái, bạn biết ngay hộp kia là găng phải. Không có gì kỳ lạ: kết quả đã định sẵn từ đầu.
+
+Hai qubit vướng víu cũng luôn cho kết quả khớp nhau. Vậy chúng có phải chỉ là găng tay? Có một trò chơi hai người (CHSH) mà mọi chiến lược "găng tay" thắng nhiều nhất **75%**. Dùng qubit vướng víu, thắng khoảng **85%**. Thí nghiệm đã làm. Không phải găng tay.
+
+</Why>
+
+<Intuition>
+
+Một qubit cần 2 biên độ. Hai qubit cần 4: cho $\lvert 00\rangle, \lvert 01\rangle, \lvert 10\rangle, \lvert 11\rangle$. Ba mươi qubit cần $2^{30}$, hơn một tỉ. Đó là lý do máy thường khó mô phỏng máy lượng tử.
+
+Nếu hai qubit độc lập, 4 biên độ là **tích** của các biên độ riêng, giống xác suất độc lập. Phần lớn các vector 4 chiều không viết được như vậy. Những trạng thái "không tách ra được" đó gọi là <Term en="entanglement">entanglement</Term>: cả cặp có trạng thái rõ ràng, còn từng qubit thì không.
+
+</Intuition>
+
+<Definition title="Tensor product, CNOT, entanglement">
+
+Independent qubits combine by the tensor product:
+$$
+(a\lvert 0\rangle + b\lvert 1\rangle) \otimes (c\lvert 0\rangle + d\lvert 1\rangle) = ac\lvert 00\rangle + ad\lvert 01\rangle + bc\lvert 10\rangle + bd\lvert 11\rangle.
+$$
+A state that cannot be written as such a product is **entangled**.
+
+<Term en="CNOT">CNOT</Term> maps $\lvert x, y\rangle \mapsto \lvert x, y \oplus x\rangle$.
+
+</Definition>
+
+<Theorem title="No-cloning">
+
+There is no unitary $U$ with $U(\lvert\psi\rangle \otimes \lvert 0\rangle) = \lvert\psi\rangle \otimes \lvert\psi\rangle$ for every state $\lvert\psi\rangle$.
+
+</Theorem>
+
+<Example title="build a Bell state and test it">
+
+**Step 1 — start.** $\lvert 00\rangle$: biên độ $(1, 0, 0, 0)$.
+
+**Step 2 — H on qubit 0.** $\frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 10\rangle)$: biên độ $\frac{1}{\sqrt{2}}(1, 0, 1, 0)$.
+
+**Step 3 — CNOT from 0 to 1.** $\lvert 10\rangle \to \lvert 11\rangle$, nên được $\frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle)$.
+
+**Step 4 — is it a product?** Với tích, $(ac)(bd) = (ad)(bc)$. Ở đây vế trái $\frac{1}{2}$, vế phải $0$. Không phải tích: vướng víu.
+
+**Step 5 — measure qubit 0.** 50% ra 0, và trạng thái thành $\lvert 00\rangle$. 50% ra 1, thành $\lvert 11\rangle$. Qubit 1 luôn khớp.
+
+</Example>
+
+Xem Bloch vector của từng qubit: độ dài **0**. Từng qubit một mình trông như đồng xu hoàn toàn ngẫu nhiên, dù cả cặp thì xác định. Xóa `CX 0 1` để thấy mũi tên trở lại.
+
+<QuantumLab qubits={2} circuit="H 0; CX 0 1" />
+
+**Aha:** vì sao không gửi tin nhanh hơn ánh sáng được? Vì phía bên kia chỉ thấy 50/50, bạn đo hay chưa đo cũng vậy. Sự khớp nhau chỉ lộ ra khi hai người **so sổ** với nhau, qua một kênh bình thường.
+
+<Pitfalls>
+
+- **"CNOT sao chép qubit."** Nó chỉ sao chép đúng $\lvert 0\rangle$ và $\lvert 1\rangle$. Với $\lvert +\rangle$ nó tạo ra Bell state, khác hẳn $\lvert +\rangle\lvert +\rangle$.
+- **Tương quan không có nghĩa là vướng víu.** Đôi găng cũng tương quan hoàn hảo.
+- **Nhầm thứ tự qubit.** App này để qubit 0 ở **bên trái** ket. Nhiều thư viện (như Qiskit) để ngược lại.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- $n$ qubit cần $2^n$ biên độ.
+- Vướng víu nghĩa là không viết được thành tích; với 2 qubit, kiểm tra $ad - bc \neq 0$.
+- H rồi CNOT tạo Bell state.
+- Không thể sao chép trạng thái lạ, không thể dùng vướng víu để gửi tin tức thời.
+
+</Summary>

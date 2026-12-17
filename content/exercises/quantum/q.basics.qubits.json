@@ -1,0 +1,79 @@
+[
+  {
+    "id": "q.basics.qubits.born-rule",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A qubit is in the state $\\frac{1}{2}\\lvert 0\\rangle + \\frac{\\sqrt{3}}{2}\\lvert 1\\rangle$. What is the probability of measuring 1? (Fraction.)",
+    "answer": "3/4",
+    "hints": [
+      "Xác suất là bình phương độ lớn của biên độ.",
+      "$(\\frac{\\sqrt{3}}{2})^2$.",
+      "$\\frac{3}{4}$, và kiểm tra tổng bằng 1."
+    ],
+    "solution": "$\\frac{3}{4}$; còn 0 có xác suất $\\frac{1}{4}$."
+  },
+  {
+    "id": "q.basics.qubits.complex-amplitude",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A qubit is in the state $\\frac{3}{5}\\lvert 0\\rangle + \\frac{4i}{5}\\lvert 1\\rangle$. What is the probability of measuring 1? (Fraction.)",
+    "answer": "16/25",
+    "hints": [
+      "Độ lớn của $4i$ là 4.",
+      "$|4i/5|^2$, không phải $(4i/5)^2$.",
+      "$\\frac{16}{25}$."
+    ],
+    "solution": "$|\\frac{4i}{5}|^2 = \\frac{16}{25}$. Nếu bình phương thẳng sẽ ra $-\\frac{16}{25}$, vô nghĩa với xác suất."
+  },
+  {
+    "id": "q.basics.qubits.distinguish",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Which pair of states can be told apart by applying a gate and then measuring, with certainty?",
+    "options": [
+      "$\\lvert 0\\rangle$ and $\\frac{\\lvert 0\\rangle + \\lvert 1\\rangle}{\\sqrt{2}}$",
+      "$\\frac{\\lvert 0\\rangle + \\lvert 1\\rangle}{\\sqrt{2}}$ and $\\frac{-\\lvert 0\\rangle - \\lvert 1\\rangle}{\\sqrt{2}}$",
+      "$\\frac{\\lvert 0\\rangle + \\lvert 1\\rangle}{\\sqrt{2}}$ and $\\frac{\\lvert 0\\rangle - \\lvert 1\\rangle}{\\sqrt{2}}$",
+      "$\\lvert 1\\rangle$ and $-\\lvert 1\\rangle$"
+    ],
+    "answer": 2,
+    "hints": [
+      "Hai trạng thái phân biệt chắc chắn được khi chúng vuông góc.",
+      "Global phase thì không thấy được.",
+      "Áp $H$ vào cặp đầu."
+    ],
+    "solution": "$H$ đưa cặp đầu về $\\lvert 0\\rangle$ và $\\lvert 1\\rangle$. Cặp có dấu trừ toàn cục là cùng một trạng thái vật lý. $\\lvert 0\\rangle$ và $\\lvert +\\rangle$ không vuông góc nên không thể phân biệt chắc chắn."
+  },
+  {
+    "id": "q.basics.qubits.apply-gate",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Write the core of a quantum simulator. `apply(state, U, q)` applies a 2×2 gate to qubit `q` of an n-qubit state (a vector of length $2^n$). Qubit 0 is the **leftmost** symbol of the ket. Then write `probs(state)`.",
+    "starter": "import numpy as np\n\ndef apply(state, U, q):\n    pass\n\ndef probs(state):\n    pass\n",
+    "tests": "import numpy as np\n\nH = np.array([[1, 1], [1, -1]]) / np.sqrt(2)\nX = np.array([[0, 1], [1, 0]])\nZ = np.diag([1, -1])\nS = np.diag([1, 1j])\n\ndef test_one_qubit_interference():\n    s = np.array([1, 0], dtype=complex)\n    assert np.allclose(probs(apply(s, H, 0)), [0.5, 0.5])\n    assert np.allclose(probs(apply(apply(s, H, 0), H, 0)), [1, 0])\n    assert np.allclose(probs(apply(apply(apply(s, H, 0), Z, 0), H, 0)), [0, 1])\n\ndef test_qubit_order():\n    s = np.zeros(8, dtype=complex); s[0] = 1\n    assert np.argmax(probs(apply(s, X, 0))) == 0b100\n    assert np.argmax(probs(apply(s, X, 2))) == 0b001\n\ndef test_against_kronecker():\n    rng = np.random.default_rng(0)\n    s = rng.normal(size=8) + 1j * rng.normal(size=8)\n    U = H @ S\n    full = np.kron(np.kron(np.eye(2), U), np.eye(2))\n    assert np.allclose(apply(s, U, 1), full @ s)\n\ndef test_complex_probabilities():\n    assert np.allclose(probs(np.array([0.6, 0.8j])), [0.36, 0.64])\n",
+    "hints": [
+      "Đổi shape vector thành tensor `(2, 2, ..., 2)`: mỗi trục là một qubit.",
+      "Hoặc đổi thành `(2**q, 2, rest)`: trục giữa là qubit cần áp.",
+      "`np.einsum(\"ab,xby->xay\", U, state.reshape(2**q, 2, -1)).reshape(-1)`."
+    ],
+    "solution": "Reshape so that the target qubit is its own axis, then multiply only that axis:\n\n```python\nimport numpy as np\n\ndef apply(state, U, q):\n    s = np.asarray(state).reshape(2 ** q, 2, -1)\n    return np.einsum(\"ab,xby->xay\", U, s).reshape(-1)\n\ndef probs(state):\n    return np.abs(state) ** 2\n```\n\nKhông cần dựng ma trận $2^n \\times 2^n$. Widget trong lesson chạy đúng ý này bằng TypeScript."
+  },
+  {
+    "id": "q.basics.qubits.unitary-norm",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that if $U^{\\dagger}U = I$, then $\\lVert U\\psi\\rVert = \\lVert\\psi\\rVert$ for every vector $\\psi$. Why does this matter for quantum gates?",
+    "rubric": [
+      "Writes $\\lVert U\\psi\\rVert^2 = (U\\psi)^{\\dagger}(U\\psi)$.",
+      "Uses $(U\\psi)^{\\dagger} = \\psi^{\\dagger}U^{\\dagger}$.",
+      "Applies $U^{\\dagger}U = I$ to get $\\lVert\\psi\\rVert^2$.",
+      "Explains: total probability stays 1 after every gate."
+    ],
+    "hints": [
+      "Viết độ dài bình phương bằng tích trong.",
+      "$(AB)^{\\dagger} = B^{\\dagger}A^{\\dagger}$.",
+      "Thay $U^{\\dagger}U = I$."
+    ],
+    "solution": "$\\lVert U\\psi\\rVert^2 = \\psi^{\\dagger}U^{\\dagger}U\\psi = \\psi^{\\dagger}\\psi = \\lVert\\psi\\rVert^2$. Tổng xác suất là $\\lVert\\psi\\rVert^2$, nên gate nào cũng giữ tổng bằng 1. Ngoài ra $U^{-1} = U^{\\dagger}$ luôn tồn tại: mọi tính toán lượng tử (trước khi đo) đều đảo ngược được. ∎"
+  }
+]

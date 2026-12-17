@@ -718,5 +718,80 @@
     "en": "latent space",
     "vi": "không gian ẩn",
     "explain": "Biểu diễn nén của dữ liệu; chạy diffusion ở đây rẻ hơn nhiều so với trên pixel."
+  },
+  {
+    "en": "qubit",
+    "vi": "bit lượng tử",
+    "explain": "Đơn vị thông tin lượng tử: vector độ dài 1 trong không gian phức 2 chiều."
+  },
+  {
+    "en": "amplitude",
+    "vi": "biên độ",
+    "explain": "Hệ số phức trước mỗi trạng thái; bình phương độ lớn của nó là xác suất đo được."
+  },
+  {
+    "en": "superposition",
+    "vi": "chồng chập",
+    "explain": "Trạng thái là tổng có trọng số của nhiều trạng thái cơ sở."
+  },
+  {
+    "en": "unitary",
+    "vi": "ma trận unita",
+    "explain": "Ma trận phức U với U†U = I; giữ nguyên độ dài vector, nên luôn đảo ngược được."
+  },
+  {
+    "en": "entanglement",
+    "vi": "vướng víu",
+    "explain": "Trạng thái chung của nhiều qubit không tách được thành trạng thái riêng của từng qubit."
+  },
+  {
+    "en": "no-cloning theorem",
+    "vi": "định lý không sao chép",
+    "explain": "Không có phép biến đổi lượng tử nào sao chép được một trạng thái bất kỳ chưa biết."
+  },
+  {
+    "en": "CNOT",
+    "vi": "cổng NOT có điều khiển",
+    "explain": "Lật qubit đích khi qubit điều khiển là 1."
+  },
+  {
+    "en": "phase oracle",
+    "vi": "oracle pha",
+    "explain": "Cổng ghi giá trị f(x) vào dấu của biên độ của"
+  },
+  {
+    "en": "phase kickback",
+    "vi": "pha dội ngược",
+    "explain": "Khi qubit đích ở trạng thái"
+  },
+  {
+    "en": "amplitude amplification",
+    "vi": "khuếch đại biên độ",
+    "explain": "Kỹ thuật lặp hai phép phản xạ để dồn dần biên độ về trạng thái cần tìm."
+  },
+  {
+    "en": "quantum Fourier transform",
+    "vi": "biến đổi Fourier lượng tử",
+    "explain": "Biến đổi Fourier trên vector biên độ; biến chu kỳ ẩn trong trạng thái thành các đỉnh đo được."
+  },
+  {
+    "en": "period finding",
+    "vi": "tìm chu kỳ",
+    "explain": "Tìm r nhỏ nhất sao cho f(x + r) = f(x); phần lượng tử của thuật toán Shor."
+  },
+  {
+    "en": "LWE",
+    "vi": "học với sai số",
+    "explain": "Learning With Errors: giải hệ phương trình tuyến tính mod q khi vế phải bị cộng sai số nhỏ."
+  },
+  {
+    "en": "lattice",
+    "vi": "lưới",
+    "explain": "Tập mọi tổ hợp nguyên của vài vector; tìm vector ngắn trong lưới nhiều chiều là bài toán khó, kể cả với máy lượng tử theo hiểu biết hiện nay."
+  },
+  {
+    "en": "KEM",
+    "vi": "cơ chế đóng gói khóa",
+    "explain": "Cách gửi một khóa ngẫu nhiên cho người khác bằng public key của họ; thay cho Diffie–Hellman."
   }
 ]

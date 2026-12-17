@@ -1,0 +1,84 @@
+---
+id: q.algo.grover
+track: quantum
+chapter: algorithms
+title: "Grover's search — and why AES-256 survives"
+minutes: 9
+prerequisites: [q.algo.deutsch-jozsa]
+researchBridge: "Grover là lý do khuyến nghị dùng khóa đối xứng 256 bit khi lo về máy lượng tử. Nó chỉ giảm nửa số bit an toàn, khác hẳn Shor, kẻ phá sập RSA."
+flashcards:
+  - front: "How many Grover iterations for one marked item among N?"
+    back: "About (π/4)·√N."
+  - front: "What are the two reflections in a Grover step?"
+    back: "Flip the sign of the marked item, then reflect every amplitude about the mean."
+  - front: "What happens if you run Grover too long?"
+    back: "The success probability goes down again: the state rotates past the target."
+  - front: "Effect of Grover on AES-128 and AES-256?"
+    back: "About 2^64 and 2^128 sequential steps: roughly half the security bits."
+---
+
+<Why>
+
+**Puzzle.** Một két sắt có 1 triệu mã, không có mẹo gì ngoài thử. Trung bình nửa triệu lần. Máy lượng tử cần khoảng **785** lần. Không phải 1 lần, cũng không phải nửa triệu. Con số lạ này ở đâu ra, và nó có mở được AES không?
+
+</Why>
+
+<Intuition>
+
+Bắt đầu với mọi mã có biên độ bằng nhau, rất nhỏ. Lặp hai động tác:
+
+1. **Đánh dấu:** lật dấu biên độ của mã đúng (oracle nhận ra nó khi thấy, chứ không biết trước nó ở đâu).
+2. **Lật quanh trung bình:** mỗi biên độ $a$ thành $2\mu - a$, với $\mu$ là trung bình.
+
+Mã đúng đang âm, nằm xa dưới trung bình, nên sau khi lật nó vọt lên cao. Những mã khác nằm sát trung bình, gần như đứng yên, chỉ giảm nhẹ. Mỗi vòng mã đúng được thêm khoảng $\frac{2}{\sqrt{N}}$ biên độ. Để đi từ gần 0 tới gần 1 cần cỡ $\sqrt{N}$ vòng.
+
+</Intuition>
+
+<Definition title="Grover iteration">
+
+Let $w$ be the marked item among $N$ and let $\sin\theta = \frac{1}{\sqrt{N}}$. Start from the uniform state and repeat: $a_w \leftarrow -a_w$, then $a_x \leftarrow 2\mu - a_x$ for all $x$. After $k$ iterations
+$$
+a_w = \sin\big((2k + 1)\theta\big), \qquad \Pr[w] = \sin^2\big((2k+1)\theta\big).
+$$
+The best $k$ is about $\frac{\pi}{4}\sqrt{N}$.
+
+</Definition>
+
+<Example title="N = 4: certain after one step">
+
+**Step 1 — uniform.** $(\frac{1}{2}, \frac{1}{2}, \frac{1}{2}, \frac{1}{2})$, mã đúng ở vị trí 4.
+
+**Step 2 — mark.** $(\frac{1}{2}, \frac{1}{2}, \frac{1}{2}, -\frac{1}{2})$.
+
+**Step 3 — mean.** $\mu = \frac{1}{4} \cdot 1 = \frac{1}{4}$.
+
+**Step 4 — reflect.** $2\mu - \frac{1}{2} = 0$ cho ba cái đầu, $2\mu + \frac{1}{2} = 1$ cho cái cuối.
+
+**Step 5 — measure.** Trúng 100% sau **một** lần hỏi. Máy thường có thể cần tới 3 lần.
+
+</Example>
+
+Mạch dưới đây tìm $\lvert 11\rangle$: `CZ` đầu là đánh dấu, phần còn lại là lật quanh trung bình. Để tìm $\lvert 10\rangle$, thay `CZ 0 1` đầu tiên bằng `X 1; CZ 0 1; X 1`.
+
+<QuantumLab qubits={2} circuit="H 0; H 1; CZ 0 1; H 0; H 1; X 0; X 1; CZ 0 1; X 0; X 1; H 0; H 1" />
+
+**Aha:** đây là **phép quay**, không phải leo dốc. Mỗi vòng quay thêm góc $2\theta$, quá tay thì đi lố. Với $N = 8$: sau 2 vòng xác suất là 94.5%, sau 3 vòng chỉ còn 33%. <Term en="amplitude amplification">Amplitude amplification</Term> cần biết lúc nào dừng.
+
+<Pitfalls>
+
+- **"Grover phá AES-128 trong $2^{64}$ phép tính."** Đó là $2^{64}$ lần chạy **nối tiếp**, mỗi lần là cả một mạch AES lượng tử có sửa lỗi. Chia cho nhiều máy thì lợi kém: $M$ máy chỉ nhanh hơn $\sqrt{M}$ lần.
+- **Dùng Grover cho database có sẵn.** Phải nạp dữ liệu vào superposition; riêng việc đó đã tốn $N$. Grover hợp với thứ **kiểm tra được bằng công thức**, như mật mã.
+- **Hy vọng nhanh hơn $\sqrt{N}$.** Đã được chứng minh: không thuật toán lượng tử nào tìm kiếm mù nhanh hơn cỡ $\sqrt{N}$.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Đánh dấu bằng dấu trừ, lật quanh trung bình, lặp khoảng $\frac{\pi}{4}\sqrt{N}$ lần.
+- Là một phép quay: dừng đúng lúc.
+- Khóa đối xứng mất một nửa số bit an toàn: dùng 256 bit.
+- Nhanh bậc hai là tối ưu cho tìm kiếm mù.
+
+</Summary>

@@ -5,7 +5,7 @@ import { kataStarter, kataTests } from '../runners/katas';
 
 type CodeEx = CodePythonExercise | CodeRustExercise;
 
-const draftKey = (id: string) => `forge-lab:code:${id}`;
+export const draftKey = (id: string) => `forge-lab:code:${id}`;
 
 /** CodeMirror is loaded on first use, so lessons without code stay light. */
 function Editor({ initial, lang, onChange, onRun }: { initial: string; lang: 'python' | 'rust'; onChange: (s: string) => void; onRun: () => void }) {

@@ -1,23 +1,23 @@
 # Progress
 
 Living status of the build. Update this file at the end of every work session.
-Last updated: 2026-11-08.
+Last updated: 2026-12-18.
 
 ## Milestones (SPEC §11)
 
 | # | Goal | Status |
 |---|---|---|
 | M1 | App shell, MDX lessons, glossary hover, IndexedDB, FSRS flashcards | ✅ done |
-| M2 | Exercise engine (all types), hint ladder, generators, problem sets, mixed review | ✅ done (code exercise types are stubs until M6/M7) |
-| M3 | Math content | ✅ core done — 19 lessons (logic, number theory, algebra, polynomials + NTT, elliptic curves, birthday bound, linear systems, benchmarking stats). Optional extras listed below |
-| M4 | Crypto / ZK track | 🟡 started — Pedersen commitments, Schnorr protocol |
-| M5 | Systems Security track + Paper Decoder (offline) | ⬜ |
-| M6 | Rust runner (local server + `cargo test`) + 6 katas | 🟡 6 Rust theory lessons written (basics chapter complete), runner not started |
-| M7 | Pyodide + ML / DL track | ⬜ |
-| M8 | Quantum + AI Trends | ⬜ |
-| M9 | AI Tutor (optional) | ⬜ |
+| M2 | Exercise engine (all types), hint ladder, generators, problem sets, mixed review | ✅ done |
+| M3 | Math content | ✅ done (eigen/SVD and calculus left out, see gaps) |
+| M4 | Crypto / ZK track | ✅ done |
+| M5 | Systems Security track + Paper Decoder (offline) | ✅ done |
+| M6 | Rust runner + 6 katas | ✅ done |
+| M7 | Pyodide + ML / DL track | ✅ done |
+| M8 | Quantum (statevector simulator) + 9 AI trend pages | ✅ done |
+| M9 | AI tutor (optional, off by default) | ✅ built; tested with a faked API reply only, never with a real key |
 
-## Lessons so far
+## Lessons so far (65)
 
 | Track | Chapter | Lesson id | Exercises (A/B/C) |
 |---|---|---|---|
@@ -37,17 +37,55 @@ Last updated: 2026-11-08.
 | math | elliptic-curves | `math.ec.reals` | 5 / 3 / 1 |
 | math | elliptic-curves | `math.ec.finite-fields` | 6 / 3 / 1 |
 | math | elliptic-curves | `math.ec.scalar-dlog` | 6 / 3 / 1 |
+| math | elliptic-curves | `math.ec.pairings` | 2 / 3 / 1 |
 | math | probability | `math.prob.birthday` | 5 / 3 / 1 |
 | math | linear-algebra | `math.linalg.systems-fp` | 5 / 3 / 1 |
 | math | statistics | `math.stats.benchmarking` | 5 / 3 / 1 |
+| crypto-zk | provable-security | `zk.games.ind-cpa` | 4 / 3 / 1 |
+| crypto-zk | provable-security | `zk.games.euf-cma` | 3 / 3 / 1 |
 | crypto-zk | commitments | `zk.commit.pedersen` | 5 / 3 / 1 |
 | crypto-zk | interactive-proofs | `zk.sigma.schnorr` | 5 / 3 / 1 |
+| crypto-zk | interactive-proofs | `zk.sigma.fiat-shamir` | 4 / 3 / 1 |
+| crypto-zk | arithmetization | `zk.arith.r1cs-qap` | 4 / 3 / 1 |
+| crypto-zk | arithmetization | `zk.arith.underconstrained` | 3 / 3 / 1 |
+| crypto-zk | polynomial-proofs | `zk.poly.sumcheck` | 3 / 3 / 1 |
+| crypto-zk | polynomial-proofs | `zk.poly.kzg` | 4 / 2 / 1 |
+| crypto-zk | polynomial-proofs | `zk.poly.fri` | 3 / 3 / 1 |
+| crypto-zk | formal-verification | `zk.formal.protocol-verification` | 2 / 3 / 1 |
 | rust | basics | `rust.basics.ownership` | 5 / 3 / 1 |
 | rust | basics | `rust.basics.structs-traits` | 5 / 2 / 1 |
 | rust | basics | `rust.basics.error-handling` | 6 / 3 / 1 |
 | rust | basics | `rust.basics.iterators-closures` | 5 / 3 / 1 |
 | rust | basics | `rust.basics.generics` | 5 / 3 / 1 |
 | rust | basics | `rust.basics.lifetimes` | 5 / 3 / 1 |
+| rust | katas | `rust.katas.field` | 2 / 3 / 1 |
+| rust | katas | `rust.katas.curves` | 2 / 2 / 1 |
+| rust | katas | `rust.katas.protocols` | 2 / 3 / 1 |
+| syssec | reading-papers | `sec.read.papers` | 3 / 2 / 1 |
+| syssec | memory-safety | `sec.mem.exploitation` | 3 / 3 / 1 |
+| syssec | fuzzing | `sec.fuzz.coverage` | 3 / 3 / 1 |
+| syssec | program-analysis | `sec.analysis.symbolic` | 3 / 3 / 1 |
+| syssec | os-security | `sec.os.isolation` | 2 / 3 / 1 |
+| syssec | hardware-tee | `sec.hw.tee-side-channels` | 3 / 3 / 1 |
+| syssec | web-security | `sec.web.origins` | 2 / 3 / 1 |
+| syssec | network-security | `sec.net.tls-tor` | 3 / 3 / 1 |
+| syssec | authentication | `sec.auth.passwords-passkeys` | 3 / 3 / 1 |
+| syssec | privacy | `sec.privacy.dp` | 3 / 3 / 1 |
+| syssec | ml-security | `sec.mlsec.attacks` | 3 / 3 / 1 |
+| syssec | blockchain-security | `sec.chain.defi-attacks` | 3 / 3 / 1 |
+| ml | learning | `ml.basics.logistic` | 2 / 2 / 1 |
+| ml | learning | `ml.basics.evaluation` | 2 / 2 / 1 |
+| ml | deep-learning | `ml.deep.backprop` | 3 / 2 / 1 |
+| ml | deep-learning | `ml.deep.optimizers` | 2 / 2 / 1 |
+| ml | transformers | `ml.transformers.attention` | 2 / 2 / 1 |
+| ml | transformers | `ml.transformers.gpt` | 3 / 2 / 1 |
+| ml | transformers | `ml.transformers.diffusion` | 2 / 2 / 1 |
+| quantum | qubits | `q.basics.qubits` | 2 / 2 / 1 |
+| quantum | qubits | `q.basics.entanglement` | 3 / 2 / 1 |
+| quantum | algorithms | `q.algo.deutsch-jozsa` | 2 / 2 / 1 |
+| quantum | algorithms | `q.algo.grover` | 2 / 2 / 1 |
+| quantum | algorithms | `q.algo.shor` | 3 / 2 / 1 |
+| quantum | post-quantum | `q.pqc.lwe` | 2 / 2 / 1 |
 
 Generators (`src/generators/index.ts`): `gcd`, `bezout`, `modInverse`, `negMod`, `mulAddMod`, `linearCongruence`, `fermatPow`, `elementOrder`, `crt2`, `addSubgroup`, `polyRemainder`, `shamir`, `ecAdd`, `linear2`.
 
@@ -58,17 +96,26 @@ Answers in 𝔽_{2^k} are typed as bit strings ("011"); verify fns `gf2MulBits`/
 Hand-computed numbers of the algebra/polynomial/curve/NTT lessons are re-checked in `tests/algebra.test.ts` (probability in `tests/probability.test.ts`).
 Display math must be written as `$$` on its own line, then the formula, then `$$` (single-line `$$…$$` renders inline) — `tests/mdx-lint.test.ts` enforces it.
 
-## Next up (in order)
+## How the newer parts work
 
-1. **M4 Crypto/ZK** (SPEC §8.2): ~~Pedersen~~ ✅ → ~~Schnorr~~ ✅ → provable security games (IND-CPA, EUF-CMA, negligible) → Fiat–Shamir (+ Frozen Heart bug) → arithmetization (R1CS) → sumcheck → KZG. Reuse `src/lib/ec.ts` and the toy group p = 23, q = 11, g = 2, h = 3 (numbers re-checked in `tests/crypto.test.ts`; verify fns `pedersen`, `dlogMod`, `schnorrResponse`). Lesson ids in this track use the prefix `zk.`.
-   Optional M3 extras: conditional probability/expectation/negligible functions, rank/eigen/SVD, calculus for ML.
-2. **Rust:** next chapter could be "field & curve arithmetic" katas, but they need the M6 runner (see linker note below).
-3. Then M5 (Systems Security + Paper Decoder).
+- **Authoring:** lessons can be drafted as one `.les` file (`drafts/`, git-ignored) and compiled by `scripts/author.mjs` into MDX + exercises + glossary + graph. The committed MDX/JSON is the source of truth.
+- **Rust katas:** `rust-katas/<kata>` (starter `src/lib.rs`, `tests/kata.rs`, `solution.rs`). The dev server exposes `/api/rust` (`server/rust-runner.mjs`), loopback and same-origin only; it runs the learner's code on this machine without a sandbox. It uses native cargo if it can link, otherwise WSL; `FORGE_RUST=native|wsl` forces one. This machine has no MSVC linker, so it uses WSL. Katas work only under `npm run dev`, not in a static build.
+- **Python exercises:** Pyodide in a Web Worker (`src/runners/`), downloaded from the jsDelivr CDN on first use, so the first run needs internet. 20 s limit.
+- **`npm run check-code`** runs every reference solution and checks every starter fails (`--python` skips Rust). Needs Python + numpy, and cargo or WSL.
+- **Quantum:** `src/lib/quantum.ts`, `<QuantumLab qubits={2} circuit="H 0; CX 0 1" />`.
+- **Paper Decoder:** keyword lists in `content/keywords.json`.
+- **AI trends:** `content/trends/*.md` + `_meta.json`. `verified` means the source titles and arXiv ids were checked on arXiv, not that the papers were read in full. After six months a page shows "needs update".
+- **AI tutor:** `src/tutor/`. The key lives in IndexedDB under `secret:tutorKey`; `backup.ts` never exports or overwrites `secret:*` rows. The worked solution is not sent until the learner has opened it or solved the exercise.
 
-Known gaps: no Playwright smoke test yet; main JS bundle is ~1.9 MB minified (all MDX is bundled eagerly — code-split per lesson later).
-Rust snippets can be type-checked locally with `rustc --edition 2021 --emit=metadata file.rs`, but this machine has **no MSVC linker** (`link.exe`), so binaries cannot be built/run — the M6 runner needs Visual Studio Build Tools (or the GNU toolchain) installed first.
+## Known gaps / ideas
+
+- No Playwright smoke test.
+- Main JS bundle is about 1.16 MB minified (378 kB gzip); lessons, editor and the API SDK load on demand.
+- Not written: eigen/SVD, calculus for ML.
+- Try the AI tutor with a real key and judge the quality of its answers.
+- Easy lessons were skipped on purpose (user's request, 2026-12-18); newer lessons may have only 2–3 level-A exercises.
 
 ## How to continue in a new chat
 
 Open Claude Code in this folder and say e.g. "làm tiếp theo PROGRESS.md". `CLAUDE.md` holds the rules; this file holds the state.
-Before finishing a session: `npm test`, `npm run build`, update this file, commit, push.
+Before finishing a session: `npm test`, `npm run check-code` if code exercises changed, `npm run build`, update this file, commit, push.

@@ -7,7 +7,9 @@ import { hashString, mulberry32, shuffle } from '../generators/rng';
 import { recordAttempt } from '../engine/redo';
 import { db } from '../db/db';
 import { MathText } from './MathText';
-import { CodeExercise } from './CodeExercise';
+import { CodeExercise, draftKey } from './CodeExercise';
+import { TutorPanel } from './TutorPanel';
+import { getLesson } from '../engine/content';
 
 const TYPE_LABEL: Record<Exercise['type'], string> = {
   numeric: 'numeric',
@@ -147,6 +149,17 @@ function ExerciseInner({ exercise, seed, index, onReroll }: { exercise: Exercise
           <MathText block text={ex.solution} className="font-serif leading-relaxed" />
         </div>
       )}
+
+      <TutorPanel
+        situation={() => ({
+          exercise: ex,
+          response,
+          lessonTitle: getLesson(exercise.id.slice(0, exercise.id.lastIndexOf('.')))?.title,
+          hintsShown: hints,
+          solutionOpen: solution === 'shown' || solved,
+          code: localStorage.getItem(draftKey(ex.id)) ?? undefined,
+        })}
+      />
     </div>
   );
 }

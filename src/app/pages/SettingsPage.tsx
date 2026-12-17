@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { useSettings, type FontSize } from '../settings';
 import { db } from '../../db/db';
 import { exportAll, importAll, type Backup } from '../../engine/backup';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getKey, removeKey, saveKey } from '../../tutor/client';
 import { download } from '../../lib/download';
 
 const SIZES: [FontSize, string][] = [
@@ -74,9 +76,39 @@ export function SettingsPage() {
       </Row>
 
       <Row title="AI Tutor">
-        <p className="text-sm text-neutral-500">Off. Arrives in M9 (optional; the API key stays local).</p>
+        <TutorSettings />
       </Row>
     </div>
+  );
+}
+
+function TutorSettings() {
+  const on = useLiveQuery(async () => Boolean(await getKey()), [], false);
+  const [key, setKey] = useState('');
+  if (on) {
+    return (
+      <div className="space-y-2 text-sm">
+        <p>On. Open any exercise and choose “Ask the tutor”.</p>
+        <button className="btn" onClick={() => void removeKey()}>Turn off and delete the key</button>
+      </div>
+    );
+  }
+  return (
+    <form
+      className="space-y-2 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void saveKey(key).then(() => setKey(''));
+      }}
+    >
+      <p className="text-neutral-500">
+        Off. The app works fully without it. To turn it on, add your own Anthropic API key. The key is stored only in this browser, is left out of backups, and is sent only to api.anthropic.com. Each question sends the exercise and your current answer, and is billed to your key.
+      </p>
+      <div className="flex gap-2">
+        <input type="password" autoComplete="off" aria-label="Anthropic API key" className="field min-w-0 flex-1" placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} />
+        <button className="btn" disabled={!key.trim()}>Turn on</button>
+      </div>
+    </form>
   );
 }
 

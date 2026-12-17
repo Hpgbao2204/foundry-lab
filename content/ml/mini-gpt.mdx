@@ -1,0 +1,90 @@
+---
+id: ml.transformers.gpt
+track: ml
+chapter: transformers
+title: "Build a GPT on paper — blocks, positions, parameters, perplexity"
+minutes: 10
+prerequisites: [ml.transformers.attention, ml.deep.optimizers]
+researchBridge: "Sau lesson này bạn ước lượng được số tham số và bộ nhớ của một mô hình chỉ từ vài con số trong paper, và biết vì sao mô hình sinh chữ từng token một."
+flashcards:
+  - front: "Parameters of one transformer block with width d (no biases, hidden size 4d)?"
+    back: "12d²: 4d² for attention (Q, K, V, O) and 8d² for the MLP."
+  - front: "Why does attention need position information?"
+    back: "Without it, shuffling the tokens only shuffles the outputs: the model cannot see order."
+  - front: "What is perplexity?"
+    back: "exp(mean −ln p of the true next token): the model is as unsure as a fair choice among that many tokens."
+  - front: "What does a KV cache save?"
+    back: "Keys and values of past tokens, so each new token needs only one new row of attention."
+---
+
+<Why>
+
+**Puzzle.** GPT-2 bản nhỏ có 12 lớp, độ rộng 768, từ vựng 50 257 token, context 1 024. Chỉ từ bốn con số đó, bạn có đoán được nó có bao nhiêu tham số không?
+
+Được, và sai số dưới 1%. Hết lesson bạn tính nhẩm được cho mọi mô hình cùng họ.
+
+</Why>
+
+<Intuition>
+
+Một khối transformer là hai việc xen kẽ:
+
+1. **Giao tiếp:** attention, các token trao đổi thông tin.
+2. **Suy nghĩ riêng:** một MLP hai lớp áp cho từng token độc lập.
+
+Mỗi việc được bọc bằng <Term en="residual connection">residual connection</Term>: $x \leftarrow x + f(x)$. Hãy coi $x$ là một cuốn sổ tay chuyền qua các lớp; mỗi lớp **ghi thêm** chứ không viết lại từ đầu. Nhờ phép cộng, gradient chạy thẳng về lớp đầu mà không bị nhân nhỏ dần.
+
+**Multi-head:** chia vector rộng $d$ thành $h$ phần, mỗi phần chạy attention riêng. Một head có thể nhìn token ngay trước, head khác tìm chủ ngữ. Tổng chi phí không đổi.
+
+**Vị trí:** attention chỉ nhìn **nội dung**. "Chó cắn người" và "người cắn chó" là cùng một túi từ. Phải cộng thêm một vector chỉ vị trí.
+
+</Intuition>
+
+<Definition title="One block and its size">
+
+With width $d$, pre-norm, and MLP hidden size $4d$:
+$$
+x \leftarrow x + \mathrm{MHA}(\mathrm{LN}(x)), \qquad x \leftarrow x + W_2\,\phi(W_1\,\mathrm{LN}(x)).
+$$
+Ignoring biases and norms, attention has four $d \times d$ matrices ($Q, K, V$ and output) and the MLP has $d \cdot 4d + 4d \cdot d$: in total $4d^2 + 8d^2 = 12d^2$ parameters.
+
+The training loss is the mean of $-\ln p(\text{true next token})$, and $\text{perplexity} = e^{\text{loss}}$.
+
+</Definition>
+
+<Example title="count GPT-2 small">
+
+**Step 1 — one block.** $768^2 = 589\,824$, nhân 12: $7\,077\,888$.
+
+**Step 2 — twelve blocks.** $84\,934\,656$.
+
+**Step 3 — token embeddings.** $50\,257 \cdot 768 = 38\,597\,376$. Lớp ra dùng chung ma trận này.
+
+**Step 4 — positions.** $1\,024 \cdot 768 = 786\,432$.
+
+**Step 5 — sum.** $124\,318\,464 \approx 124.3$ triệu. Phần còn thiếu là bias và layer norm, chưa tới một phần nghìn.
+
+</Example>
+
+**Aha:** số head **không xuất hiện** trong phép đếm, và độ dài context gần như không tốn tham số. Context dài tốn **tính toán và bộ nhớ lúc chạy**, không tốn kích thước file.
+
+Lúc sinh chữ, token mới chỉ cần hỏi các token cũ, mà key và value của chúng không đổi (nhờ causal mask). Lưu lại là xong: đó là <Term en="KV cache">KV cache</Term>.
+
+<Pitfalls>
+
+- **Quên positional information.** Mô hình vẫn học được chút ít, và bạn mất cả tuần tìm lý do nó dở.
+- **So <Term en="perplexity">perplexity</Term> giữa hai tokenizer.** Đơn vị là "mỗi token". Token khác nhau thì số không so được.
+- **Nhầm tham số với bộ nhớ chạy.** KV cache tăng theo số lớp, context và batch; với context dài nó có thể lớn hơn cả trọng số.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Một khối: giao tiếp (attention) rồi suy nghĩ (MLP), mỗi việc cộng vào dòng chính.
+- Khoảng $12d^2$ tham số mỗi khối, cộng embedding.
+- Attention mù thứ tự nếu không có thông tin vị trí.
+- Perplexity $= e^{\text{loss}}$: số lựa chọn mà mô hình đang phân vân.
+
+</Summary>

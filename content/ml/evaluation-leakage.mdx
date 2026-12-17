@@ -1,0 +1,90 @@
+---
+id: ml.basics.evaluation
+track: ml
+chapter: learning
+title: "Is the model any good? — base rates, precision, data leakage"
+minutes: 9
+prerequisites: [ml.basics.logistic, math.stats.benchmarking]
+researchBridge: "Rất nhiều paper về phát hiện malware hay xâm nhập báo accuracy 99% rồi không dùng được ngoài đời. Lesson này là bộ câu hỏi để bạn nghi ngờ đúng chỗ."
+flashcards:
+  - front: "Precision versus recall?"
+    back: "Precision: of the alarms raised, how many are real. Recall: of the real cases, how many were caught."
+  - front: "What is the base-rate fallacy?"
+    back: "Ignoring how rare the event is: with rare attacks, even a tiny false-positive rate makes most alarms false."
+  - front: "What is data leakage?"
+    back: "Information from the test set or from the future reaches the model during training, so the score is too good."
+  - front: "Why split malware data by time?"
+    back: "Deployment always predicts the future from the past; a random split lets the model peek at future families."
+---
+
+<Why>
+
+**Puzzle.** Một hệ thống phát hiện gian lận bắt được 99% giao dịch gian lận và chỉ báo nhầm 1% giao dịch sạch. Nghe như xong việc. Mỗi ngày có 1 triệu giao dịch, trong đó 100 là gian lận. Nhân viên mở một cảnh báo bất kỳ. Xác suất nó là gian lận thật là bao nhiêu?
+
+Chưa tới **1%**. Và hệ thống "99%" này sẽ bị tắt sau một tuần.
+
+</Why>
+
+<Intuition>
+
+Đếm bằng số người thay vì phần trăm:
+
+| | Gian lận (100) | Sạch (999 900) |
+|---|---|---|
+| Báo động | 99 | 9 999 |
+| Im lặng | 1 | 989 901 |
+
+Có $99 + 9\,999 = 10\,098$ báo động, chỉ 99 cái thật. Một phần trăm của một con số khổng lồ vẫn khổng lồ.
+
+Loại sai lầm thứ hai âm thầm hơn: <Term en="data leakage">data leakage</Term>. Mô hình đạt 99% vì nó đã **thấy đáp án** theo cách bạn không để ý: cùng một malware nằm ở cả tập train lẫn test, chuẩn hóa dữ liệu trên toàn bộ tập, hay học từ một cột chỉ được điền *sau khi* biết kết quả.
+
+</Intuition>
+
+<Definition title="Precision, recall, and the base rate">
+
+With true/false positives $TP, FP$ and false negatives $FN$:
+$$
+\text{precision} = \frac{TP}{TP + FP}, \qquad \text{recall} = \frac{TP}{TP + FN}.
+$$
+If a fraction $\pi$ of cases is positive, recall is $t$ and the false-positive rate is $f$, then
+$$
+\text{precision} = \frac{\pi t}{\pi t + (1 - \pi) f}.
+$$
+
+</Definition>
+
+<Example title="how low must the false-positive rate be?">
+
+Giữ $\pi = 10^{-4}$, $t = 0.99$. Muốn ít nhất một nửa số báo động là thật.
+
+**Step 1 — condition.** Precision $\ge \frac{1}{2}$ khi và chỉ khi $(1-\pi) f \le \pi t$.
+
+**Step 2 — solve.** $f \le \frac{0.0001 \cdot 0.99}{0.9999} \approx 0.000099$.
+
+**Step 3 — read it.** Cần false-positive rate cỡ **một phần vạn**, tức ngang với base rate. Tốt hơn hệ thống ban đầu khoảng 100 lần.
+
+**Check.** $f = 0.0001$: FP $\approx 100$, TP $= 99$, precision $\approx 0.5$ ✓.
+
+</Example>
+
+**Aha:** quy tắc ngón tay cái: để báo động đáng tin, **false-positive rate phải nhỏ cỡ base rate**. Đó là lý do các hệ thống phát hiện xâm nhập khó hơn phân loại ảnh mèo chó rất nhiều, dù cùng thuật toán.
+
+<Pitfalls>
+
+- **Báo accuracy trên dữ liệu lệch.** Luôn đoán "sạch" đã đạt 99.99% ở ví dụ trên.
+- **Chia ngẫu nhiên dữ liệu có thời gian.** Mô hình được học từ tương lai. Chia theo mốc thời gian.
+- **Chọn ngưỡng trên tập test.** Ngưỡng cũng là một tham số được học. Dùng tập validation riêng.
+- **Trùng lặp.** Cùng một mẫu đóng gói lại hai lần nằm ở cả hai tập: mô hình thuộc bài, không hiểu bài.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Với sự kiện hiếm, hãy nhìn precision và recall, đừng nhìn accuracy.
+- Precision phụ thuộc base rate: cùng mô hình, khác môi trường, khác giá trị.
+- Leakage làm điểm đẹp giả; hỏi "lúc dự đoán, ta có biết cột này chưa?".
+- Chia theo thời gian, khử trùng lặp, chọn ngưỡng trên validation.
+
+</Summary>

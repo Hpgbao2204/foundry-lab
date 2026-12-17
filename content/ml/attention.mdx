@@ -1,0 +1,88 @@
+---
+id: ml.transformers.attention
+track: ml
+chapter: transformers
+title: "Attention — a soft dictionary lookup"
+minutes: 10
+prerequisites: [ml.deep.backprop]
+researchBridge: "Mọi LLM hiện nay là các lớp attention xếp chồng. Chi phí bậc hai của nó giải thích vì sao context dài lại đắt, và cơ chế trộn thông tin của nó giải thích vì sao prompt injection làm được."
+flashcards:
+  - front: "Formula of scaled dot-product attention?"
+    back: "softmax(QKᵀ / √d) V"
+  - front: "Why divide by √d?"
+    back: "The dot product of d independent unit-variance terms has variance d; without scaling softmax saturates and gradients vanish."
+  - front: "How does a causal mask work?"
+    back: "Set the scores of future positions to −∞ before softmax, so their weights are exactly 0."
+  - front: "Cost of attention for n tokens?"
+    back: "n² scores: doubling the context quadruples the work."
+---
+
+<Why>
+
+**Puzzle.** "Con mèo không chui qua hộp vì **nó** quá to." *Nó* là con mèo hay cái hộp? Đổi "to" thành "nhỏ" và đáp án đảo ngược. Để hiểu một từ, bạn phải **hỏi các từ khác**, và từ nào đáng hỏi thì tùy câu.
+
+Làm sao một phép nhân ma trận biết hỏi đúng chỗ?
+
+</Why>
+
+<Intuition>
+
+Dictionary trong Python: đưa một key, khớp **chính xác**, nhận value. <Term en="attention">Attention</Term> là phiên bản mềm:
+
+- Mỗi token phát ra một **query** ("tôi đang tìm gì?"), một **key** ("tôi có gì?") và một **value** ("nội dung của tôi").
+- Độ khớp là tích vô hướng $q \cdot k$.
+- <Term en="softmax">Softmax</Term> biến các độ khớp thành tỉ lệ phần trăm.
+- Kết quả là trung bình có trọng số của các value.
+
+Thay vì "khớp hay không", ta có "khớp 40%, 20%, 40%". Mềm thì lấy được đạo hàm, lấy được đạo hàm thì **học** được.
+
+</Intuition>
+
+<Definition title="Scaled dot-product attention">
+
+For $Q \in \mathbb{R}^{n \times d}$, $K \in \mathbb{R}^{m \times d}$, $V \in \mathbb{R}^{m \times d_v}$:
+$$
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d}}\right) V,
+$$
+with softmax applied to each row. A causal mask sets the score $(i, j)$ to $-\infty$ for every $j > i$.
+
+</Definition>
+
+<Example title="one query, three keys">
+
+$d = 2$, $q = (1, 0)$, keys $k_1 = (1, 0)$, $k_2 = (0, 1)$, $k_3 = (1, 1)$, values $10, 20, 60$.
+
+**Step 1 — scores.** $q \cdot k = (1, 0, 1)$.
+
+**Step 2 — scale.** Chia $\sqrt{2}$: $(0.707, 0, 0.707)$.
+
+**Step 3 — exponentiate.** $(2.028, 1, 2.028)$, tổng $5.056$.
+
+**Step 4 — normalize.** Trọng số $(0.401, 0.198, 0.401)$. Cộng lại bằng 1 ✓.
+
+**Step 5 — mix.** $0.401 \cdot 10 + 0.198 \cdot 20 + 0.401 \cdot 60 \approx 32.0$.
+
+Key 2 không khớp gì cả mà vẫn góp 20%. Softmax không bao giờ cho đúng 0, trừ khi score là $-\infty$.
+
+</Example>
+
+**Aha:** đó chính là cách <Term en="causal mask">causal mask</Term> hoạt động. Khi học đoán token kế, vị trí $i$ không được nhìn $j > i$. Ta đặt score thành $-\infty$ **trước** softmax: $e^{-\infty} = 0$, và các trọng số còn lại tự cộng lại thành 1.
+
+<Pitfalls>
+
+- **Che sau softmax.** Đặt trọng số về 0 sau khi chuẩn hóa thì tổng không còn bằng 1, và thông tin về token tương lai đã lọt qua mẫu số.
+- **Softmax sai trục.** Phải theo hàng (trên các key). Sai trục vẫn chạy, vẫn cho số đẹp, chỉ là vô nghĩa.
+- **Đọc trọng số attention như lời giải thích.** Trọng số lớn nghĩa là "được trộn nhiều", chưa chắc là "lý do của quyết định".
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Query hỏi, key trả lời "khớp bao nhiêu", value là nội dung được trộn.
+- Chia $\sqrt{d}$ để softmax không bão hòa.
+- Mask bằng $-\infty$ trước softmax.
+- Chi phí $n^2$: context gấp đôi, công việc gấp bốn.
+
+</Summary>

@@ -1,0 +1,85 @@
+---
+id: ml.deep.optimizers
+track: ml
+chapter: deep-learning
+title: "Optimizers — why training explodes, and what Adam fixes"
+minutes: 9
+prerequisites: [ml.deep.backprop]
+researchBridge: "Khi loss thành NaN lúc 3 giờ sáng, lesson này cho bạn biết nhìn vào đâu. Phần lớn công thức huấn luyện LLM vẫn là biến thể của Adam cộng lịch learning rate."
+flashcards:
+  - front: "For f(w) = a·w²/2, which learning rates converge?"
+    back: "Exactly 0 < η < 2/a."
+  - front: "What does momentum do?"
+    back: "It averages past gradients: zigzag parts cancel, the steady part accumulates."
+  - front: "Roughly how big is Adam's first step for every weight?"
+    back: "About the learning rate, no matter how large the gradient is."
+  - front: "Why does Adam need bias correction?"
+    back: "The averages start at zero, so early estimates are too small; dividing by 1 − βᵗ fixes it."
+---
+
+<Why>
+
+**Puzzle.** Hàm đơn giản nhất thế giới: $f(w) = 5w^2$. Bạn chạy gradient descent với $\eta = 0.19$: hội tụ. Đổi thành $\eta = 0.21$: $w$ bay ra vô cực. Chênh nhau 0.02 mà một bên là thành công, một bên là NaN. Ranh giới nằm ở đâu, và vì sao sắc như dao?
+
+</Why>
+
+<Intuition>
+
+Với $f(w) = \frac{a}{2}w^2$, gradient là $aw$, nên mỗi bước là
+$$
+w \leftarrow w - \eta a w = (1 - \eta a)\,w.
+$$
+Chỉ là **nhân với một hằng số**. Nếu $|1 - \eta a| \lt 1$ thì co về 0, nếu lớn hơn 1 thì nổ. Ở puzzle, $a = 10$: ranh giới là $\eta = 0.2$.
+
+Mạng thật có hàng triệu hướng, mỗi hướng một độ cong $a$. Learning rate bị **hướng dốc nhất** khóa trần, trong khi hướng thoải nhất thì lết. Hình dung một máng trượt hẹp: hai vách dốc đứng, lòng máng gần như phẳng. Bước dài thì văng qua vách, bước ngắn thì đi mãi không tới đáy.
+
+<Term en="momentum">Momentum</Term> và Adam là hai cách thoát: một cái triệt dao động, một cái cho mỗi trọng số một bước riêng.
+
+</Intuition>
+
+<Definition title="Momentum and Adam">
+
+With gradient $g_t$ at step $t$:
+- **Momentum:** $v_t = \beta v_{t-1} + g_t$, $\;w \leftarrow w - \eta v_t$.
+- **Adam:** $m_t = \beta_1 m_{t-1} + (1-\beta_1) g_t$, $\;s_t = \beta_2 s_{t-1} + (1-\beta_2) g_t^2$, $\;\hat{m} = \frac{m_t}{1 - \beta_1^t}$, $\;\hat{s} = \frac{s_t}{1 - \beta_2^t}$,
+$$
+w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}} + \varepsilon}.
+$$
+Common defaults: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\varepsilon = 10^{-8}$.
+
+</Definition>
+
+<Example title="a valley with curvatures 1 and 100">
+
+$f(u, v) = \frac{1}{2}(u^2 + 100 v^2)$, bắt đầu ở $(1, 1)$.
+
+**Step 1 — speed limit.** Hướng $v$ đòi $\eta \lt \frac{2}{100} = 0.02$.
+
+**Step 2 — pick $\eta = 0.01$.** Hướng $v$ nhân với $1 - 1 = 0$: xong sau một bước.
+
+**Step 3 — the flat direction.** Hướng $u$ nhân với $0.99$ mỗi bước. Muốn $u \le 0.01$ cần $0.99^k \le 0.01$, tức $k = 459$ bước.
+
+**Step 4 — Adam's first step.** $g = (1, 100)$. $\hat{m} = g$, $\hat{s} = g^2$, nên bước là $\eta \cdot (1, 1)$: hai hướng đi **bằng nhau**, dù gradient chênh 100 lần.
+
+</Example>
+
+**Aha:** bước đầu của Adam là $\eta \cdot \mathrm{sign}(g)$. Nhân loss với 1000 cũng không đổi gì. Đây là lý do learning rate của Adam (cỡ $10^{-3}$, $10^{-4}$) dùng lại được giữa các bài toán, còn của SGD thì phải dò từ đầu.
+
+<Pitfalls>
+
+- **Loss thành NaN mà chỉ biết chạy lại.** Dao động ngày càng rộng rồi nổ là dấu hiệu $\eta$ vượt $\frac{2}{a}$. Giảm $\eta$, thêm warmup, hoặc cắt gradient (clipping).
+- **Quên bias correction.** $m_1 = 0.1g$ nhưng $\sqrt{s_1} \approx 0.032|g|$: bước đầu to gấp khoảng 3 lần dự định.
+- **Nghĩ Adam luôn thắng.** Nó đi nhanh; nơi dừng có tổng quát tốt hay không là chuyện khác. Luôn so trên validation.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Trên hàm bậc hai, gradient descent là phép nhân lặp với $1 - \eta a$.
+- Hội tụ khi $0 \lt \eta \lt \frac{2}{a}$; hướng dốc nhất đặt trần tốc độ.
+- Tỉ số độ cong (<Term en="condition number">condition number</Term>) quyết định chậm bao nhiêu.
+- Momentum khử dao động, Adam chuẩn hóa từng trọng số.
+
+</Summary>

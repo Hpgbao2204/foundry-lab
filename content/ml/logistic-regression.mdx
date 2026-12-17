@@ -1,0 +1,87 @@
+---
+id: ml.basics.logistic
+track: ml
+chapter: learning
+title: "Logistic regression — how a machine learns from being wrong"
+minutes: 9
+prerequisites: [math.prob.birthday]
+researchBridge: "Bộ lọc spam, chấm điểm gian lận thẻ, và lớp cuối cùng của mọi LLM đều dùng đúng công thức này. Hiểu gradient ở đây là hiểu nửa deep learning."
+flashcards:
+  - front: "Gradient of the cross-entropy loss for one example in logistic regression?"
+    back: "(p − y)·x for the weights and (p − y) for the bias."
+  - front: "Why not use squared error on a sigmoid output?"
+    back: "When the model is confidently wrong the sigmoid is flat, so the gradient almost vanishes; cross-entropy keeps it large."
+  - front: "What does the gradient of the loss point to?"
+    back: "The direction of steepest increase, so we step the opposite way."
+  - front: "Cross-entropy loss when the model gives probability p to the true class?"
+    back: "−ln p."
+---
+
+<Why>
+
+**Puzzle.** Hai bộ lọc spam cùng bỏ sót một email lừa đảo. Bộ A nói "49% là spam". Bộ B nói "0.1% là spam". Cả hai đều sai. Bạn có phạt chúng như nhau không?
+
+Đếm đúng/sai thì phạt như nhau. Nhưng B **tự tin mà sai**, nguy hiểm hơn nhiều. Cách phạt đúng mức đó có tên là cross-entropy, và đạo hàm của nó gọn tới bất ngờ: chỉ là *dự đoán trừ sự thật*.
+
+</Why>
+
+<Intuition>
+
+Mô hình làm ba việc:
+
+1. Cộng điểm: $z = wx + b$. Điểm cao nghĩa là "giống spam".
+2. Ép về xác suất bằng sigmoid: $p = \sigma(z) = \frac{1}{1 + e^{-z}}$.
+3. So với nhãn $y \in \{0, 1\}$ và chịu phạt $-\ln(\text{xác suất gán cho đáp án đúng})$. Đó là <Term en="cross-entropy">cross-entropy</Term>.
+
+Bộ A bị phạt $-\ln 0.49 \approx 0.71$. Bộ B bị phạt $-\ln 0.001 \approx 6.9$, gần gấp mười.
+
+Học là gì? Đứng trên sườn đồi trong sương mù, sờ xem dốc nghiêng hướng nào rồi bước xuống. Độ dốc là <Term en="gradient">gradient</Term>, độ dài bước là <Term en="learning rate">learning rate</Term>.
+
+</Intuition>
+
+<Definition title="Logistic regression and its gradient">
+
+For one example $(x, y)$ with $x \in \mathbb{R}^d$, $y \in \{0, 1\}$, $p = \sigma(w \cdot x + b)$:
+$$
+L = -y \ln p - (1 - y)\ln(1 - p), \qquad \frac{\partial L}{\partial w} = (p - y)\,x, \qquad \frac{\partial L}{\partial b} = p - y.
+$$
+Gradient descent repeats $w \leftarrow w - \eta\, \frac{\partial L}{\partial w}$ with learning rate $\eta > 0$. For many examples, average the gradients.
+
+</Definition>
+
+<Example title="one full learning step by hand">
+
+Một email có đặc trưng $x = 2$ và là spam ($y = 1$). Bắt đầu $w = 0$, $b = 0$, $\eta = 0.5$.
+
+**Step 1 — predict.** $z = 0$, $p = \sigma(0) = 0.5$. Loss $= \ln 2 \approx 0.693$.
+
+**Step 2 — gradient.** $p - y = -0.5$. Vậy $\partial L/\partial w = -0.5 \cdot 2 = -1$ và $\partial L/\partial b = -0.5$.
+
+**Step 3 — step downhill.** $w = 0 - 0.5 \cdot (-1) = 0.5$, $b = 0.25$.
+
+**Step 4 — predict again.** $z = 0.5 \cdot 2 + 0.25 = 1.25$, $p \approx 0.777$. Loss $\approx 0.252$.
+
+Một bước, loss giảm hơn một nửa.
+
+</Example>
+
+**Aha:** vì sao không dùng $(p - y)^2$? Đạo hàm của nó có thêm thừa số $p(1 - p)$. Với bộ lọc B, $p = 0.001$ nên thừa số đó cỡ $0.001$: **sai nặng nhất lại học chậm nhất**. Cross-entropy triệt tiêu đúng thừa số này.
+
+<Pitfalls>
+
+- **Learning rate quá lớn:** nhảy qua đáy thung lũng, loss dao động rồi nổ. Quá nhỏ: học cả ngày không tới.
+- **Đặc trưng lệch thang đo.** Một cột là "số byte" cỡ triệu, cột kia là 0/1. Một $\eta$ không hợp cho cả hai. Chuẩn hóa trước.
+- **Đọc $p$ như sự thật.** $p = 0.9$ chỉ có nghĩa "90%" khi mô hình được hiệu chỉnh tốt (calibrated).
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Điểm → sigmoid → xác suất → phạt $-\ln p$ của đáp án đúng.
+- Gradient là $(p - y)x$: sai bao nhiêu, sửa bấy nhiêu, theo hướng đầu vào.
+- Gradient descent: bước ngược gradient, dài bằng learning rate.
+- Cross-entropy không để mô hình "ngủ quên" khi tự tin sai.
+
+</Summary>

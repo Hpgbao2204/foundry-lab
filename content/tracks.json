@@ -251,7 +251,33 @@
     "id": "ml",
     "title": "ML / Deep Learning",
     "description": "From logistic regression to attention, with numpy from scratch.",
-    "chapters": []
+    "chapters": [
+      {
+        "id": "learning",
+        "title": "How models learn",
+        "lessons": [
+          "ml.basics.logistic",
+          "ml.basics.evaluation"
+        ]
+      },
+      {
+        "id": "deep-learning",
+        "title": "Deep learning",
+        "lessons": [
+          "ml.deep.backprop",
+          "ml.deep.optimizers"
+        ]
+      },
+      {
+        "id": "transformers",
+        "title": "Transformers and generation",
+        "lessons": [
+          "ml.transformers.attention",
+          "ml.transformers.gpt",
+          "ml.transformers.diffusion"
+        ]
+      }
+    ]
   },
   {
     "id": "quantum",

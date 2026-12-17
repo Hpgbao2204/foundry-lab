@@ -177,5 +177,28 @@
     "rust.katas.curves",
     "zk.sigma.fiat-shamir",
     "zk.poly.sumcheck"
+  ],
+  "ml.basics.logistic": [
+    "math.prob.birthday"
+  ],
+  "ml.basics.evaluation": [
+    "ml.basics.logistic",
+    "math.stats.benchmarking"
+  ],
+  "ml.deep.backprop": [
+    "ml.basics.logistic"
+  ],
+  "ml.deep.optimizers": [
+    "ml.deep.backprop"
+  ],
+  "ml.transformers.attention": [
+    "ml.deep.backprop"
+  ],
+  "ml.transformers.gpt": [
+    "ml.transformers.attention",
+    "ml.deep.optimizers"
+  ],
+  "ml.transformers.diffusion": [
+    "ml.deep.optimizers"
   ]
 }

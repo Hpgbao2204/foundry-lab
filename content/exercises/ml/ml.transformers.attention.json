@@ -1,0 +1,79 @@
+[
+  {
+    "id": "ml.transformers.attention.causal-count",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A causal mask is used on 6 tokens. How many (query, key) pairs stay **allowed**?",
+    "answer": "21",
+    "hints": [
+      "Vị trí $i$ nhìn được chính nó và các vị trí trước.",
+      "$1 + 2 + \\dots + 6$.",
+      "$\\frac{6 \\cdot 7}{2}$."
+    ],
+    "solution": "21 trong 36 cặp."
+  },
+  {
+    "id": "ml.transformers.attention.quadratic",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Computing all attention scores for 4 000 tokens takes 16 million dot products. How many **million** are needed for 12 000 tokens?",
+    "answer": "144",
+    "hints": [
+      "Số cặp là $n^2$.",
+      "Dài gấp 3.",
+      "$16 \\cdot 9$."
+    ],
+    "solution": "$12000^2 = 144$ triệu."
+  },
+  {
+    "id": "ml.transformers.attention.why-scale",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Entries of $q$ and $k$ are independent with mean 0 and variance 1, $d = 400$. Without scaling, what goes wrong?",
+    "options": [
+      "Scores become too small and all weights are equal",
+      "The weights no longer sum to 1",
+      "Scores have standard deviation about 20, softmax becomes almost one-hot and gradients nearly vanish",
+      "The matrix product is no longer defined"
+    ],
+    "answer": 2,
+    "hints": [
+      "Phương sai của tổng $d$ số hạng độc lập?",
+      "Độ lệch chuẩn là $\\sqrt{d}$.",
+      "$e^{20}$ so với $e^{0}$?"
+    ],
+    "solution": "Phương sai $400$, độ lệch chuẩn $20$. Chênh lệch cỡ đó qua hàm mũ cho tỉ lệ $e^{20} \\approx 5 \\cdot 10^8$: softmax gần như chọn cứng một phần tử, đạo hàm gần 0."
+  },
+  {
+    "id": "ml.transformers.attention.attention",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Implement scaled dot-product attention with numpy. `mask` is an optional boolean array of shape (n, m), `True` = allowed. Return `(output, weights)`. Then build `causal_mask(n)`.",
+    "starter": "import numpy as np\n\ndef softmax(x):\n    # along the last axis, must survive large inputs\n    pass\n\ndef causal_mask(n):\n    pass\n\ndef attention(Q, K, V, mask=None):\n    pass\n",
+    "tests": "import numpy as np\n\ndef test_softmax_is_stable():\n    p = softmax(np.array([[1000.0, 1000.0], [0.0, np.log(3.0)]]))\n    assert np.allclose(p, [[0.5, 0.5], [0.25, 0.75]])\n\ndef test_lesson_example():\n    Q, K = np.array([[1.0, 0.0]]), np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])\n    out, w = attention(Q, K, np.array([[10.0], [20.0], [60.0]]))\n    assert np.allclose(w, [[0.4011, 0.1978, 0.4011]], atol=1e-4)\n    assert abs(out[0, 0] - 32.03) < 0.01\n\ndef test_causal_mask():\n    assert causal_mask(3).tolist() == [[True, False, False], [True, True, False], [True, True, True]]\n\ndef test_masked_rows_still_sum_to_one():\n    rng = np.random.default_rng(0)\n    X = rng.normal(size=(5, 8))\n    _, w = attention(X, X, X, causal_mask(5))\n    assert np.allclose(w.sum(axis=1), 1)\n    assert np.all(w[np.triu_indices(5, 1)] == 0)\n\ndef test_the_future_cannot_change_the_past():\n    rng = np.random.default_rng(1)\n    X = rng.normal(size=(5, 8))\n    a, _ = attention(X, X, X, causal_mask(5))\n    Y = X.copy(); Y[3:] = 99.0\n    b, _ = attention(Y, Y, Y, causal_mask(5))\n    assert np.allclose(a[:3], b[:3])\n",
+    "hints": [
+      "Softmax ổn định: trừ giá trị lớn nhất của hàng trước khi lấy mũ.",
+      "`np.tril(np.ones((n, n), dtype=bool))` cho causal mask.",
+      "`scores = np.where(mask, scores, -np.inf)` **trước** softmax."
+    ],
+    "solution": "Four lines of math, one line of masking:\n\n```python\nimport numpy as np\n\ndef softmax(x):\n    e = np.exp(x - x.max(axis=-1, keepdims=True))\n    return e / e.sum(axis=-1, keepdims=True)\n\ndef causal_mask(n):\n    return np.tril(np.ones((n, n), dtype=bool))\n\ndef attention(Q, K, V, mask=None):\n    scores = Q @ K.T / np.sqrt(K.shape[-1])\n    if mask is not None:\n        scores = np.where(mask, scores, -np.inf)\n    w = softmax(scores)\n    return w @ V, w\n```\n\nTest cuối là tính chất quan trọng nhất của mô hình ngôn ngữ: đổi tương lai không được đổi quá khứ. Trừ max không đổi kết quả vì $e^{x - c} = e^x / e^c$ và $e^c$ triệt tiêu."
+  },
+  {
+    "id": "ml.transformers.attention.dot-variance",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Let $q, k \\in \\mathbb{R}^d$ have independent entries with mean 0 and variance 1. Prove that $q \\cdot k$ has mean 0 and variance $d$, so $\\frac{q \\cdot k}{\\sqrt{d}}$ has variance 1.",
+    "rubric": [
+      "Writes $q \\cdot k = \\sum_i q_i k_i$ and uses independence: $E[q_i k_i] = 0$.",
+      "Computes $\\mathrm{Var}(q_i k_i) = E[q_i^2]E[k_i^2] = 1$.",
+      "Adds variances of independent terms to get $d$.",
+      "Uses $\\mathrm{Var}(cX) = c^2\\mathrm{Var}(X)$ for the scaling."
+    ],
+    "hints": [
+      "Xét một số hạng $q_i k_i$.",
+      "$E[q_i^2] = \\mathrm{Var}(q_i) + E[q_i]^2$.",
+      "Các số hạng độc lập với nhau."
+    ],
+    "solution": "$E[q_i k_i] = E[q_i]E[k_i] = 0$. $\\mathrm{Var}(q_i k_i) = E[q_i^2 k_i^2] - 0 = E[q_i^2]E[k_i^2] = 1$. Các số hạng độc lập nên phương sai cộng lại: $d$. Cuối cùng $\\mathrm{Var}(\\frac{q \\cdot k}{\\sqrt{d}}) = \\frac{1}{d} \\cdot d = 1$. ∎"
+  }
+]

@@ -633,5 +633,90 @@
     "en": "negative test",
     "vi": "kiểm thử phải thất bại",
     "explain": "Test xác nhận rằng đầu vào sai bị từ chối; với verifier, đây là phần quan trọng hơn."
+  },
+  {
+    "en": "gradient",
+    "vi": "vector đạo hàm",
+    "explain": "Vector các đạo hàm riêng; chỉ hướng làm hàm tăng nhanh nhất tại điểm đang đứng."
+  },
+  {
+    "en": "cross-entropy",
+    "vi": "độ bất ngờ trung bình",
+    "explain": "Trung bình của −ln(xác suất mô hình gán cho đáp án đúng). Càng bất ngờ, loss càng lớn."
+  },
+  {
+    "en": "learning rate",
+    "vi": "tốc độ học",
+    "explain": "Hệ số nhân với gradient để quyết định mỗi bước đi xa bao nhiêu."
+  },
+  {
+    "en": "recall",
+    "vi": "độ bao phủ",
+    "explain": "Trong số các trường hợp thật, tỉ lệ được phát hiện. Cũng gọi là true positive rate."
+  },
+  {
+    "en": "data leakage",
+    "vi": "rò rỉ dữ liệu",
+    "explain": "Thông tin mà lúc triển khai sẽ không có lại lọt vào quá trình huấn luyện."
+  },
+  {
+    "en": "backpropagation",
+    "vi": "lan truyền ngược",
+    "explain": "Áp chain rule từ loss ngược về đầu vào, dùng lại kết quả trung gian để mọi gradient chỉ tốn khoảng một lượt chạy."
+  },
+  {
+    "en": "vanishing gradient",
+    "vi": "gradient tiêu biến",
+    "explain": "Gradient bị nhân với nhiều số nhỏ hơn 1 qua từng lớp, tới lớp đầu thì gần bằng 0."
+  },
+  {
+    "en": "momentum",
+    "vi": "quán tính",
+    "explain": "Cộng dồn gradient cũ với hệ số giảm dần, để bước đi mượt và nhanh hơn theo hướng ổn định."
+  },
+  {
+    "en": "condition number",
+    "vi": "số điều kiện",
+    "explain": "Tỉ số giữa độ cong lớn nhất và nhỏ nhất; càng lớn thì gradient descent càng chậm."
+  },
+  {
+    "en": "attention",
+    "vi": "cơ chế chú ý",
+    "explain": "Mỗi vị trí lấy trung bình có trọng số thông tin từ các vị trí khác; trọng số do độ khớp query–key quyết định."
+  },
+  {
+    "en": "softmax",
+    "vi": "chuẩn hóa mũ",
+    "explain": "Biến một dãy số bất kỳ thành phân phối xác suất: lấy mũ rồi chia cho tổng."
+  },
+  {
+    "en": "causal mask",
+    "vi": "mặt nạ nhân quả",
+    "explain": "Che các vị trí tương lai để mô hình không nhìn trước đáp án khi học đoán token kế."
+  },
+  {
+    "en": "perplexity",
+    "vi": "độ bối rối",
+    "explain": "Mũ của loss trung bình; bằng k nghĩa là mô hình phân vân như đang chọn đều trong k khả năng."
+  },
+  {
+    "en": "residual connection",
+    "vi": "kết nối tắt",
+    "explain": "Cộng đầu vào của một khối vào đầu ra của nó, để gradient có đường thẳng đi về các lớp đầu."
+  },
+  {
+    "en": "KV cache",
+    "vi": "bộ nhớ đệm key–value",
+    "explain": "Lưu key và value của các token đã sinh để khỏi tính lại ở mỗi bước."
+  },
+  {
+    "en": "diffusion model",
+    "vi": "mô hình khuếch tán",
+    "explain": "Học cách gỡ nhiễu từng chút; sinh ảnh bằng cách bắt đầu từ nhiễu thuần và gỡ dần."
+  },
+  {
+    "en": "latent space",
+    "vi": "không gian ẩn",
+    "explain": "Biểu diễn nén của dữ liệu; chạy diffusion ở đây rẻ hơn nhiều so với trên pixel."
   }
 ]

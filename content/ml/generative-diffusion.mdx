@@ -1,0 +1,90 @@
+---
+id: ml.transformers.diffusion
+track: ml
+chapter: transformers
+title: "Generating images — diffusion in one formula"
+minutes: 9
+prerequisites: [ml.deep.optimizers]
+researchBridge: "Các công cụ sinh ảnh phổ biến dựa trên ý tưởng này. Phía security, nó dẫn tới watermark cho ảnh sinh ra, phát hiện deepfake, và câu hỏi mô hình có \"chép\" ảnh huấn luyện không."
+flashcards:
+  - front: "Closed form of the forward diffusion process?"
+    back: "x_t = √ᾱ_t · x₀ + √(1 − ᾱ_t) · ε, with ᾱ_t the product of the α's."
+  - front: "What does the diffusion network learn to predict?"
+    back: "The noise ε that was added (or something equivalent, like x₀)."
+  - front: "Autoregressive, VAE, GAN, diffusion: which one needs many network calls per image?"
+    back: "Diffusion (many denoising steps) and autoregressive (one per token); VAE and GAN need one."
+  - front: "Why is the closed form important for training?"
+    back: "We can jump to any noise level t in one step instead of simulating t steps."
+---
+
+<Why>
+
+**Puzzle.** Nhỏ một giọt mực vào nước: nó loang ra, sau một lúc chỉ còn màu nhạt đều. Không ai thấy mực tự gom lại thành giọt. Vậy mà máy sinh ảnh làm đúng việc đó: bắt đầu từ nhiễu trắng, "chạy ngược phim" và ra ảnh con mèo.
+
+Bí quyết: chạy ngược **cả phim** thì khó, nhưng chạy ngược **một khung hình** chỉ là gỡ một chút nhiễu. Việc đó thì học được.
+
+</Why>
+
+<Intuition>
+
+**Chiều xuôi (không cần học).** Lấy ảnh $x_0$. Mỗi bước thu nhỏ ảnh một chút và trộn vào ít nhiễu Gauss. Sau nhiều bước chỉ còn nhiễu.
+
+**Chiều ngược (cần học).** Đưa ảnh nhiễu cho mạng và hỏi: "nhiễu nào đã được cộng vào?". Ta biết đáp án, vì chính ta cộng. Đây là bài học có giám sát bình thường, loss là bình phương sai số.
+
+So với các cách sinh khác:
+
+| Cách | Ý tưởng | Đổi lại |
+|---|---|---|
+| Autoregressive | đoán từng mảnh, như LLM | chậm theo độ dài |
+| VAE | nén rồi giải nén, thêm ngẫu nhiên ở giữa | ảnh hay bị mờ |
+| GAN | thợ làm giả đấu với giám định viên | khó huấn luyện ổn định |
+| Diffusion | gỡ nhiễu nhiều bước nhỏ | nhiều lượt chạy mạng |
+
+</Intuition>
+
+<Definition title="Forward process and training loss">
+
+Choose $\alpha_t \in (0, 1)$ and let $x_t = \sqrt{\alpha_t}\,x_{t-1} + \sqrt{1 - \alpha_t}\,\varepsilon_t$ with independent $\varepsilon_t \sim \mathcal{N}(0, I)$. With $\bar{\alpha}_t = \alpha_1\alpha_2\cdots\alpha_t$,
+$$
+x_t = \sqrt{\bar{\alpha}_t}\,x_0 + \sqrt{1 - \bar{\alpha}_t}\,\varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I).
+$$
+Training minimizes $\lVert \varepsilon - \varepsilon_\theta(x_t, t) \rVert^2$ over random $x_0$, $t$, $\varepsilon$.
+
+</Definition>
+
+<Example title="two noise steps on one pixel">
+
+$x_0 = 2$, $\alpha_1 = \alpha_2 = 0.64$.
+
+**Step 1 — product.** $\bar{\alpha}_2 = 0.64^2 = 0.4096$.
+
+**Step 2 — signal left.** $\sqrt{0.4096} \cdot 2 = 0.64 \cdot 2 = 1.28$.
+
+**Step 3 — noise variance.** $1 - 0.4096 = 0.5904$.
+
+**Step 4 — check it the long way.** Sau bước 1: tín hiệu $0.8 \cdot 2 = 1.6$, phương sai nhiễu $0.36$. Sau bước 2: tín hiệu $0.8 \cdot 1.6 = 1.28$ ✓, phương sai $0.64 \cdot 0.36 + 0.36 = 0.5904$ ✓.
+
+**Step 5 — undo it.** Nếu mạng đoán đúng $\varepsilon$, thì $x_0 = \frac{x_t - \sqrt{1 - \bar{\alpha}_t}\,\varepsilon}{\sqrt{\bar{\alpha}_t}}$.
+
+</Example>
+
+**Aha:** vì sao hệ số là $\sqrt{\alpha}$ và $\sqrt{1-\alpha}$? Vì $\alpha + (1-\alpha) = 1$: nếu dữ liệu có phương sai 1 thì $x_t$ **luôn** có phương sai 1. Tín hiệu đổi dần thành nhiễu mà độ lớn giữ nguyên, nên một mạng dùng được cho mọi mức nhiễu.
+
+<Pitfalls>
+
+- **Nghĩ rằng mạng nhảy một phát từ nhiễu ra ảnh.** Từ nhiễu thuần, dự đoán tốt nhất về $x_0$ gần như là ảnh trung bình, mờ nhòe. Phải đi từng bước nhỏ.
+- **Quên đưa $t$ cho mạng.** Không biết mức nhiễu thì không biết nên gỡ bao nhiêu.
+- **Coi ảnh sinh ra là "chưa từng tồn tại".** Mô hình có thể ghi nhớ ảnh huấn luyện bị lặp nhiều lần. Đó là vấn đề riêng tư thật.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Xuôi: cộng nhiễu, có công thức đóng nhảy thẳng tới mức $t$.
+- Ngược: học đoán nhiễu, gỡ từng bước.
+- Tổng bình phương hệ số bằng 1 giữ phương sai không đổi.
+- Thực tế thường chạy trong <Term en="latent space">latent space</Term> của một autoencoder cho rẻ; cùng công thức <Term en="diffusion model">diffusion</Term>.
+
+</Summary>

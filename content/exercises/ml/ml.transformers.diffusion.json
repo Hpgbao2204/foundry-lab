@@ -1,0 +1,79 @@
+[
+  {
+    "id": "ml.transformers.diffusion.alpha-bar",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$\\alpha_1 = 0.9$, $\\alpha_2 = 0.8$, $\\alpha_3 = 0.5$. By what factor is the signal $x_0$ multiplied in $x_3$?",
+    "answer": "0.6",
+    "hints": [
+      "Hệ số là $\\sqrt{\\bar{\\alpha}_3}$.",
+      "$0.9 \\cdot 0.8 \\cdot 0.5 = 0.36$.",
+      "$\\sqrt{0.36}$."
+    ],
+    "solution": "$\\bar{\\alpha}_3 = 0.36$, hệ số $0.6$."
+  },
+  {
+    "id": "ml.transformers.diffusion.snr",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "At $\\bar{\\alpha}_t = 0.36$, what is the signal-to-noise ratio $\\frac{\\bar{\\alpha}_t}{1 - \\bar{\\alpha}_t}$? (Fraction.)",
+    "answer": "9/16",
+    "hints": [
+      "$1 - 0.36 = 0.64$.",
+      "$\\frac{0.36}{0.64}$.",
+      "Rút gọn $\\frac{36}{64}$."
+    ],
+    "solution": "$\\frac{9}{16}$: nhiễu đã mạnh hơn tín hiệu."
+  },
+  {
+    "id": "ml.transformers.diffusion.one-shot",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Starting from pure noise, why does one big denoising step give a blurry image?",
+    "options": [
+      "The forward process is not random",
+      "The network has too few parameters",
+      "Gaussian noise cannot be removed",
+      "Many images fit the same noise, and the squared-error optimum is their average"
+    ],
+    "answer": 3,
+    "hints": [
+      "Với loss bình phương, dự đoán tối ưu là gì?",
+      "Là kỳ vọng có điều kiện.",
+      "Trung bình của nhiều ảnh mèo khác nhau trông thế nào?"
+    ],
+    "solution": "Bộ dự đoán tối ưu theo bình phương sai số là trung bình của mọi ảnh còn khả dĩ. Trung bình của nhiều ảnh sắc nét là một ảnh mờ. Từng bước nhỏ thu hẹp dần tập ảnh khả dĩ."
+  },
+  {
+    "id": "ml.transformers.diffusion.forward",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Implement the forward process. `alpha_bar(alphas)` returns all cumulative products; `add_noise(x0, t, abar, eps)` returns $x_t$ where `abar[t]` is the noise level; `recover_x0(xt, t, abar, eps)` inverts it.",
+    "starter": "import numpy as np\n\ndef alpha_bar(alphas):\n    pass\n\ndef add_noise(x0, t, abar, eps):\n    pass\n\ndef recover_x0(xt, t, abar, eps):\n    pass\n",
+    "tests": "import numpy as np\n\ndef test_alpha_bar():\n    assert np.allclose(alpha_bar(np.array([0.9, 0.8, 0.5])), [0.9, 0.72, 0.36])\n\ndef test_worked_example():\n    ab = alpha_bar(np.array([0.64, 0.64]))\n    assert np.allclose(add_noise(np.array([2.0]), 1, ab, np.array([0.0])), [1.28])\n\ndef test_round_trip():\n    rng = np.random.default_rng(0)\n    x0, eps, ab = rng.normal(size=(8, 8)), rng.normal(size=(8, 8)), alpha_bar(np.linspace(0.99, 0.9, 50))\n    for t in [0, 10, 49]:\n        assert np.allclose(recover_x0(add_noise(x0, t, ab, eps), t, ab, eps), x0)\n\ndef test_closed_form_matches_many_small_steps():\n    rng = np.random.default_rng(1)\n    alphas, n = np.full(20, 0.9), 200_000\n    x = np.full(n, 3.0)\n    for a in alphas:\n        x = np.sqrt(a) * x + np.sqrt(1 - a) * rng.normal(size=n)\n    y = add_noise(np.full(n, 3.0), 19, alpha_bar(alphas), rng.normal(size=n))\n    assert abs(x.mean() - y.mean()) < 0.02 and abs(x.var() - y.var()) < 0.02\n",
+    "hints": [
+      "`np.cumprod` làm việc của hàm đầu.",
+      "`np.sqrt(abar[t]) * x0 + np.sqrt(1 - abar[t]) * eps`.",
+      "Hàm thứ ba: chuyển vế rồi chia."
+    ],
+    "solution": "Three one-liners, and the last test shows that the shortcut is honest:\n\n```python\nimport numpy as np\n\ndef alpha_bar(alphas):\n    return np.cumprod(alphas)\n\ndef add_noise(x0, t, abar, eps):\n    return np.sqrt(abar[t]) * x0 + np.sqrt(1 - abar[t]) * eps\n\ndef recover_x0(xt, t, abar, eps):\n    return (xt - np.sqrt(1 - abar[t]) * eps) / np.sqrt(abar[t])\n```\n\nKhi `abar[t]` gần 0, phép chia khuếch đại mọi sai số trong `eps`: lại một lý do không nên nhảy một bước từ nhiễu thuần."
+  },
+  {
+    "id": "ml.transformers.diffusion.closed-form",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove by induction that $x_t = \\sqrt{\\bar{\\alpha}_t}\\,x_0 + \\sqrt{1-\\bar{\\alpha}_t}\\,\\varepsilon$ with $\\varepsilon \\sim \\mathcal{N}(0, I)$. You may use: the sum of independent $\\mathcal{N}(0, a)$ and $\\mathcal{N}(0, b)$ variables is $\\mathcal{N}(0, a+b)$.",
+    "rubric": [
+      "Base case $t = 1$ is the definition.",
+      "Substitutes the hypothesis into $x_{t} = \\sqrt{\\alpha_t}x_{t-1} + \\sqrt{1-\\alpha_t}\\varepsilon_t$, giving signal $\\sqrt{\\alpha_t\\bar{\\alpha}_{t-1}} = \\sqrt{\\bar{\\alpha}_t}$.",
+      "Adds the two independent noise variances: $\\alpha_t(1 - \\bar{\\alpha}_{t-1}) + (1 - \\alpha_t)$.",
+      "Simplifies to $1 - \\bar{\\alpha}_t$."
+    ],
+    "hints": [
+      "Giả sử đúng cho $t - 1$, thay vào bước kế.",
+      "Nhiễu cũ bị nhân $\\sqrt{\\alpha_t}$, nên phương sai nhân $\\alpha_t$.",
+      "Cộng phương sai rồi rút gọn."
+    ],
+    "solution": "$t = 1$: đúng theo định nghĩa. Giả sử đúng với $t-1$: $x_t = \\sqrt{\\alpha_t\\bar{\\alpha}_{t-1}}\\,x_0 + \\sqrt{\\alpha_t(1-\\bar{\\alpha}_{t-1})}\\,\\varepsilon' + \\sqrt{1-\\alpha_t}\\,\\varepsilon_t$. Hai nhiễu độc lập, tổng là Gauss với phương sai $\\alpha_t - \\alpha_t\\bar{\\alpha}_{t-1} + 1 - \\alpha_t = 1 - \\bar{\\alpha}_t$. Hệ số của $x_0$ là $\\sqrt{\\bar{\\alpha}_t}$. ∎"
+  }
+]

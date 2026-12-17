@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ml.transformers.gpt.block-params",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "How many parameters does one block of width $d = 512$ have, ignoring biases and norms (hidden size $4d$)?",
+    "answer": "3145728",
+    "hints": [
+      "$12d^2$.",
+      "$512^2 = 262144$.",
+      "Nhân 12."
+    ],
+    "solution": "$12 \\cdot 262\\,144 = 3\\,145\\,728$."
+  },
+  {
+    "id": "ml.transformers.gpt.perplexity",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A model gives the true next tokens probabilities $\\frac{1}{2}$ and $\\frac{1}{8}$. What is the perplexity over these two tokens?",
+    "answer": "4",
+    "hints": [
+      "$e^{\\text{mean}(-\\ln p)}$ là nghịch đảo của trung bình **nhân**.",
+      "$\\sqrt{\\frac{1}{2} \\cdot \\frac{1}{8}}$.",
+      "$\\sqrt{\\frac{1}{16}} = \\frac{1}{4}$."
+    ],
+    "solution": "Trung bình nhân của xác suất là $\\frac{1}{4}$, nên perplexity là 4: phân vân như tung xúc xắc 4 mặt."
+  },
+  {
+    "id": "ml.transformers.gpt.uniform",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A model with a vocabulary of 1 000 tokens is untrained and predicts every token with equal probability. What is its perplexity?",
+    "answer": "1000",
+    "hints": [
+      "$p = \\frac{1}{1000}$ cho mọi token.",
+      "Loss là $\\ln 1000$.",
+      "$e^{\\ln 1000}$."
+    ],
+    "solution": "1000. Loss ban đầu phải xấp xỉ $\\ln(\\text{vocab})$: một phép thử nhanh để phát hiện lỗi khởi tạo."
+  },
+  {
+    "id": "ml.transformers.gpt.kv-cache",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Why are the keys and values of old tokens still valid when a new token is added?",
+    "options": [
+      "With a causal mask, old positions never see the new token, so nothing about them changes",
+      "Softmax weights are the same in every step",
+      "Keys do not depend on the tokens",
+      "The model is retrained after every token"
+    ],
+    "answer": 0,
+    "hints": [
+      "Đầu ra của vị trí cũ phụ thuộc vào gì?",
+      "Causal mask cấm nhìn tới.",
+      "Nhớ lại test \"the future cannot change the past\"."
+    ],
+    "solution": "Vị trí $i$ chỉ phụ thuộc token $\\le i$. Thêm token sau không đổi gì ở mọi lớp, nên key và value lưu lại dùng mãi."
+  },
+  {
+    "id": "ml.transformers.gpt.multihead",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Build the core of a mini GPT: causal multi-head attention and one residual block. `P` is a dict with `Wq, Wk, Wv, Wo` of shape (d, d) and `W1` (d, 4d), `W2` (4d, d). Split the width into `h` heads. Use relu in the MLP and skip layer norm.",
+    "starter": "import numpy as np\n\ndef softmax(x):\n    e = np.exp(x - x.max(axis=-1, keepdims=True))\n    return e / e.sum(axis=-1, keepdims=True)\n\ndef multihead(X, P, h):\n    n, d = X.shape\n    # your code: returns shape (n, d)\n    pass\n\ndef block(X, P, h):\n    # x = x + attention(x), then x = x + mlp(x)\n    pass\n",
+    "tests": "import numpy as np\n\ndef params(d, seed=0):\n    r = np.random.default_rng(seed)\n    P = {k: r.normal(size=(d, d)) / np.sqrt(d) for k in [\"Wq\", \"Wk\", \"Wv\", \"Wo\"]}\n    P[\"W1\"], P[\"W2\"] = r.normal(size=(d, 4 * d)) / np.sqrt(d), r.normal(size=(4 * d, d)) / np.sqrt(4 * d)\n    return P\n\ndef slow(X, P, h):\n    n, d = X.shape; s = d // h\n    Q, K, V = X @ P[\"Wq\"], X @ P[\"Wk\"], X @ P[\"Wv\"]\n    out = np.zeros((n, d))\n    for a in range(h):\n        c = slice(a * s, (a + 1) * s)\n        for i in range(n):\n            w = softmax(np.array([Q[i, c] @ K[j, c] / np.sqrt(s) for j in range(i + 1)]))\n            out[i, c] = sum(w[j] * V[j, c] for j in range(i + 1))\n    return out @ P[\"Wo\"]\n\ndef test_matches_a_slow_reference():\n    X = np.random.default_rng(5).normal(size=(6, 8))\n    for h in [1, 2, 4]:\n        assert np.allclose(multihead(X, params(8), h), slow(X, params(8), h)), f\"h = {h}\"\n\ndef test_causal():\n    X = np.random.default_rng(6).normal(size=(6, 8))\n    Y = X.copy(); Y[4:] += 10\n    assert np.allclose(block(X, params(8), 2)[:4], block(Y, params(8), 2)[:4])\n\ndef test_residual_path():\n    X, P = np.random.default_rng(7).normal(size=(4, 8)), params(8)\n    P[\"Wo\"] = P[\"Wo\"] * 0; P[\"W2\"] = P[\"W2\"] * 0\n    assert np.allclose(block(X, P, 2), X), \"with zero output weights a block must be the identity\"\n",
+    "hints": [
+      "Tính `Q, K, V` rồi đổi shape thành (h, n, d/h): `.reshape(n, h, d // h).transpose(1, 0, 2)`.",
+      "`scores = Q @ K.transpose(0, 2, 1) / np.sqrt(d // h)`, che tam giác trên bằng `-np.inf`.",
+      "Ghép lại: `.transpose(1, 0, 2).reshape(n, d) @ P[\"Wo\"]`."
+    ],
+    "solution": "Split, attend in parallel, glue back:\n\n```python\nimport numpy as np\n\ndef softmax(x):\n    e = np.exp(x - x.max(axis=-1, keepdims=True))\n    return e / e.sum(axis=-1, keepdims=True)\n\ndef multihead(X, P, h):\n    n, d = X.shape\n    split = lambda M: M.reshape(n, h, d // h).transpose(1, 0, 2)\n    Q, K, V = split(X @ P[\"Wq\"]), split(X @ P[\"Wk\"]), split(X @ P[\"Wv\"])\n    scores = Q @ K.transpose(0, 2, 1) / np.sqrt(d // h)\n    scores = np.where(np.tril(np.ones((n, n), dtype=bool)), scores, -np.inf)\n    return (softmax(scores) @ V).transpose(1, 0, 2).reshape(n, d) @ P[\"Wo\"]\n\ndef block(X, P, h):\n    X = X + multihead(X, P, h)\n    return X + np.maximum(X @ P[\"W1\"], 0) @ P[\"W2\"]\n```\n\nChia theo độ rộng của **mỗi head**, $\\sqrt{d/h}$, không phải $\\sqrt{d}$. Test so với bản chậm viết bằng vòng lặp là cách tốt để kiểm tra code vector hóa."
+  },
+  {
+    "id": "ml.transformers.gpt.order-blind",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Let $A(X) = \\mathrm{softmax}(XMX^{\\top})XN$ (attention without mask and positions; $M, N$ are fixed matrices, softmax acts on rows). Prove that for every permutation matrix $\\Pi$, $A(\\Pi X) = \\Pi A(X)$. What does this say about word order?",
+    "rubric": [
+      "Substitutes: $A(\\Pi X) = \\mathrm{softmax}(\\Pi X M X^{\\top}\\Pi^{\\top})\\,\\Pi X N$.",
+      "Shows row-softmax commutes with permutations: $\\mathrm{softmax}(\\Pi S \\Pi^{\\top}) = \\Pi\\,\\mathrm{softmax}(S)\\,\\Pi^{\\top}$.",
+      "Uses $\\Pi^{\\top}\\Pi = I$.",
+      "Concludes: reordering words only reorders outputs, so order is invisible without positional information."
+    ],
+    "hints": [
+      "Thay $\\Pi X$ vào công thức.",
+      "Đổi thứ tự cột trong một hàng có đổi mẫu số của softmax không?",
+      "$\\Pi^{\\top}\\Pi = I$."
+    ],
+    "solution": "Đặt $S = XMX^{\\top}$. $A(\\Pi X) = \\mathrm{softmax}(\\Pi S\\Pi^{\\top})\\Pi X N$. Nhân $\\Pi$ bên trái đổi chỗ hàng, nhân $\\Pi^{\\top}$ bên phải đổi chỗ phần tử trong hàng; softmax theo hàng lấy mũ từng phần tử và chia cho tổng hàng, mà tổng không đổi khi hoán vị. Vậy $\\mathrm{softmax}(\\Pi S\\Pi^{\\top}) = \\Pi\\,\\mathrm{softmax}(S)\\Pi^{\\top}$ và $A(\\Pi X) = \\Pi\\,\\mathrm{softmax}(S)\\Pi^{\\top}\\Pi XN = \\Pi A(X)$. Mỗi từ nhận cùng một vector dù câu bị xáo thế nào: cần positional encoding. ∎"
+  }
+]

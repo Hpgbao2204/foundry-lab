@@ -1,0 +1,83 @@
+---
+id: ml.deep.backprop
+track: ml
+chapter: deep-learning
+title: "Backpropagation — who is to blame for the error?"
+minutes: 10
+prerequisites: [ml.basics.logistic]
+researchBridge: "PyTorch, JAX và mọi framework deep learning đều là một cỗ máy chạy đúng thuật toán này. Tấn công adversarial example cũng dùng nó, chỉ khác là lấy gradient theo **đầu vào**."
+flashcards:
+  - front: "How many forward passes does finite differencing need for n weights?"
+    back: "About n + 1; backprop needs one forward and one backward pass."
+  - front: "What happens to gradients when a value is used in two places?"
+    back: "They add up."
+  - front: "Gradient of L with respect to W in a linear layer z = Wx?"
+    back: "δ xᵀ, where δ = ∂L/∂z."
+  - front: "Why do deep sigmoid networks suffer from vanishing gradients?"
+    back: "Each sigmoid multiplies the gradient by at most 1/4."
+---
+
+<Why>
+
+**Puzzle.** Một mạng có 1 triệu trọng số. Bạn muốn biết tăng mỗi trọng số một chút thì loss đổi thế nào. Cách thẳng thừng: nhích từng cái rồi chạy lại mạng. Đó là một triệu lần chạy cho **một** bước học.
+
+Backpropagation cho cả triệu đáp án bằng giá của khoảng **hai** lần chạy. Không có nó thì không có deep learning.
+
+</Why>
+
+<Intuition>
+
+Một nhà hàng nhận đánh giá 1 sao. Quản lý hỏi ngược: món mặn quá → do nước sốt → do bếp phụ cho 2 muỗng muối. Trách nhiệm truyền **từ kết quả ngược về nguyên nhân**, và mỗi trạm chỉ cần trả lời một câu tại chỗ: "đầu ra của tôi đổi bao nhiêu khi đầu vào của tôi đổi một chút?"
+
+Nhân các câu trả lời tại chỗ dọc đường đi là chain rule. Mẹo của <Term en="backpropagation">backpropagation</Term> là **không tính lại**: trách nhiệm của nước sốt được tính một lần và dùng chung cho muối, đường, tiêu.
+
+</Intuition>
+
+<Definition title="Backward rules">
+
+Write $\bar{v} = \frac{\partial L}{\partial v}$. Start with $\bar{L} = 1$ and go backwards:
+- $z = Wx$: $\;\bar{W} = \bar{z}\,x^{\top}$, $\;\bar{x} = W^{\top}\bar{z}$.
+- $h = \mathrm{relu}(z)$: $\;\bar{z} = \bar{h} \odot [z > 0]$.
+- $s = a + b$: $\;\bar{a} = \bar{b} = \bar{s}$.
+- If $v$ feeds several places, the contributions to $\bar{v}$ **add**.
+
+</Definition>
+
+<Example title="a two-layer network with numbers">
+
+$z = w_1 x$, $h = \mathrm{relu}(z)$, $\hat{y} = w_2 h$, $L = \frac{1}{2}(\hat{y} - y)^2$, với $x = 2$, $w_1 = 3$, $w_2 = -1$, $y = -4$.
+
+**Step 1 — forward, remember everything.** $z = 6$, $h = 6$, $\hat{y} = -6$, $L = \frac{1}{2}(-2)^2 = 2$.
+
+**Step 2 — start at the loss.** $\bar{\hat{y}} = \hat{y} - y = -2$.
+
+**Step 3 — last layer.** $\bar{w_2} = \bar{\hat{y}} \cdot h = -12$, $\bar{h} = \bar{\hat{y}} \cdot w_2 = 2$.
+
+**Step 4 — through relu.** $z > 0$ nên $\bar{z} = 2$.
+
+**Step 5 — first layer.** $\bar{w_1} = \bar{z} \cdot x = 4$.
+
+**Check.** Nhích $w_1$ lên $3.01$: $\hat{y} = -6.02$, $L = 2.0402$, độ dốc $\approx 4.02$ ✓.
+
+</Example>
+
+**Aha:** backward cần $x$, $h$, $z$ của lượt forward. Đó là lý do **huấn luyện tốn bộ nhớ hơn nhiều so với chạy mô hình**: mọi giá trị trung gian phải nằm chờ trong GPU.
+
+<Pitfalls>
+
+- **Quên cộng khi một giá trị dùng hai lần.** Residual connection, chia sẻ trọng số: đều phải cộng. Lỗi phổ biến nhất khi viết tay.
+- **<Term en="vanishing gradient">Vanishing gradient</Term>.** $\sigma'(z) \le \frac{1}{4}$, nên qua 10 lớp sigmoid gradient co ít nhất $4^{10} \approx 10^6$ lần (nếu trọng số cỡ 1). ReLU và residual sinh ra để chữa việc này.
+- **Tin gradient viết tay mà không kiểm tra.** Luôn so với sai phân hữu hạn trên vài trọng số.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Forward: tính và nhớ. Backward: nhân đạo hàm tại chỗ, từ loss về đầu vào.
+- Mọi gradient với giá khoảng hai lượt chạy.
+- Dùng nhiều nơi thì cộng.
+- Giá phải trả là bộ nhớ.
+
+</Summary>

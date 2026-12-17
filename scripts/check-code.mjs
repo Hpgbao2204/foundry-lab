@@ -10,7 +10,7 @@ let bad = 0;
 const report = (ok, name, extra = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '\n' + extra}`); };
 
 console.log(`rust toolchain: ${await findToolchain()}`);
-for (const k of kataNames()) {
+for (const k of process.argv.includes("--python") ? [] : kataNames()) {
   const r = await runKata(k, readFileSync(`rust-katas/${k}/solution.rs`, 'utf8'));
   report(r.ok, `rust/${k} solution (${r.tests.length} tests)`, r.output);
   const s = await runKata(k, readFileSync(`rust-katas/${k}/src/lib.rs`, 'utf8'));

@@ -1,0 +1,79 @@
+[
+  {
+    "id": "ml.deep.optimizers.max-lr",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Gradient descent on $f(w) = 4w^2$. What is the largest $\\eta$ such that every **smaller** positive learning rate converges?",
+    "answer": "0.25",
+    "hints": [
+      "Viết $f$ dưới dạng $\\frac{a}{2}w^2$.",
+      "$a = 8$.",
+      "$\\frac{2}{a}$."
+    ],
+    "solution": "$f'(w) = 8w$, $a = 8$, ranh giới $\\frac{2}{8} = 0.25$."
+  },
+  {
+    "id": "ml.deep.optimizers.momentum-limit",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Momentum $v_t = 0.9\\,v_{t-1} + g$ with a constant gradient $g = 1$. What value does $v_t$ approach?",
+    "answer": "10",
+    "hints": [
+      "Ở trạng thái ổn định, $v = 0.9v + 1$.",
+      "Hoặc tổng $1 + 0.9 + 0.81 + \\dots$",
+      "$\\frac{1}{1 - 0.9}$."
+    ],
+    "solution": "$v = \\frac{1}{0.1} = 10$: theo hướng ổn định, momentum đi nhanh gấp 10."
+  },
+  {
+    "id": "ml.deep.optimizers.diagnose",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "The loss goes 2.1, 1.8, 2.4, 3.9, 9.7, 80, NaN. What is the best first action?",
+    "options": [
+      "Train longer",
+      "Raise the learning rate to escape the bad region",
+      "Add more layers",
+      "Lower the learning rate (or add warmup / gradient clipping)"
+    ],
+    "answer": 3,
+    "hints": [
+      "Loss tăng theo kiểu nhân.",
+      "$|1 - \\eta a| > 1$.",
+      "Cái nào bạn điều khiển được ngay?"
+    ],
+    "solution": "Tăng theo cấp số nhân là dấu hiệu hệ số $|1 - \\eta a|$ vượt 1. Giảm $\\eta$."
+  },
+  {
+    "id": "ml.deep.optimizers.adam",
+    "level": "B",
+    "type": "code-python",
+    "prompt": "Implement one Adam step. `state` is a dict that starts empty; keep `m`, `s` and the step count `t` in it. Return the new weights and do not modify `w` in place.",
+    "starter": "import numpy as np\n\ndef adam_step(w, g, state, lr=1e-3, b1=0.9, b2=0.999, eps=1e-8):\n    pass\n",
+    "tests": "import numpy as np\n\ndef test_first_step_ignores_gradient_scale():\n    w = np.zeros(3)\n    out = adam_step(w, np.array([1.0, -100.0, 0.001]), {}, lr=0.1)\n    assert np.allclose(out, [-0.1, 0.1, -0.1], atol=1e-5)\n    assert np.all(w == 0), \"w was modified in place\"\n\ndef test_second_step():\n    st = {}\n    w = adam_step(np.array([0.0]), np.array([1.0]), st, lr=0.1)\n    w = adam_step(w, np.array([-1.0]), st, lr=0.1)\n    # m = 0.9*0.1 - 0.1 = -0.01, corrected by 0.19; s corrected is 1\n    assert abs(w[0] - (-0.1 + 0.1 * 0.01 / 0.19)) < 1e-6\n\ndef test_solves_the_valley():\n    w, st = np.array([1.0, 1.0]), {}\n    for _ in range(500):\n        w = adam_step(w, w * np.array([1.0, 100.0]), st, lr=0.05)\n    assert np.abs(w).max() < 0.02\n",
+    "hints": [
+      "Khởi tạo khi `state` rỗng: `state.setdefault(\"m\", np.zeros_like(w))`.",
+      "Tăng `t` trước, rồi cập nhật `m`, `s`, rồi mới chia cho `1 - b**t`.",
+      "Dòng cuối: `return w - lr * m_hat / (np.sqrt(s_hat) + eps)`."
+    ],
+    "solution": "The order matters: count, average, correct, step.\n\n```python\nimport numpy as np\n\ndef adam_step(w, g, state, lr=1e-3, b1=0.9, b2=0.999, eps=1e-8):\n    t = state[\"t\"] = state.get(\"t\", 0) + 1\n    state[\"m\"] = b1 * state.get(\"m\", 0) + (1 - b1) * g\n    state[\"s\"] = b2 * state.get(\"s\", 0) + (1 - b2) * g ** 2\n    m_hat = state[\"m\"] / (1 - b1 ** t)\n    s_hat = state[\"s\"] / (1 - b2 ** t)\n    return w - lr * m_hat / (np.sqrt(s_hat) + eps)\n```\n\nTest đầu là \"aha\" của lesson viết thành code: gradient $1$, $-100$, $0.001$ đều cho bước dài $0.1$."
+  },
+  {
+    "id": "ml.deep.optimizers.convergence",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that gradient descent on $f(w) = \\frac{a}{2}w^2$ with $a > 0$ converges to 0 from **every** starting point if and only if $0 < \\eta < \\frac{2}{a}$.",
+    "rubric": [
+      "Derives $w_k = (1 - \\eta a)^k w_0$.",
+      "States $r^k \\to 0$ iff $|r| < 1$.",
+      "Solves $|1 - \\eta a| < 1$ to get $0 < \\eta a < 2$.",
+      "Covers the \"only if\" direction: for $|r| \\ge 1$ and $w_0 \\ne 0$, $|w_k| \\ge |w_0|$."
+    ],
+    "hints": [
+      "Viết một bước thành phép nhân.",
+      "Lặp $k$ lần.",
+      "Khi nào $r^k \\to 0$?"
+    ],
+    "solution": "$w_{k+1} = (1 - \\eta a) w_k$, nên $w_k = r^k w_0$ với $r = 1 - \\eta a$. Nếu $|r| < 1$ thì $w_k \\to 0$ với mọi $w_0$. Nếu $|r| \\ge 1$ thì $|w_k| = |r|^k|w_0| \\ge |w_0| > 0$ với $w_0 \\ne 0$: không về 0. $|1 - \\eta a| < 1 \\iff 0 < \\eta a < 2 \\iff 0 < \\eta < \\frac{2}{a}$ vì $a > 0$. ∎"
+  }
+]

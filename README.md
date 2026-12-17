@@ -35,6 +35,10 @@ No code changes needed:
 
 The tests check the structure, the A/B/C counts, the glossary, and recompute answers.
 
+## Online
+
+https://hpgbao2204.github.io/foundry-lab/ (published from `master` by GitHub Actions). Progress stays in each browser; use Settings → backup to move it between devices.
+
 ## Status
 
 All milestones (M1–M9) are built: 65 lessons and 495 exercises in math, crypto/ZK, systems security, Rust, ML and quantum, plus AI trend pages, an offline paper decoder and an optional AI tutor (off by default). Details and known gaps: [PROGRESS.md](PROGRESS.md).

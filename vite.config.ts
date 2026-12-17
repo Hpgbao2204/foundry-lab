@@ -10,6 +10,8 @@ import { handle as handleRust } from './server/rust-runner.mjs';
 import { lessonMeta } from './scripts/lesson-meta';
 
 export default defineConfig({
+  // GitHub Pages serves the site from /<repo>/; the deploy workflow sets this
+  base: process.env.BASE_PATH ?? '/',
   plugins: [
     lessonMeta(),
     {

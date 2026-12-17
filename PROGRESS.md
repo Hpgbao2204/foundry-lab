@@ -107,6 +107,10 @@ Display math must be written as `$$` on its own line, then the formula, then `$$
 - **AI trends:** `content/trends/*.md` + `_meta.json`. `verified` means the source titles and arXiv ids were checked on arXiv, not that the papers were read in full. After six months a page shows "needs update".
 - **AI tutor:** `src/tutor/`. The key lives in IndexedDB under `secret:tutorKey`; `backup.ts` never exports or overwrites `secret:*` rows. The worked solution is not sent until the learner has opened it or solved the exercise.
 
+## Deployment
+
+`.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `master`: https://hpgbao2204.github.io/foundry-lab/. It needs Settings → Pages → Source = "GitHub Actions" once. `BASE_PATH` sets the subpath at build time; `404.html` is a copy of `index.html` so deep links work. Rust katas do not run there. Progress is stored per browser; move it with the JSON backup in Settings.
+
 ## Scope and what is left
 
 The goal is a **simple personal study site** (user, 2026-12-18). For that goal the build is finished; nothing below is required. Do not add features unless the user asks. The most useful next work is fixing what feels wrong while actually studying.

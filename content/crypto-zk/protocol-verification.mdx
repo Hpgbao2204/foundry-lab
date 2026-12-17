@@ -1,0 +1,100 @@
+---
+id: zk.formal.protocol-verification
+track: crypto-zk
+chapter: formal-verification
+title: "Let a machine attack your protocol — ProVerif and Tamarin"
+minutes: 10
+prerequisites: [zk.games.euf-cma]
+researchBridge: "TLS 1.3, Signal, 5G-AKA và WireGuard đều đã được mô hình hóa bằng ProVerif hoặc Tamarin. Với protocol cross-chain, đây là cách rẻ nhất để tìm lỗi replay và lỗi nhầm vai trước khi có tiền thật."
+flashcards:
+  - front: "What can a Dolev–Yao attacker do?"
+    back: "Read, block, replay, reorder and build any message, but cannot break cryptography without the key."
+  - front: "Lowe's attack on Needham–Schroeder, the idea?"
+    back: "Alice talks honestly to Mallory; Mallory re-encrypts her messages for Bob, so Bob thinks he talks to Alice."
+  - front: "Lowe's one-word fix?"
+    back: "Put the responder's name B inside message 2."
+  - front: "Injective agreement versus plain agreement?"
+    back: "Injective: every accepted run of B matches a distinct run of A, so replays are excluded."
+  - front: "Symbolic versus computational proofs?"
+    back: "Symbolic: perfect crypto, automatic, finds logic bugs. Computational: bitstrings and probabilities, mostly manual, gives real bounds."
+---
+
+<Why>
+
+**Puzzle.** Năm 1978, hai chuyên gia công bố một protocol chỉ có **ba** tin nhắn để hai người nhận ra nhau. Cả ngành đọc nó, dùng nó, chứng minh nó. 17 năm sau, một người tìm ra tấn công chỉ bằng cách cho máy liệt kê các khả năng. Ba tin nhắn, 17 năm.
+
+Bài học: con người rất tệ trong việc tưởng tượng các phiên chạy **đan xen nhau**. Máy thì không biết chán.
+
+</Why>
+
+<Intuition>
+
+Ta đặt kẻ tấn công vào vai **chính mạng lưới** (<Term en="Dolev–Yao model">Dolev–Yao model</Term>): mọi tin nhắn đều qua tay hắn. Hắn đọc, chặn, gửi lại, ghép tin mới, và cũng là một người dùng hợp lệ có khóa riêng. Chỉ một điều hắn không làm được: mở mã hóa khi không có khóa.
+
+Tin nhắn không còn là chuỗi bit mà là **cây ký hiệu**: $\{N_A, A\}_{pk(B)}$. Công cụ tìm kiếm mọi chuỗi hành động có thể, với số phiên không giới hạn, và hỏi: có đường nào dẫn tới trạng thái xấu không? Nếu có, nó in ra **attack trace**: kịch bản tấn công từng bước.
+
+</Intuition>
+
+<Definition title="What you ask the tool">
+
+- **Secrecy:** the attacker can never derive the term $s$.
+- **Agreement:** whenever $B$ finishes a run "with $A$ on data $d$", $A$ really ran the protocol with $B$ on $d$.
+- **Injective agreement:** additionally each run of $B$ corresponds to a **different** run of $A$ (no <Term en="replay attack">replay</Term>).
+
+Verification for an unbounded number of sessions is undecidable in general. ProVerif over-approximates (it may report false attacks); Tamarin is precise but may not terminate without help.
+
+</Definition>
+
+<Example title="Lowe's attack on Needham–Schroeder">
+
+Protocol, với <Term en="nonce">nonce</Term> $N_A, N_B$:
+
+1. $A \to B : \{N_A, A\}_{pk(B)}$
+2. $B \to A : \{N_A, N_B\}_{pk(A)}$
+3. $A \to B : \{N_B\}_{pk(B)}$
+
+Lý luận ngây thơ: chỉ $B$ mở được tin 1, chỉ $A$ mở được tin 2, nên cả hai chắc chắn về nhau.
+
+**Step 1.** $A$ bắt đầu một phiên **bình thường** với Mallory: $A \to M : \{N_A, A\}_{pk(M)}$.
+
+**Step 2.** $M$ mở ra, mã hóa lại cho $B$: $M \to B : \{N_A, A\}_{pk(B)}$. $B$ tưởng $A$ gọi mình.
+
+**Step 3.** $B$ trả lời $\{N_A, N_B\}_{pk(A)}$. $M$ không mở được, nhưng chỉ cần **chuyển tiếp** cho $A$.
+
+**Step 4.** $A$ thấy $N_A$ của mình, tưởng đây là trả lời của $M$, và gửi $\{N_B\}_{pk(M)}$. $M$ đọc được $N_B$.
+
+**Step 5.** $M \to B : \{N_B\}_{pk(B)}$. $B$ kết thúc, tin chắc đang nói với $A$. $A$ chưa từng nói chuyện với $B$.
+
+**Fix.** Thêm tên vào tin 2: $\{N_A, N_B, B\}_{pk(A)}$. Ở Step 4, $A$ thấy tên $B$ trong khi đang nói với $M$, và dừng lại.
+
+</Example>
+
+Trong ProVerif, câu hỏi trên chỉ là vài dòng:
+
+```
+event beginA(pkey, pkey).
+event endB(pkey, pkey).
+query a: pkey, b: pkey;
+  inj-event(endB(a, b)) ==> inj-event(beginA(a, b)).
+```
+
+**Aha:** không một viên gạch mật mã nào bị vỡ trong tấn công này. Lỗi nằm ở **ngữ cảnh**: tin nhắn không nói rõ nó thuộc về cuộc trò chuyện nào. Frozen Heart cũng cùng họ lỗi: hash không nói rõ nó thuộc về statement nào. Thiếu chain id trong chữ ký cross-chain cũng vậy.
+
+<Pitfalls>
+
+- **"Verified" nghĩa là an toàn.** Chỉ đúng với **mô hình** và những tính chất bạn đã hỏi. Code thật, nonce yếu, side channel đều nằm ngoài.
+- **Query đúng một cách rỗng.** Nếu mô hình sai tới mức $B$ không bao giờ kết thúc, mọi agreement đều "đúng". Luôn kiểm tra thêm rằng `endB` **có thể** xảy ra.
+- **Quên cho kẻ tấn công làm người dùng hợp lệ.** Tấn công của Lowe chỉ xuất hiện khi $M$ có khóa của chính hắn.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Dolev–Yao: kẻ tấn công là mạng lưới, mật mã là hoàn hảo.
+- Công cụ tìm kiếm mọi cách đan xen phiên và in attack trace.
+- Lỗi điển hình: tin nhắn thiếu ngữ cảnh (ai, với ai, phiên nào, chain nào).
+- Chứng minh symbolic bắt lỗi logic; chứng minh computational cho biết mất bao nhiêu bit.
+
+</Summary>

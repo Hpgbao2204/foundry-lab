@@ -78,5 +78,44 @@
   ],
   "zk.sigma.schnorr": [
     "zk.commit.pedersen"
+  ],
+  "zk.games.ind-cpa": [
+    "math.prob.birthday"
+  ],
+  "zk.games.euf-cma": [
+    "zk.games.ind-cpa",
+    "math.nt.fermat"
+  ],
+  "zk.sigma.fiat-shamir": [
+    "zk.sigma.schnorr",
+    "zk.games.euf-cma"
+  ],
+  "zk.arith.r1cs-qap": [
+    "math.linalg.systems-fp",
+    "math.poly.lagrange-interpolation",
+    "math.poly.schwartz-zippel"
+  ],
+  "zk.arith.underconstrained": [
+    "zk.arith.r1cs-qap"
+  ],
+  "zk.poly.sumcheck": [
+    "math.poly.schwartz-zippel",
+    "zk.sigma.schnorr"
+  ],
+  "math.ec.pairings": [
+    "math.ec.scalar-dlog"
+  ],
+  "zk.poly.kzg": [
+    "math.ec.pairings",
+    "math.poly.division-roots",
+    "zk.commit.pedersen"
+  ],
+  "zk.poly.fri": [
+    "zk.poly.kzg",
+    "math.poly.ntt",
+    "zk.sigma.fiat-shamir"
+  ],
+  "zk.formal.protocol-verification": [
+    "zk.games.euf-cma"
   ]
 }

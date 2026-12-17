@@ -6,9 +6,11 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
+import { lessonMeta } from './scripts/lesson-meta';
 
 export default defineConfig({
   plugins: [
+    lessonMeta(),
     {
       enforce: 'pre',
       ...mdx({

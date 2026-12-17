@@ -1,0 +1,143 @@
+[
+  {
+    "id": "zk.arith.r1cs-qap.count",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "How many R1CS constraints does $y = x^{16}$ need at minimum (with $x$ and $y$ in the witness)?",
+    "answer": "4",
+    "hints": [
+      "Mỗi ràng buộc là một phép nhân.",
+      "Bình phương liên tiếp.",
+      "$x^2, x^4, x^8, x^{16}$."
+    ],
+    "solution": "Bốn lần bình phương. Mỗi ràng buộc tối đa gấp đôi bậc, nên bậc 16 cần ít nhất $\\log_2 16 = 4$."
+  },
+  {
+    "id": "zk.arith.r1cs-qap.count-mixed",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "How many constraints for $y = (a + 3b)(c - 7) + 5d \\cdot 2 + a$ ? All letters are witness variables.",
+    "answer": "1",
+    "hints": [
+      "Chỗ nào là biến nhân biến?",
+      "$5d \\cdot 2 = 10 d$ là tuyến tính.",
+      "Chuyển phần tuyến tính sang vế phải."
+    ],
+    "solution": "$(a + 3b)(c - 7) = y - 10d - a$: một ràng buộc duy nhất."
+  },
+  {
+    "id": "zk.arith.r1cs-qap.interpolate-a",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Use field $\\mathbb{F}_{97}$. The $A$ column has values $A(1) = 3$, $A(2) = 9$, $A(3) = 34$. Compute $A(5)$ mod 97.",
+    "answer": "44",
+    "modulus": 97,
+    "verify": {
+      "fn": "lagrangeMod",
+      "args": [
+        97,
+        5,
+        1,
+        3,
+        2,
+        9,
+        3,
+        34
+      ]
+    },
+    "hints": [
+      "Dùng hiệu: $6$, $25$, hiệu cấp hai $19$.",
+      "$A(X) = 3 + 6(X-1) + \\frac{19}{2}(X-1)(X-2)$.",
+      "$X = 5$: $(X-1)(X-2) = 12$."
+    ],
+    "solution": "$3 + 24 + 19 \\cdot 6 = 141 \\equiv 44 \\pmod{97}$."
+  },
+  {
+    "id": "zk.arith.r1cs-qap.witness",
+    "level": "A",
+    "type": "step-fill",
+    "prompt": "Flatten $\\text{out} = x^2 y + x$ with $x = 2$, $y = 5$ and fill in the witness.",
+    "template": [
+      "$v_1 = x \\cdot x = $ {{4}}",
+      "$v_2 = v_1 \\cdot y = $ {{20}}",
+      "$\\text{out} = v_2 + x = $ {{22}}",
+      "Number of multiplication constraints, folding the last addition into the second one: {{2}}"
+    ],
+    "hints": [
+      "Tính lần lượt từ trên xuống.",
+      "Phép cộng không cần ràng buộc riêng.",
+      "Viết $v_1 \\cdot y = \\text{out} - x$."
+    ],
+    "solution": "$v_1 = 4$, $v_2 = 20$, out $= 22$. Viết gọn: $x \\cdot x = v_1$ và $v_1 \\cdot y = \\text{out} - x$, hai ràng buộc."
+  },
+  {
+    "id": "zk.arith.r1cs-qap.boolean",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Which single constraint forces $b \\in \\{0, 1\\}$?",
+    "options": [
+      "$b \\cdot b = 1$",
+      "$b + b = b$",
+      "$b \\cdot (b + 1) = 0$",
+      "$b \\cdot (b - 1) = 0$"
+    ],
+    "answer": 3,
+    "hints": [
+      "Cần một đa thức có đúng hai nghiệm 0 và 1.",
+      "Trong field, tích bằng 0 thì một thừa số bằng 0.",
+      "$b^2 = b$."
+    ],
+    "solution": "$b(b-1) = 0 \\iff b = 0$ hoặc $b = 1$, vì field không có zero divisor. ($b \\cdot b = 1$ cho $\\pm 1$.)"
+  },
+  {
+    "id": "zk.arith.r1cs-qap.if-else",
+    "level": "B",
+    "type": "numeric",
+    "prompt": "\"if $s$ then $a$ else $b$\" with boolean $s$ is written as $\\text{out} = b + s(a - b)$. Besides the boolean check on $s$, how many constraints does this cost?",
+    "answer": "1",
+    "hints": [
+      "Đếm phép nhân biến với biến.",
+      "$a - b$ là tổ hợp tuyến tính.",
+      "$s \\cdot (a - b) = \\text{out} - b$."
+    ],
+    "solution": "Một ràng buộc. Nhưng circuit luôn phải tính **cả hai** nhánh $a$ và $b$: không có chuyện bỏ qua nhánh không dùng."
+  },
+  {
+    "id": "zk.arith.r1cs-qap.one-wrong",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: a circuit has a million constraints ($n = 10^6$) and the prover violates exactly one. In a field of size $\\approx 2^{254}$, one random check of $AB - C = HZ$ misses the cheat with probability about $1/10^6$.",
+    "answer": false,
+    "reasons": [
+      "The identity fails as polynomials, so a random point exposes it except with probability about $2n/2^{254}$.",
+      "It depends on which constraint is wrong.",
+      "It never misses.",
+      "It misses with probability $1 - 1/10^6$ because only one constraint is wrong."
+    ],
+    "reason": 0,
+    "hints": [
+      "Sai một ràng buộc thì hai vế có còn là cùng một đa thức không?",
+      "Bậc của $AB$ khoảng $2n$.",
+      "Schwartz–Zippel: xác suất trúng nghiệm là bậc chia cho kích thước field."
+    ],
+    "solution": "**False.** Hai vế là hai đa thức khác nhau có bậc dưới $2n$, trùng nhau tại dưới $2n \\approx 2^{21}$ điểm. Xác suất lọt khoảng $2^{21 - 254} = 2^{-233}$."
+  },
+  {
+    "id": "zk.arith.r1cs-qap.divisibility",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove: $A(i)B(i) = C(i)$ for all $i = 1, \\ldots, n$ **if and only if** $Z(X) = \\prod_{i=1}^n (X - i)$ divides $A(X)B(X) - C(X)$ (over a field where $1, \\ldots, n$ are distinct).",
+    "rubric": [
+      "Sets $P = AB - C$ and restates the left side as $P(i) = 0$ for all $i$.",
+      "Direction ⇐: if $P = HZ$ then $P(i) = H(i) Z(i) = 0$.",
+      "Direction ⇒: uses the factor theorem to pull out $(X - 1)$, and then each further factor.",
+      "Justifies why later factors survive: $(i - j) \\ne 0$ and a field has no zero divisors, so the quotient also vanishes at $i$."
+    ],
+    "hints": [
+      "Đặt $P = AB - C$.",
+      "Một chiều chỉ cần thay số.",
+      "Chiều kia dùng factor theorem lặp $n$ lần."
+    ],
+    "solution": "Đặt $P = AB - C$. (⇐) $P = HZ$ thì $P(i) = H(i)Z(i) = 0$. (⇒) Giả sử $P(1) = \\dots = P(n) = 0$. Factor theorem: $P = (X-1)P_1$. Tại $i \\geq 2$: $0 = (i-1)P_1(i)$, mà $i - 1 \\neq 0$ trong field nên $P_1(i) = 0$. Lặp lại: $P_1 = (X-2)P_2$, … Sau $n$ bước $P = (X-1)\\cdots(X-n) P_n = Z P_n$. ∎"
+  }
+]

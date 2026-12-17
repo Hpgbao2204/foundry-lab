@@ -1,0 +1,97 @@
+---
+id: zk.poly.fri
+track: crypto-zk
+chapter: polynomial-proofs
+title: "FRI and the proof-system zoo — Groth16, PLONK, STARK, Bulletproofs"
+minutes: 10
+prerequisites: [zk.poly.kzg, math.poly.ntt, zk.sigma.fiat-shamir]
+researchBridge: "Nhiều zkVM và rollup chạy STARK/FRI bên trong cho nhanh, rồi bọc proof cuối bằng Groth16 để verify rẻ trên Ethereum. Lesson này cho bạn biết vì sao họ cần cả hai."
+flashcards:
+  - front: "What does FRI prove?"
+    back: "That a committed table of values is close to the evaluations of a low-degree polynomial."
+  - front: "One FRI folding step?"
+    back: "Split f(x) = f_e(x²) + x·f_o(x²) and fold to f_e + β·f_o with random β: the degree halves."
+  - front: "What cryptography does FRI need?"
+    back: "Only a hash function (Merkle trees). No trusted setup, plausibly post-quantum."
+  - front: "Groth16 in one line?"
+    back: "Smallest proof (3 group elements) but one trusted setup per circuit."
+  - front: "PLONK in one line?"
+    back: "Universal setup: one ceremony serves every circuit up to a size."
+  - front: "Bulletproofs in one line?"
+    back: "No setup, logarithmic proofs, but verification time is linear in the circuit."
+---
+
+<Why>
+
+**Puzzle.** KZG cần một bí mật $\tau$ mà ai giữ lại thì in được tiền. Có thể cam kết một đa thức mà **không** cần bí mật, không cần elliptic curve, chỉ cần SHA-256?
+
+Commit thì dễ: tính $f$ tại thật nhiều điểm, cho vào Merkle tree. Khó ở chỗ khác: làm sao biết bảng giá trị đó đến từ một đa thức **bậc thấp**, hay chỉ là số bịa? FRI trả lời bằng một động tác như gấp giấy.
+
+</Why>
+
+<Intuition>
+
+Tách $f$ thành phần chẵn và phần lẻ, đúng như NTT: $f(x) = f_e(x^2) + x f_o(x^2)$. Trộn hai nửa bằng số ngẫu nhiên $\beta$: $f'(y) = f_e(y) + \beta f_o(y)$. Bậc giảm một nửa, số điểm cũng giảm một nửa. Gấp 20 lần thì đa thức bậc một triệu chỉ còn là hằng số.
+
+Verifier chọn vài vị trí ngẫu nhiên và kiểm tra các nếp gấp có khớp không. Để kiểm tra một nếp tại $x$, chỉ cần $f(x)$ và $f(-x)$:
+$$
+f'(x^2) = \frac{f(x) + f(-x)}{2} + \beta \cdot \frac{f(x) - f(-x)}{2x}.
+$$
+Một bảng bịa cách xa mọi đa thức bậc thấp thì gấp xong vẫn cách xa, nên mỗi lần hỏi ngẫu nhiên có xác suất đáng kể bắt được.
+
+</Intuition>
+
+<Definition title="FRI, simplified">
+
+Let $D \subset \mathbb{F}$ be a multiplicative subgroup of order $2^k$ and $f : D \to \mathbb{F}$ claimed to have degree $\lt \rho |D|$ (rate $\rho$).
+- **Commit phase:** send a Merkle root of $f$; receive $\beta$; send a Merkle root of the folded $f'$ on $D^2 = \{x^2 : x \in D\}$; repeat until the polynomial is constant.
+- **Query phase:** for random $x \in D$, open $f(\pm x), f'(x^2), \ldots$ and check each folding equation.
+
+With $s$ queries a far-from-low-degree table survives with probability about $(\sqrt{\rho})^{s}$ in the proven (Johnson-bound) analysis.
+
+</Definition>
+
+<Example title="fold f(x) = 3 + 2x + 5x² + x³ over F₁₇">
+
+**Step 1 — split.** $f_e(y) = 3 + 5y$, $f_o(y) = 2 + y$.
+
+**Step 2 — fold with $\beta = 4$.** $f'(y) = 3 + 5y + 4(2 + y) = 11 + 9y$. Bậc 3 còn bậc 1.
+
+**Step 3 — a query at $x = 2$.** $f(2) = 35 \equiv 1$, $f(-2) = 11$.
+
+**Step 4 — check the fold.** $\frac{1 + 11}{2} = 6$. $\frac{1 - 11}{4} = -10 \cdot 4^{-1} = 7 \cdot 13 = 91 \equiv 6$. Cộng lại $6 + 4 \cdot 6 = 30 \equiv 13$. Và $f'(4) = 11 + 36 = 47 \equiv 13$ ✓.
+
+**Step 5 — fold again with $\beta = 2$.** $11 + 2 \cdot 9 = 29 \equiv 12$: một hằng số. Verifier đọc nó trực tiếp.
+
+</Example>
+
+Bức tranh chung. Mọi SNARK = **arithmetization** + **polynomial commitment** + Fiat–Shamir; khác nhau ở cách chọn hai mảnh đầu.
+
+| | Groth16 | PLONK (KZG) | STARK (FRI) | Bulletproofs |
+|---|---|---|---|---|
+| Setup | trusted, per circuit | trusted, universal | transparent | transparent |
+| Proof size | ~130–260 B | under ~1 KB | tens to hundreds of KB | ~1–2 KB |
+| Verify time | constant | constant | polylog | linear |
+| Assumption | pairings | pairings | hash only | discrete log |
+| Post-quantum? | no | no | plausible | no |
+
+**Aha:** không có hệ nào thắng mọi cột. Đó là lý do người ta **ghép**: STARK chứng minh việc nặng, Groth16 chứng minh "tôi đã kiểm tra STARK đó". Recursion biến bảng so sánh thành hộp dụng cụ.
+
+<Pitfalls>
+
+- **So sánh "thời gian prover" của hai paper với nhau.** Khác circuit, khác máy, khác mức an toàn thì con số vô nghĩa. Luôn hỏi: bao nhiêu bit an toàn, proven hay conjectured?
+- **Nghĩ FRI chứng minh "đúng là đa thức bậc thấp".** Nó chỉ chứng minh **gần** một đa thức như vậy. Giao thức bên ngoài phải chịu được khoảng hở đó.
+- **Gọi STARK là zero-knowledge mặc định.** Bản cơ bản mở ra vài giá trị thật của trace; muốn zero-knowledge phải thêm ngẫu nhiên để che.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- FRI gấp đa thức: mỗi vòng giảm nửa bậc, kiểm tra bằng $f(x)$ và $f(-x)$.
+- Chỉ cần hash, nên không có toxic waste và có khả năng chống lượng tử; đổi lại proof to.
+- Groth16 nhỏ nhất, PLONK có setup dùng chung, STARK minh bạch, Bulletproofs verify chậm.
+- Hệ thống thật thường ghép nhiều hệ bằng recursion.
+
+</Summary>

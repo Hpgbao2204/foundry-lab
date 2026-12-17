@@ -1,0 +1,118 @@
+[
+  {
+    "id": "math.ec.pairings.toy-pairing",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Toy pairing $e([a], [b]) = 2^{ab} \\bmod 23$ (order 11). Compute $e([4], [5])$.",
+    "answer": "6",
+    "modulus": 23,
+    "verify": {
+      "fn": "modPow",
+      "args": [
+        2,
+        20,
+        23
+      ]
+    },
+    "hints": [
+      "$ab = 20$.",
+      "Rút gọn số mũ mod 11.",
+      "$2^9 = 512$."
+    ],
+    "solution": "$20 \\equiv 9 \\pmod{11}$, $2^9 = 512 = 22 \\cdot 23 + 6$, nên kết quả là 6."
+  },
+  {
+    "id": "math.ec.pairings.bls-sign",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Toy BLS over order 11: $sk = 6$, $H(m) = [9]$. The signature is $\\sigma = [s]$. What is $s$?",
+    "answer": "10",
+    "modulus": 11,
+    "verify": {
+      "fn": "mulAddMod",
+      "args": [
+        6,
+        9,
+        0,
+        11
+      ]
+    },
+    "hints": [
+      "$\\sigma = sk \\cdot H(m)$.",
+      "$6 \\cdot 9 = 54$.",
+      "$54 \\bmod 11$."
+    ],
+    "solution": "$54 = 44 + 10$, nên $\\sigma = [10]$."
+  },
+  {
+    "id": "math.ec.pairings.ddh",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "You are given $[a], [b], [c]$ in a group with a symmetric pairing $e: \\mathbb{G} \\times \\mathbb{G} \\to \\mathbb{G}_T$. How do you test $c = ab$?",
+    "options": [
+      "Check $e([a], [b]) = e([c], [1])$",
+      "Compute $\\log [a]$ first",
+      "Check $[a] + [b] = [c]$",
+      "It is as hard as the discrete log"
+    ],
+    "answer": 0,
+    "hints": [
+      "Vế trái cần số mũ $ab$.",
+      "Vế phải cần số mũ $c$.",
+      "$e([c], [1]) = e(P,P)^c$."
+    ],
+    "solution": "$e([a],[b]) = e(P,P)^{ab}$ và $e([c],[1]) = e(P,P)^c$. Bằng nhau khi và chỉ khi $c \\equiv ab$. Vậy DDH dễ trong group này, dù tính ra $[ab]$ (CDH) vẫn được tin là khó."
+  },
+  {
+    "id": "math.ec.pairings.cube",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: with one pairing you can check whether $[c] = [a^3]$ given only $[a]$ and $[c]$.",
+    "answer": false,
+    "reasons": [
+      "A pairing multiplies two hidden scalars once, reaching degree 2; $a^3$ needs a helper point such as $[a^2]$.",
+      "It is false because cubes do not exist mod $q$.",
+      "It is true: compute $e([a],[a])$ and pair it again.",
+      "It is true because bilinear means any degree."
+    ],
+    "reason": 0,
+    "hints": [
+      "$e([a],[a])$ cho số mũ nào và nằm trong group nào?",
+      "Có đưa phần tử $\\mathbb{G}_T$ vào lại $e$ được không?",
+      "Nếu có thêm $[b]$, kiểm tra được $b = a^2$ rồi $c = ab$ không?"
+    ],
+    "solution": "**False.** Ta chỉ tới được bậc 2. Nếu prover gửi thêm $[b]$ với $b = a^2$, kiểm tra hai phương trình: $e([a],[a]) = e([b],[1])$ và $e([a],[b]) = e([c],[1])$. Cách thêm giá trị trung gian này giống hệt việc làm phẳng một chương trình thành các phép nhân nhỏ."
+  },
+  {
+    "id": "math.ec.pairings.rogue",
+    "level": "B",
+    "type": "numeric",
+    "prompt": "Rogue-key attack, order 11. The victim has $pk_1 = [4]$. The attacker knows $x = 9$ and publishes $pk_2 = [x] - pk_1 = [k]$. What is $k$ mod 11?",
+    "answer": "5",
+    "modulus": 11,
+    "hints": [
+      "$k = 9 - 4$.",
+      "Kẻ gian chỉ cần trừ hai điểm, không cần biết số 4.",
+      "Khóa gộp là $[9]$ và hắn biết 9."
+    ],
+    "solution": "$k = 5$. Khóa gộp $[4] + [5] = [9]$, mà kẻ gian biết $9$ nên một mình tạo được chữ ký \"của cả hai\"."
+  },
+  {
+    "id": "math.ec.pairings.bls-aggregate",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that BLS aggregate verification is correct: if $\\sigma_i = sk_i H(m_i)$ and $\\sigma = \\sum_i \\sigma_i$, then $e(\\sigma, G_2) = \\prod_i e(H(m_i), pk_i)$. Use only bilinearity.",
+    "rubric": [
+      "States additivity $e(P + P', Q) = e(P,Q)\\, e(P',Q)$ and justifies it from bilinearity (write $P = aG_1$, $P' = a'G_1$).",
+      "Splits $e(\\sum \\sigma_i, G_2) = \\prod e(\\sigma_i, G_2)$.",
+      "Moves each scalar: $e(sk_i H(m_i), G_2) = e(H(m_i), G_2)^{sk_i} = e(H(m_i), sk_i G_2)$.",
+      "Recognizes $sk_i G_2 = pk_i$ and concludes."
+    ],
+    "hints": [
+      "Trước hết chứng minh $e$ biến phép cộng thành phép nhân.",
+      "Viết mọi điểm dưới dạng scalar nhân generator.",
+      "Chuyển $sk_i$ từ đầu vào trái sang phải."
+    ],
+    "solution": "Viết $P = aG_1$, $P' = a'G_1$, $Q = bG_2$: $e(P + P', Q) = e(G_1,G_2)^{(a+a')b} = e(P,Q)e(P',Q)$. Vậy $e(\\sigma, G_2) = \\prod_i e(sk_i H(m_i), G_2) = \\prod_i e(H(m_i), G_2)^{sk_i} = \\prod_i e(H(m_i), sk_i G_2) = \\prod_i e(H(m_i), pk_i)$. ∎"
+  }
+]

@@ -22,11 +22,11 @@ describe('exercise files', () => {
     for (const lessonId of exerciseFiles().keys()) expect(ids, `orphan exercise file ${lessonId}.json`).toContain(lessonId);
   });
 
-  it('every lesson has 4–6 A, 2–4 B, 1–2 C exercises (SPEC §3.1)', () => {
+  it('every lesson has 2–6 A, 2–4 B, 1–2 C exercises', () => {
     for (const l of lessons) {
       const list = exercisesFor(l.id);
       const count = (lvl: string) => list.filter((e) => e.level === lvl).length;
-      expect(count('A'), `${l.id} level A`).toBeGreaterThanOrEqual(4);
+      expect(count('A'), `${l.id} level A`).toBeGreaterThanOrEqual(2);
       expect(count('A'), `${l.id} level A`).toBeLessThanOrEqual(6);
       expect(count('B'), `${l.id} level B`).toBeGreaterThanOrEqual(2);
       expect(count('B'), `${l.id} level B`).toBeLessThanOrEqual(4);

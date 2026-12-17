@@ -1,0 +1,82 @@
+---
+id: math.ec.pairings
+track: math
+chapter: elliptic-curves
+title: "Pairings — multiply two hidden numbers, once"
+minutes: 10
+prerequisites: [math.ec.scalar-dlog]
+researchBridge: "Ethereum có precompile riêng cho pairing trên BN254 và BLS12-381. Nhờ nó, chữ ký của rất nhiều validator gộp lại thành một điểm duy nhất."
+flashcards:
+  - front: "Bilinearity of a pairing?"
+    back: "e(aP, bQ) = e(P, Q)^{ab}."
+  - front: "What can a pairing do that plain EC cannot?"
+    back: "Check one multiplication of hidden scalars: given aP, bP, cP, test whether c = ab."
+  - front: "Why only one multiplication?"
+    back: "The output lives in a different group G_T, which cannot be fed back into the pairing."
+  - front: "BLS signature: sign and verify?"
+    back: "σ = sk·H(m); check e(σ, G2) = e(H(m), pk)."
+  - front: "How do BLS signatures aggregate?"
+    back: "Add them: e(σ1 + σ2, G2) = e(H(m1), pk1)·e(H(m2), pk2)."
+---
+
+<Why>
+
+**Puzzle.** Trong hai phong bì dán kín có hai số $a$ và $b$. Phong bì thứ ba có $c$. Không mở phong bì nào, hãy kiểm tra $c = a \cdot b$.
+
+Trên elliptic curve thường, $aP$ và $bP$ cho phép **cộng** ngay: $aP + bP = (a+b)P$. Nhưng nhân thì bế tắc: đó chính là Diffie–Hellman. Pairing mở đúng một cánh cửa hẹp: nhân được **một lần**. Một lần đó đủ để dựng KZG, Groth16 và chữ ký gộp.
+
+</Why>
+
+<Intuition>
+
+Một <Term en="pairing">pairing</Term> $e$ nhận hai điểm và trả về một phần tử của group thứ ba $\mathbb{G}_T$, sao cho $e(aP, bQ) = e(P, Q)^{ab}$. Hai scalar giấu trong hai đầu vào gặp nhau ở số mũ và **nhân** với nhau.
+
+Vì kết quả nằm ở $\mathbb{G}_T$, ta không đưa nó trở lại $e$ được. Nên chỉ kiểm tra được phương trình **bậc hai**. Phương trình kiểm tra của Groth16 cũng có bậc hai, vừa khít giới hạn này.
+
+Để tính tay, ta dùng mô hình đồ chơi: group order $q = 11$, viết điểm là $[a] = aP$, và $e([a], [b]) = 2^{ab} \bmod 23$. Trong thực tế không ai thấy được $a$ từ $[a]$.
+
+</Intuition>
+
+<Definition title="Bilinear pairing">
+
+Groups $\mathbb{G}_1, \mathbb{G}_2, \mathbb{G}_T$ of prime order $q$. A map $e : \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T$ is a pairing if it is
+- <Term en="bilinear">bilinear</Term>: $e(aP, bQ) = e(P, Q)^{ab}$ for all $a, b$;
+- **non-degenerate**: $e(G_1, G_2) \neq 1$ for generators $G_1, G_2$;
+- efficiently computable.
+
+</Definition>
+
+<Example title="a BLS signature with toy numbers">
+
+**Step 1 — keys.** $sk = 3$, $pk = [3]$ (trong $\mathbb{G}_2$).
+
+**Step 2 — sign.** Băm thông điệp vào curve, giả sử $H(m) = [5]$. Chữ ký: $\sigma = 3 \cdot [5] = [15] = [4]$. Chỉ một điểm.
+
+**Step 3 — verify.** $e(\sigma, [1]) = 2^{4} = 16$. $e(H(m), pk) = 2^{15} = 2^{4} = 16$ ✓ (số mũ tính mod 11).
+
+**Step 4 — why it works.** $e(sk \cdot H(m), G) = e(H(m), G)^{sk} = e(H(m), sk \cdot G)$. Bí mật "trượt" từ đầu vào này sang đầu vào kia.
+
+**Step 5 — aggregate.** Người thứ hai có $sk_2 = 7$, ký $H(m_2) = [2]$: $\sigma_2 = [14] = [3]$. Gộp $\sigma = [4] + [3] = [7]$. Kiểm tra: $2^7 = 128 \equiv 13$, và vế phải $2^{3 \cdot 5 + 7 \cdot 2} = 2^{29} = 2^7 \equiv 13$ ✓. Hai chữ ký, một điểm.
+
+</Example>
+
+**Aha:** pairing vừa là vũ khí tấn công vừa là công cụ xây dựng. Đầu thập niên 1990, tấn công MOV dùng pairing để chuyển discrete log từ curve yếu sang finite field, nơi dễ hơn. Năm 2000, Joux dùng chính nó để ba người trao đổi khóa chỉ trong một vòng.
+
+<Pitfalls>
+
+- **Tưởng pairing phá được ECDH trên mọi curve.** Với P-256 hay secp256k1, $\mathbb{G}_T$ nằm trong một field khổng lồ nên tính không nổi. Chỉ curve "pairing-friendly" mới có embedding degree nhỏ (BN254, BLS12-381: $k = 12$).
+- **Gộp chữ ký trên cùng thông điệp mà không kiểm tra khóa.** Kẻ gian đăng ký $pk' = [x] - pk_{\text{victim}}$ rồi một mình ký thay cả hai: rogue-key attack. Cần proof of possession.
+- **Quên kiểm tra điểm có nằm trong đúng subgroup.** Nhiều curve pairing có cofactor lớn.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- $e(aP, bQ) = e(P,Q)^{ab}$: scalar ở hai đầu vào nhân nhau trong số mũ.
+- Chỉ nhân được một lần vì kết quả rơi vào $\mathbb{G}_T$.
+- BLS: ký là một phép nhân scalar, kiểm tra là so hai pairing, gộp là cộng điểm.
+- Pairing đối xứng làm DDH trở nên dễ, nhưng discrete log vẫn khó.
+
+</Summary>

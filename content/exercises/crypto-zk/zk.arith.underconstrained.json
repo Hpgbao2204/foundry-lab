@@ -1,0 +1,117 @@
+[
+  {
+    "id": "zk.arith.underconstrained.alias-count",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Over $\\mathbb{F}_{13}$, $x$ is decomposed into 4 boolean-constrained bits with $x = \\sum 2^i b_i$. For how many values of $x \\in \\mathbb{F}_{13}$ are there **two** valid bit strings?",
+    "answer": "3",
+    "hints": [
+      "4 bit biểu diễn số nguyên 0 tới 15.",
+      "Số nào trong đó vượt 12?",
+      "$13, 14, 15$."
+    ],
+    "solution": "$13 \\equiv 0$, $14 \\equiv 1$, $15 \\equiv 2$, nên $x = 0, 1, 2$ có hai biểu diễn: 3 giá trị."
+  },
+  {
+    "id": "zk.arith.underconstrained.safe-bits",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "For $p = 97$, what is the largest number of bits $n$ for which every $n$-bit string represents a different field element?",
+    "answer": "6",
+    "hints": [
+      "Cần mọi số $0..2^n - 1$ khác nhau mod $p$.",
+      "$2^n \\le p$.",
+      "$2^6 = 64$, $2^7 = 128$."
+    ],
+    "solution": "$64 \\le 97 < 128$, nên $n = 6$."
+  },
+  {
+    "id": "zk.arith.underconstrained.division-hole",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A circuit computes $q = a / b$ with the single constraint $q \\cdot b = a$ over $\\mathbb{F}_{97}$. With $a = b = 0$, how many values of $q$ are accepted?",
+    "answer": "97",
+    "hints": [
+      "Thay số vào ràng buộc.",
+      "$q \\cdot 0 = 0$.",
+      "Mọi $q$ đều thỏa."
+    ],
+    "solution": "Cả 97 giá trị. Cần thêm ràng buộc $b \\cdot b' = 1$ để ép $b \\ne 0$."
+  },
+  {
+    "id": "zk.arith.underconstrained.circom-sqrt",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "What is wrong with this Circom square-root template?\n\n```\nsignal input x;\nsignal output r;\nr <-- sqrt(x);\nr * r === x;\n```",
+    "options": [
+      "Both $r$ and $-r$ satisfy the constraint, so the output is not unique",
+      "Square roots never exist in finite fields",
+      "Nothing: the constraint fixes `r`",
+      "No constraint mentions `r`, so any value is accepted"
+    ],
+    "answer": 0,
+    "hints": [
+      "Ràng buộc duy nhất là $r^2 = x$.",
+      "Phương trình này có mấy nghiệm trong field?",
+      "$(-r)^2 = r^2$."
+    ],
+    "solution": "$r$ và $p - r$ đều thỏa (khi $x \\ne 0$). `<--` ở đây chấp nhận được vì có `===` đi kèm, nhưng ràng buộc chưa chọn ra nghiệm nào. Cần ép thêm, ví dụ $r \\le (p-1)/2$."
+  },
+  {
+    "id": "zk.arith.underconstrained.fix-mux",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A circuit should output $a$ if $s = 1$ and $b$ if $s = 0$, using only $\\text{out} = b + s(a - b)$. With $a = 10$, $b = 20$, an attacker wants $\\text{out} = 0$. What does he do?",
+    "options": [
+      "Sets $s = 0$",
+      "Sets $s = -2$",
+      "Sets $s = 2$, because nothing forces $s$ to be boolean",
+      "Nothing works, the formula is linear"
+    ],
+    "answer": 2,
+    "hints": [
+      "Công thức đúng với $s \\in \\{0, 1\\}$. Ai ép điều đó?",
+      "Giải $20 + s(10 - 20) = 0$.",
+      "$10 s = 20$."
+    ],
+    "solution": "$s = 2$ cho $20 - 20 = 0$. Khi $a \\neq b$, $s$ tự do cho ra **bất kỳ** output nào. Thêm $s(s-1) = 0$."
+  },
+  {
+    "id": "zk.arith.underconstrained.tests-pass",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if a circuit passes tests on every possible input (using its own witness generator), it is not under-constrained.",
+    "answer": false,
+    "reasons": [
+      "The tests run only the honest witness; the attacker supplies a different one.",
+      "The tests may contain typos.",
+      "It is true because all inputs were covered.",
+      "Circuits cannot be tested."
+    ],
+    "reason": 0,
+    "hints": [
+      "Định nghĩa under-constrained nói về mấy witness?",
+      "Với mỗi input, test thử bao nhiêu witness?",
+      "Kẻ gian dùng witness nào?"
+    ],
+    "solution": "**False.** Test phủ mọi input nhưng mỗi input chỉ một witness. Lỗi nằm ở witness **thứ hai**."
+  },
+  {
+    "id": "zk.arith.underconstrained.iszero-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that $\\text{in} \\cdot \\text{inv} = 1 - \\text{out}$ and $\\text{in} \\cdot \\text{out} = 0$ over a field force $\\text{out} = 1$ when $\\text{in} = 0$ and $\\text{out} = 0$ otherwise, whatever the prover picks for $\\text{inv}$. Also show an honest witness always exists.",
+    "rubric": [
+      "Case in = 0: the first constraint becomes $0 = 1 - \\text{out}$, so out = 1.",
+      "Case in ≠ 0: the second constraint and \"no zero divisors\" give out = 0.",
+      "Notes that neither case used the value of inv, so it holds for every prover choice.",
+      "Completeness: gives inv = 0 when in = 0, and inv = in⁻¹ when in ≠ 0, and checks both constraints."
+    ],
+    "hints": [
+      "Chia hai trường hợp theo in.",
+      "Trường hợp nào dùng ràng buộc nào?",
+      "Field không có zero divisor."
+    ],
+    "solution": "Nếu in $= 0$: ràng buộc 1 cho $1 - \\text{out} = 0$, nên out $= 1$. Nếu in $\\neq 0$: ràng buộc 2 và tính không có zero divisor cho out $= 0$. Không chỗ nào dùng giá trị inv, nên kết luận đúng với mọi lựa chọn của prover (soundness). Completeness: in $= 0$ lấy inv $= 0$, out $= 1$: $0 = 0$ và $0 \\cdot 1 = 0$ ✓. in $\\ne 0$ lấy inv $= \\text{in}^{-1}$, out $= 0$: $1 = 1$ và $0 = 0$ ✓. ∎"
+  }
+]

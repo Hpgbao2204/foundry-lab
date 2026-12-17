@@ -1,0 +1,86 @@
+---
+id: zk.poly.kzg
+track: crypto-zk
+chapter: polynomial-proofs
+title: "KZG — commit to a polynomial, open it at one point"
+minutes: 10
+prerequisites: [math.ec.pairings, math.poly.division-roots, zk.commit.pedersen]
+researchBridge: "Blob của Ethereum (EIP-4844) được cam kết bằng KZG. Tham số của nó sinh ra từ một buổi lễ công khai với hơn một trăm nghìn lượt đóng góp; chỉ cần một người trung thực xóa bí mật là đủ."
+flashcards:
+  - front: "KZG commitment to f?"
+    back: "C = f(τ)·G, computed from the public powers G, τG, τ²G, … without knowing τ."
+  - front: "How do you open f at z?"
+    back: "Send v = f(z) and the proof π = q(τ)·G where q(X) = (f(X) − v)/(X − z)."
+  - front: "KZG verification equation?"
+    back: "e(C − vG, G2) = e(π, (τ − z)G2)."
+  - front: "Why does a false value v fail?"
+    back: "X − z divides f(X) − v only when f(z) = v, so no polynomial quotient exists."
+  - front: "What happens if τ leaks?"
+    back: "Anyone can open any commitment to any value: τ is toxic waste."
+---
+
+<Why>
+
+**Puzzle.** Tôi nghĩ ra một đa thức bậc một triệu. Tôi đưa bạn 48 byte. Từ đó về sau, bạn hỏi "tại $x = 7$ nó bằng mấy?", tôi trả lời kèm 48 byte nữa, và bạn **chắc chắn** tôi không bịa. Một triệu hệ số, 48 byte?
+
+Đây là mảnh còn thiếu từ hai lesson trước: cả QAP lẫn sumcheck đều kết thúc bằng "giờ hãy tính đa thức tại một điểm ngẫu nhiên", và cần ai đó đáng tin để làm việc đó. Thứ đó gọi là <Term en="polynomial commitment">polynomial commitment</Term>.
+
+</Why>
+
+<Intuition>
+
+**Cam kết:** có một điểm bí mật $\tau$ không ai biết. Cam kết của $f$ là $f(\tau)$, giấu trong một điểm elliptic curve. Theo Schwartz–Zippel, hai đa thức khác nhau gần như chắc chắn khác nhau tại $\tau$.
+
+**Mở:** muốn nói $f(z) = v$? Nhớ factor theorem: $f(z) = v$ khi và chỉ khi $X - z$ chia hết $f(X) - v$. Vậy bằng chứng là **thương** $q(X) = \frac{f(X) - v}{X - z}$. Nói dối thì phép chia có dư và thương không tồn tại.
+
+**Kiểm tra:** chỉ cần thử $f(X) - v = q(X)(X - z)$ tại $X = \tau$. Đó là một phép nhân hai số bị giấu, đúng việc pairing làm được.
+
+</Intuition>
+
+<Definition title="KZG polynomial commitment">
+
+<Term en="trusted setup">Trusted setup</Term>: random $\tau$; publish $[1], [\tau], [\tau^2], \ldots, [\tau^d]$ in $\mathbb{G}_1$ and $[1], [\tau]$ in $\mathbb{G}_2$; delete $\tau$. Here $[a] = aG$.
+- **Commit:** $C = \sum_i f_i [\tau^i] = [f(\tau)]$.
+- **Open at $z$:** $v = f(z)$, $q(X) = \frac{f(X) - v}{X - z}$, $\pi = [q(\tau)]$.
+- **Verify:** $e(C - [v], [1]) = e(\pi, [\tau] - [z])$.
+
+</Definition>
+
+<Example title="f(X) = X² + 3X + 2 with τ = 5, order 11">
+
+Ta nhìn trộm $\tau$ để tính tay; ngoài đời không ai được biết.
+
+**Step 1 — setup.** $[\tau^0], [\tau^1], [\tau^2] = [1], [5], [25] = [1], [5], [3]$.
+
+**Step 2 — commit.** $C = 1 \cdot [3] + 3 \cdot [5] + 2 \cdot [1] = [20] = [9]$. Kiểm tra: $f(5) = 42 \equiv 9$ ✓.
+
+**Step 3 — open at $z = 2$.** $v = f(2) = 12 \equiv 1$. Trên số nguyên $f(X) - 12 = X^2 + 3X - 10 = (X - 2)(X + 5)$, nên $q(X) = X + 5$.
+
+**Step 4 — proof.** $\pi = [5] + 5 \cdot [1] = [10]$.
+
+**Step 5 — verify.** Trái: $C - [v] = [8]$. Phải: $q(\tau) \cdot (\tau - z) = 10 \cdot 3 = 30 \equiv 8$ ✓. Verifier không thấy các số này, chỉ thấy hai pairing bằng nhau.
+
+**Step 6 — steal τ.** Kẻ biết $\tau = 5$ muốn nói $f(2) = 7$. Hắn đặt $\pi = [(9 - 7)/(5 - 2)] = [2 \cdot 3^{-1}] = [2 \cdot 4] = [8]$. Kiểm tra: $8 \cdot 3 = 24 \equiv 2 = 9 - 7$ ✓. Lời nói dối được chấp nhận. Đó là lý do $\tau$ được gọi là **toxic waste**.
+
+</Example>
+
+**Aha:** proof có kích thước **không đổi**, dù $f$ bậc 2 hay bậc một triệu. Và lễ setup có thể làm nối tiếp: mỗi người nhân thêm bí mật của mình vào $\tau$. Muốn biết $\tau$ cuối cùng thì **tất cả** phải thông đồng.
+
+<Pitfalls>
+
+- **Tưởng KZG tự động hiding.** $C = [f(\tau)]$ là tất định: cùng $f$ cho cùng $C$, đoán được $f$ là kiểm tra được. Cần thêm đa thức ngẫu nhiên để che, như $h^r$ trong Pedersen.
+- **Quên giới hạn bậc.** Setup có $[\tau^d]$ thì chỉ cam kết được bậc $\le d$. Nhiều giao thức dựa vào đúng giới hạn này để an toàn.
+- **Nghĩ KZG chống được máy tính lượng tử.** Nó dựa trên discrete log và pairing, đều bị thuật toán Shor phá.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Cam kết là $f$ tính tại điểm bí mật $\tau$, giấu trong curve.
+- Bằng chứng mở là thương $(f - v)/(X - z)$, chỉ tồn tại khi $v$ đúng.
+- Kiểm tra bằng hai pairing, kích thước không đổi.
+- Lộ $\tau$ là mất hết binding; multi-party ceremony làm rủi ro này nhỏ đi.
+
+</Summary>

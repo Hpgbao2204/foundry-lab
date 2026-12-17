@@ -1,0 +1,80 @@
+---
+id: zk.sigma.fiat-shamir
+track: crypto-zk
+chapter: interactive-proofs
+title: "Fiat–Shamir — let a hash play the verifier"
+minutes: 10
+prerequisites: [zk.sigma.schnorr, zk.games.euf-cma]
+researchBridge: "Mọi SNARK trên blockchain đều dùng Fiat–Shamir. Năm 2022 Trail of Bits công bố họ lỗi Frozen Heart ở nhiều thư viện ZK: quên hash vài giá trị công khai là giả được proof."
+flashcards:
+  - front: "What does Fiat–Shamir replace?"
+    back: "The verifier's random challenge by c = H(everything public so far), making the proof non-interactive."
+  - front: "What must go into the Fiat–Shamir hash?"
+    back: "The full statement and public parameters plus every prover message so far — nothing the prover can still change."
+  - front: "What is weak Fiat–Shamir?"
+    back: "Hashing only the commitment t and not the statement y. The prover can pick t and s first, then solve for a y that fits."
+  - front: "Why do non-interactive proofs need bigger challenges?"
+    back: "The prover can grind: try many t offline until the hash gives a lucky challenge. 2^k tries beat k bits of soundness."
+---
+
+<Why>
+
+**Puzzle.** Schnorr cần một verifier ngồi đó tung số ngẫu nhiên. Nhưng một proof đăng lên blockchain phải thuyết phục được hàng triệu người, kể cả người chưa ra đời. Ai sẽ tung số cho họ?
+
+Câu trả lời: không ai cả. Ta để **hàm hash** tung. Ý tưởng một dòng này biến giao thức tương tác thành chữ ký, thành SNARK. Và chỉ cần quên một biến trong hash là cả hệ thống sụp.
+
+</Why>
+
+<Intuition>
+
+Nhớ lại lesson Schnorr: an toàn nằm ở **thứ tự**. Prover phải chốt $t$ rồi mới biết $c$. Nếu đặt $c = H(y, t, m)$ thì muốn biết $c$ phải có $t$ trước. Hash thay verifier giữ thứ tự đó.
+
+Hệ quả rất cụ thể: giá trị nào **không** nằm trong hash thì prover còn được đổi sau khi đã biết $c$. Vậy câu hỏi khi audit là: "prover còn sửa được gì sau khi thấy challenge?" Câu trả lời đúng phải là: không gì cả.
+
+</Intuition>
+
+<Definition title="Fiat–Shamir transform of Schnorr">
+
+Public $y = g^x$. To prove knowledge of $x$ (and sign $m$): pick $k$, set $t = g^k$, $c = H(g, y, t, m)$, $s = k + cx \bmod q$. The proof is $(t, s)$.
+The verifier recomputes $c$ and checks $g^s = t \cdot y^c$.
+
+**Strong** Fiat–Shamir hashes the whole statement and the whole <Term en="transcript">transcript</Term>. **Weak** Fiat–Shamir hashes only the prover's commitment $t$.
+
+</Definition>
+
+<Example title="a real proof, then a forged one">
+
+Group cũ: $p = 23$, $q = 11$, $g = 2$, $x = 6$, $y = 18$. Hash đồ chơi (chỉ để tính tay): $H(y, t, m) = y + 2t + 3m \bmod 11$.
+
+**Step 1 — honest prover.** $k = 4$, $t = 16$, $m = 1$: $c = 18 + 32 + 3 = 53 \equiv 9$, rồi $s = 4 + 9 \cdot 6 = 58 \equiv 3$.
+
+**Step 2 — anyone verifies.** $g^s = 8$. Vế phải: $18^9 = 2^{54} = 2^{10} \equiv 12$ và $16 \cdot 12 = 192 \equiv 8$ ✓.
+
+**Step 3 — now the bug.** Lập trình viên quên $y$: $H'(t, m) = 2t + 3m \bmod 11$. Kẻ gian chọn $t = 13$, $m = 1$, được $c = 29 \equiv 7$. Chọn luôn $s = 5$.
+
+**Step 4 — solve for the statement.** Cần $g^s = t \cdot y^c$, tức $y^7 = 2^5 \cdot 13^{-1} = 9 \cdot 16 = 144 \equiv 6$. Lấy căn bằng $7^{-1} \bmod 11 = 8$: $y = 6^8 \equiv 18$.
+
+**Step 5 — the forgery passes.** $18^7 = 2^{42} = 2^9 \equiv 6$, $13 \cdot 6 = 78 \equiv 9 = 2^5$ ✓. Một proof "tôi biết discrete log của 18" hợp lệ, do một người **không biết** discrete log đó tạo ra.
+
+</Example>
+
+**Aha:** trong chữ ký, $y$ là khóa cố định nên lỗi này có vẻ vô hại. Nhưng trong SNARK, public input **do người gửi chọn**: số tiền rút, root của Merkle tree. Để họ chọn public input sau khi biết challenge là để họ tự in tiền. Đó là <Term en="Frozen Heart">Frozen Heart</Term>.
+
+<Pitfalls>
+
+- **Quên public input, verification key hay thông điệp của vòng trước.** Với giao thức nhiều vòng, challenge vòng $i$ phải băm toàn bộ transcript tới đó.
+- **Ghép chuỗi mơ hồ.** $H(\texttt{"ab"} \| \texttt{"c"})$ và $H(\texttt{"a"} \| \texttt{"bc"})$ trùng nhau. Cần mã hóa độ dài và domain separator.
+- **Challenge quá ngắn.** Trong bản tương tác, 40 bit là ổn vì kẻ gian chỉ được thử một lần. Khi không tương tác, hắn <Term en="grinding">grind</Term> offline $2^{40}$ lần trong vài giờ.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Fiat–Shamir: $c = H(\text{statement}, \text{transcript})$ thay cho verifier.
+- Hash giữ thứ tự "cam kết trước, challenge sau".
+- Thiếu statement trong hash là weak Fiat–Shamir: kẻ gian giải ngược ra statement.
+- Grinding biến soundness error $2^{-k}$ thành $2^k$ phép hash, nên chọn $k \ge 128$.
+
+</Summary>

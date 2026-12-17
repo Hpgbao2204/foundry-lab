@@ -1,0 +1,140 @@
+[
+  {
+    "id": "zk.poly.kzg.commit",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Order 11, $\\tau = 4$. The setup gives $[1], [4], [5]$ (since $16 \\equiv 5$). Commit to $f(X) = 2X^2 + X + 7$: $C = [c]$. What is $c$?",
+    "answer": "10",
+    "modulus": 11,
+    "verify": {
+      "fn": "polyEval",
+      "args": [
+        11,
+        4,
+        2,
+        1,
+        7
+      ]
+    },
+    "hints": [
+      "$C = 2[\\tau^2] + 1[\\tau] + 7[1]$.",
+      "$2 \\cdot 5 + 4 + 7$.",
+      "$21 \\bmod 11$."
+    ],
+    "solution": "$10 + 4 + 7 = 21 \\equiv 10$."
+  },
+  {
+    "id": "zk.poly.kzg.quotient",
+    "level": "A",
+    "type": "expression",
+    "prompt": "Open $f(X) = X^2 + 4X + 1$ at $z = 3$, where $f(3) = 22$. Give the quotient $q(x) = (f(x) - 22)/(x - 3)$ as a polynomial in $x$ (over the integers).",
+    "answer": "x + 7",
+    "hints": [
+      "$f(x) - 22 = x^2 + 4x - 21$.",
+      "Hai số có tích $-21$ và tổng $4$.",
+      "$(x - 3)(x + 7)$."
+    ],
+    "solution": "$x^2 + 4x - 21 = (x-3)(x+7)$, nên $q(x) = x + 7$."
+  },
+  {
+    "id": "zk.poly.kzg.proof-point",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Continue with $q(X) = X + 7$, order 11 and $\\tau = 6$. The proof is $\\pi = [p]$. What is $p$?",
+    "answer": "2",
+    "modulus": 11,
+    "verify": {
+      "fn": "polyEval",
+      "args": [
+        11,
+        6,
+        1,
+        7
+      ]
+    },
+    "hints": [
+      "$p = q(\\tau)$.",
+      "$6 + 7$.",
+      "$13 \\bmod 11$."
+    ],
+    "solution": "$p = 13 \\equiv 2$. Kiểm tra: $f(6) = 61 \\equiv 6$, $v = 22 \\equiv 0$, và $2 \\cdot (6 - 3) = 6$ ✓."
+  },
+  {
+    "id": "zk.poly.kzg.forge-tau",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "You learned $\\tau = 6$ (order 11). The commitment is $C = [6]$. Forge a proof $\\pi = [p]$ that $f(3) = 5$: solve $p(\\tau - 3) = 6 - 5$.",
+    "answer": "4",
+    "modulus": 11,
+    "verify": {
+      "fn": "modInverse",
+      "args": [
+        3,
+        11
+      ]
+    },
+    "hints": [
+      "$\\tau - z = 3$.",
+      "$3p \\equiv 1 \\pmod{11}$.",
+      "$3 \\cdot 4 = 12$."
+    ],
+    "solution": "$p = 3^{-1} = 4$. Giá trị thật là $f(3) = 0$, nhưng proof giả cho $5$ được chấp nhận."
+  },
+  {
+    "id": "zk.poly.kzg.why-pairing",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Why does KZG verification need a pairing and not just point additions?",
+    "options": [
+      "It must check $q(\\tau) \\cdot (\\tau - z)$, a product of two hidden values",
+      "It must compute $f(\\tau)$ from scratch",
+      "It must recover $\\tau$",
+      "Pairings make the proof shorter than a point"
+    ],
+    "answer": 0,
+    "hints": [
+      "Trong phương trình $f - v = q \\cdot (X - z)$, verifier biết những gì?",
+      "Cả $q(\\tau)$ và $\\tau$ đều bị giấu.",
+      "Cộng điểm chỉ làm được phép tuyến tính."
+    ],
+    "solution": "$q(\\tau)$ giấu trong $\\pi$, $\\tau$ giấu trong setup. Nhân hai số bị giấu vượt quá khả năng của phép cộng điểm, và đúng là một lần pairing."
+  },
+  {
+    "id": "zk.poly.kzg.ceremony",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: in a setup ceremony with 1000 contributors, 999 of whom collude, the attackers learn $\\tau$.",
+    "answer": false,
+    "reasons": [
+      "It is true: 99.9% of the secret is known.",
+      "$\\tau = \\tau_1 \\tau_2 \\cdots \\tau_{1000}$; one unknown random nonzero factor makes the product uniformly random to everyone else.",
+      "They need only 501 contributors.",
+      "It is false because $\\tau$ is published at the end."
+    ],
+    "reason": 1,
+    "hints": [
+      "$\\tau$ cuối là tích của mọi đóng góp.",
+      "Biết 999 thừa số, thừa số còn lại ngẫu nhiên đều.",
+      "Giống one-time pad, nhưng với phép nhân."
+    ],
+    "solution": "**False.** Nhân với một phần tử khác 0 ngẫu nhiên đều cho kết quả ngẫu nhiên đều. Chỉ cần **một** người xóa phần của mình."
+  },
+  {
+    "id": "zk.poly.kzg.binding-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Suppose an adversary opens the same KZG commitment $C$ at the same $z$ to two values $v \\neq v'$ with valid proofs $\\pi, \\pi'$. Show how to compute $\\left[\\frac{1}{\\tau - z}\\right]$ from them. (Computing this is the hard problem in the $t$-SDH assumption.)",
+    "rubric": [
+      "Writes both verification equations in exponent form: $c - v = p(\\tau - z)$ and $c - v' = p'(\\tau - z)$.",
+      "Subtracts them: $v' - v = (p - p')(\\tau - z)$.",
+      "Divides by the known nonzero scalar $v' - v$, invertible mod prime $q$.",
+      "Concludes $[1/(\\tau - z)] = (v' - v)^{-1}(\\pi - \\pi')$, computable from public data only."
+    ],
+    "hints": [
+      "Viết $\\pi = [p]$, $\\pi' = [p']$, $C = [c]$.",
+      "Trừ hai phương trình để khử $c$.",
+      "$v' - v$ là số đã biết, khác 0."
+    ],
+    "solution": "Pairing hợp lệ nghĩa là $c - v = p(\\tau - z)$ và $c - v' = p'(\\tau - z)$ mod $q$. Trừ vế: $v' - v = (p - p')(\\tau - z)$. Vì $v \\ne v'$ và $q$ nguyên tố, $\\frac{1}{\\tau - z} = \\frac{p - p'}{v' - v}$. Vậy $\\left[\\frac{1}{\\tau - z}\\right] = (v' - v)^{-1} \\cdot (\\pi - \\pi')$, tính được từ dữ liệu công khai. Nếu giả định $t$-SDH đúng thì không kẻ tấn công hiệu quả nào làm được, nên KZG là evaluation binding. ∎"
+  }
+]

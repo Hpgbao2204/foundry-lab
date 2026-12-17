@@ -47,7 +47,8 @@
         "lessons": [
           "math.ec.reals",
           "math.ec.finite-fields",
-          "math.ec.scalar-dlog"
+          "math.ec.scalar-dlog",
+          "math.ec.pairings"
         ]
       },
       {
@@ -79,6 +80,14 @@
     "description": "Provable security, commitments, interactive proofs, SNARKs.",
     "chapters": [
       {
+        "id": "provable-security",
+        "title": "Provable security",
+        "lessons": [
+          "zk.games.ind-cpa",
+          "zk.games.euf-cma"
+        ]
+      },
+      {
         "id": "commitments",
         "title": "Commitments",
         "lessons": [
@@ -89,7 +98,32 @@
         "id": "interactive-proofs",
         "title": "Interactive proofs",
         "lessons": [
-          "zk.sigma.schnorr"
+          "zk.sigma.schnorr",
+          "zk.sigma.fiat-shamir"
+        ]
+      },
+      {
+        "id": "arithmetization",
+        "title": "Arithmetization",
+        "lessons": [
+          "zk.arith.r1cs-qap",
+          "zk.arith.underconstrained"
+        ]
+      },
+      {
+        "id": "polynomial-proofs",
+        "title": "Polynomial proofs",
+        "lessons": [
+          "zk.poly.sumcheck",
+          "zk.poly.kzg",
+          "zk.poly.fri"
+        ]
+      },
+      {
+        "id": "formal-verification",
+        "title": "Formal verification",
+        "lessons": [
+          "zk.formal.protocol-verification"
         ]
       }
     ]

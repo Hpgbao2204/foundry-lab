@@ -1,0 +1,136 @@
+[
+  {
+    "id": "zk.games.ind-cpa.advantage",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "An adversary plays the IND-CPA game 1000 times and guesses correctly 620 times. Estimate its advantage $|\\Pr[b' = b] - \\tfrac12|$.",
+    "answer": "0.12",
+    "hints": [
+      "Đoán mò đúng bao nhiêu phần trăm?",
+      "Advantage là phần vượt trên $1/2$.",
+      "$620/1000 = 0.62$."
+    ],
+    "solution": "$|0.62 - 0.5| = 0.12$. Với 1000 lần chơi, đoán mò chỉ lệch khoảng $\\pm 0.03$, nên đây là lợi thế thật."
+  },
+  {
+    "id": "zk.games.ind-cpa.always-wrong",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A strange adversary is **wrong** every single time: $\\Pr[b' = b] = 0$. What is its advantage?",
+    "answer": "0.5",
+    "hints": [
+      "Để ý dấu giá trị tuyệt đối.",
+      "$|0 - \\tfrac12|$.",
+      "Đảo lại câu trả lời của nó thì sao?"
+    ],
+    "solution": "Advantage $= 0.5$, mức tối đa. Một người luôn sai cũng hữu ích như một người luôn đúng: cứ làm ngược lại."
+  },
+  {
+    "id": "zk.games.ind-cpa.nonce-exponent",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Random 96-bit nonces, $q = 2^{40}$ messages under one key. The collision bound is about $q^2 / 2^{97} = 2^{-e}$. What is $e$?",
+    "answer": "17",
+    "hints": [
+      "Đây là birthday bound.",
+      "$(2^{40})^2 = 2^{80}$.",
+      "$80 - 97$."
+    ],
+    "solution": "$2^{80 - 97} = 2^{-17}$, khoảng 1 trên 131 nghìn. Quá lớn cho một hệ thống thật, nên phải đổi khóa sớm hơn."
+  },
+  {
+    "id": "zk.games.ind-cpa.hybrid-sum",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A proof goes through $2^{20}$ hybrids. Neighbouring games differ by at most $2^{-100}$. The total advantage is at most $2^{-e}$. What is $e$?",
+    "answer": "80",
+    "hints": [
+      "Bất đẳng thức tam giác: cộng các khoảng cách.",
+      "Số bước nhân khoảng cách mỗi bước.",
+      "$2^{20} \\cdot 2^{-100}$."
+    ],
+    "solution": "$2^{20 - 100} = 2^{-80}$. Càng nhiều hybrid thì mất càng nhiều bit an toàn; đây gọi là reduction loss."
+  },
+  {
+    "id": "zk.games.ind-cpa.which-negligible",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Select **all** functions that are negligible in $\\lambda$.",
+    "options": [
+      "$2^{-\\sqrt{\\lambda}}$",
+      "$\\lambda^{50} \\cdot 2^{-\\lambda}$",
+      "$\\lambda^{-1000}$",
+      "$1 / (10^{30}\\,\\lambda)$",
+      "$2^{-\\lambda}$"
+    ],
+    "answer": [
+      0,
+      1,
+      4
+    ],
+    "hints": [
+      "So sánh với $\\lambda^{-c}$ cho **mọi** hằng số $c$.",
+      "Đa thức nhân với hàm giảm mũ vẫn giảm nhanh hơn mọi đa thức.",
+      "Với $\\lambda^{-1000}$, thử chọn $c = 1001$."
+    ],
+    "solution": "Ba hàm đầu giảm nhanh hơn mọi $\\lambda^{-c}$: riêng $2^{-\\sqrt\\lambda}$, lấy log ta so $\\sqrt{\\lambda}$ với $c \\log_2 \\lambda$ và $\\sqrt\\lambda$ thắng. Hai hàm còn lại chỉ giảm theo đa thức, dù hằng số nhỏ đến đâu."
+  },
+  {
+    "id": "zk.games.ind-cpa.random-prefix",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: prepending a counter to the message, $\\mathsf{Enc}'(m) = \\mathsf{AES\\text{-}ECB}(i \\,\\|\\, m)$ with $i$ filling exactly one block, makes ECB IND-CPA secure.",
+    "answer": false,
+    "reasons": [
+      "It is secure because the ciphertext is now different each time.",
+      "It is secure because AES is a good block cipher.",
+      "It is insecure because the counter is public.",
+      "The counter changes only the first block; every later block still encrypts deterministically and can be compared."
+    ],
+    "reason": 3,
+    "hints": [
+      "ECB xử lý từng block độc lập.",
+      "Block thứ hai của bản mã phụ thuộc vào những gì?",
+      "Xin mã hóa $m_0$ rồi so sánh các block từ thứ hai trở đi."
+    ],
+    "solution": "**False.** Từ block thứ hai, bản mã vẫn là $\\mathsf{AES}_k(m)$, không phụ thuộc $i$. Attack cũ vẫn chạy với advantage $1/2$. Bản mã khác nhau mỗi lần là điều kiện cần, chưa đủ."
+  },
+  {
+    "id": "zk.games.ind-cpa.leak-lsb",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "Scheme $\\mathsf{Enc}'(m) = \\mathsf{Enc}(m) \\,\\|\\, \\text{lsb}(m)$ leaks only the last bit of $m$, where $\\mathsf{Enc}$ is IND-CPA secure. What is the best adversary's advantage?",
+    "options": [
+      "Negligible: one bit out of many is harmless",
+      "$1/2$: choose $m_0, m_1$ that differ in the last bit and read it",
+      "It depends on the key length",
+      "$1/|m|$: one bit of $|m|$ bits leaks"
+    ],
+    "answer": 1,
+    "hints": [
+      "Kẻ tấn công được tự chọn $m_0$ và $m_1$.",
+      "Chọn cặp sao cho bit bị lộ phân biệt được chúng.",
+      "$m_0 = \\ldots0$, $m_1 = \\ldots1$."
+    ],
+    "solution": "Chọn hai thông điệp khác bit cuối, đọc bit lộ ra là biết $b$: advantage $1/2$. IND-CPA cấm lộ **bất kỳ** thông tin nào (ngoài độ dài)."
+  },
+  {
+    "id": "zk.games.ind-cpa.deterministic-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove: no deterministic encryption scheme is IND-CPA secure. Describe the adversary and compute its advantage (assume decryption is always correct).",
+    "rubric": [
+      "Adversary picks $m_0 \\ne m_1$ of equal length and queries $c^* = \\mathsf{Enc}(m_0)$.",
+      "Sends $(m_0, m_1)$, compares the challenge with $c^*$, outputs 0 iff they are equal.",
+      "If $b = 0$, determinism gives equality, so the guess is right.",
+      "If $b = 1$, correctness of decryption forces $\\mathsf{Enc}(m_1) \\ne \\mathsf{Enc}(m_0)$, so the guess is right.",
+      "Concludes $\\Pr[b'=b] = 1$ and advantage $1/2$, which is not negligible."
+    ],
+    "hints": [
+      "Kẻ tấn công được quyền xin mã hóa chính $m_0$.",
+      "Chia hai trường hợp $b = 0$ và $b = 1$.",
+      "Trường hợp $b=1$: nếu hai bản mã bằng nhau thì $\\mathsf{Dec}$ sẽ trả về gì?"
+    ],
+    "solution": "Chọn $m_0 \\neq m_1$ cùng độ dài, xin $c^* = \\mathsf{Enc}_k(m_0)$, nộp $(m_0, m_1)$, nhận $c$, trả lời $0$ khi và chỉ khi $c = c^*$. Nếu $b = 0$: do tất định, $c = c^*$, đoán đúng. Nếu $b = 1$: giả sử $c = c^*$ thì $m_1 = \\mathsf{Dec}_k(c) = \\mathsf{Dec}_k(c^*) = m_0$, mâu thuẫn; vậy $c \\ne c^*$, đoán đúng. Suy ra $\\Pr[b' = b] = 1$, advantage $= 1/2$. ∎"
+  }
+]

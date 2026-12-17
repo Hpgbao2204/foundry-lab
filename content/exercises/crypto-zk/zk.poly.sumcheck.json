@@ -1,0 +1,124 @@
+[
+  {
+    "id": "zk.poly.sumcheck.hypercube-sum",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$g(x_1, x_2) = 3x_1x_2 + 2x_1 + x_2$ over $\\mathbb{F}_{17}$. Compute $H = \\sum_{b \\in \\{0,1\\}^2} g(b)$.",
+    "answer": "9",
+    "modulus": 17,
+    "hints": [
+      "Bốn điểm: (0,0), (0,1), (1,0), (1,1).",
+      "$g = 0, 1, 2, 6$.",
+      "Cộng lại."
+    ],
+    "solution": "$0 + 1 + 2 + 6 = 9$."
+  },
+  {
+    "id": "zk.poly.sumcheck.first-message",
+    "level": "A",
+    "type": "expression",
+    "prompt": "Same $g(x_1, x_2) = 3x_1x_2 + 2x_1 + x_2$. Give the honest first message $s_1(x) = g(x, 0) + g(x, 1)$ as an expression in $x$.",
+    "answer": "7x + 1",
+    "modulus": 17,
+    "hints": [
+      "Thay $x_2 = 0$ rồi $x_2 = 1$.",
+      "$g(x,0) = 2x$, $g(x,1) = 3x + 2x + 1$.",
+      "Cộng hai biểu thức."
+    ],
+    "solution": "$2x + 5x + 1 = 7x + 1$. Kiểm tra: $s_1(0) + s_1(1) = 1 + 8 = 9 = H$ ✓."
+  },
+  {
+    "id": "zk.poly.sumcheck.next-claim",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Continue with $s_1(X) = 7X + 1$ over $\\mathbb{F}_{17}$ and challenge $r_1 = 5$. What value must $s_2(0) + s_2(1)$ have?",
+    "answer": "2",
+    "modulus": 17,
+    "verify": {
+      "fn": "polyEval",
+      "args": [
+        17,
+        5,
+        7,
+        1
+      ]
+    },
+    "hints": [
+      "Lời khai mới là $s_1(r_1)$.",
+      "$7 \\cdot 5 + 1$.",
+      "$36 \\bmod 17$."
+    ],
+    "solution": "$36 = 2 \\cdot 17 + 2$, nên lời khai mới là $2$. Kiểm tra: $g(5,0) + g(5,1) = 10 + 26 = 36$ ✓."
+  },
+  {
+    "id": "zk.poly.sumcheck.soundness-bits",
+    "level": "B",
+    "type": "numeric",
+    "prompt": "$n = 32$ variables, degree $d = 2$ per variable, $|\\mathbb{F}| \\approx 2^{128}$. The soundness error is at most $nd/|\\mathbb{F}| = 2^{-e}$. What is $e$?",
+    "answer": "122",
+    "hints": [
+      "$nd = 64$.",
+      "$64 = 2^6$.",
+      "$6 - 128$."
+    ],
+    "solution": "$2^{6 - 128} = 2^{-122}$."
+  },
+  {
+    "id": "zk.poly.sumcheck.small-field",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A team runs sumcheck with $n = 30$, $d = 3$ over a 31-bit field to make the prover fast. What is the problem and the usual fix?",
+    "options": [
+      "The prover becomes too slow; use fewer variables",
+      "The sum overflows; use 64-bit integers",
+      "The error $\\approx 90/2^{31} \\approx 2^{-24.5}$ is too big; sample challenges from an extension field",
+      "There is no problem: 31 bits is enough for 30 variables"
+    ],
+    "answer": 2,
+    "hints": [
+      "Tính $nd/|\\mathbb{F}|$.",
+      "Muốn lỗi nhỏ thì mẫu số phải lớn.",
+      "$\\mathbb{F}_{p^4}$ có bao nhiêu phần tử?"
+    ],
+    "solution": "$90 \\approx 2^{6.5}$ nên lỗi $\\approx 2^{-24.5}$, quá lớn khi dùng Fiat–Shamir. Giữ dữ liệu trong field nhỏ nhưng lấy challenge từ $\\mathbb{F}_{p^4}$ (khoảng $2^{124}$ phần tử): đúng cách các zkVM dùng BabyBear làm."
+  },
+  {
+    "id": "zk.poly.sumcheck.final-check",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if the verifier skips the last check $s_n(r_n) = g(r_1, \\ldots, r_n)$, the protocol is still sound because every round was consistent.",
+    "answer": false,
+    "reasons": [
+      "It is false because the last round has the largest degree.",
+      "It is true when $n$ is large.",
+      "Without it, nothing connects the messages to $g$: the prover can play honestly for a different polynomial with the sum it wants.",
+      "It is true, the final check is only an optimization."
+    ],
+    "reason": 2,
+    "hints": [
+      "Trong các vòng, verifier có bao giờ nhìn tới $g$ không?",
+      "Prover có thể chạy giao thức trung thực cho một đa thức khác không?",
+      "Chỉ kiểm tra cuối mới gắn với $g$ thật."
+    ],
+    "solution": "**False.** Các vòng chỉ kiểm tra sự nhất quán **nội bộ**. Prover chạy trung thực với $g' \\neq g$ và không vòng nào phát hiện. Kiểm tra cuối là chỗ duy nhất chạm vào $g$."
+  },
+  {
+    "id": "zk.poly.sumcheck.soundness-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove by induction on $n$ that if $H$ is wrong, the verifier accepts with probability at most $nd/|\\mathbb{F}|$.",
+    "rubric": [
+      "If the sent $s_1$ equals the true polynomial, the first check rejects because $H$ is wrong; so $s_1$ must differ from it.",
+      "Two different polynomials of degree at most $d$ agree on at most $d$ points, so $\\Pr[s_1(r_1) = \\text{true value}] \\le d/|\\mathbb{F}|$.",
+      "Base case $n = 1$: the final check compares $s_1(r_1)$ with the true value, error at most $d/|\\mathbb{F}|$.",
+      "If they differ at $r_1$, the remaining $(n-1)$-variable claim is false, so the induction hypothesis gives error at most $(n-1)d/|\\mathbb{F}|$.",
+      "Union bound: total at most $nd/|\\mathbb{F}|$."
+    ],
+    "hints": [
+      "Gọi $\\tilde s_1$ là đa thức đúng. Prover gửi $s_1$. Có thể bằng nhau không?",
+      "Hai đa thức bậc $\\le d$ khác nhau gặp nhau tối đa $d$ điểm.",
+      "Cộng xác suất thoát ở vòng 1 với xác suất thoát ở các vòng sau."
+    ],
+    "solution": "Gọi $\\tilde{s}_1$ là thông điệp đúng; $\\tilde s_1(0) + \\tilde s_1(1)$ là tổng thật, khác $H$. Nếu $s_1 = \\tilde s_1$, verifier từ chối ngay. Vậy $s_1 \\ne \\tilde s_1$, hai đa thức bậc $\\le d$, nên $\\Pr_{r_1}[s_1(r_1) = \\tilde s_1(r_1)] \\le d/|\\mathbb{F}|$. Với $n = 1$, kiểm tra cuối chính là $s_1(r_1) = g(r_1) = \\tilde s_1(r_1)$, xong. Với $n > 1$: nếu hai giá trị khác nhau thì lời khai \"tổng của $g(r_1, \\cdot)$ là $s_1(r_1)$\" sai, và theo giả thiết quy nạp xác suất chấp nhận $\\le (n-1)d/|\\mathbb{F}|$. Cộng lại: $\\le nd/|\\mathbb{F}|$. ∎"
+  }
+]

@@ -1,0 +1,90 @@
+---
+id: zk.arith.underconstrained
+track: crypto-zk
+chapter: arithmetization
+title: "Under-constrained circuits — the classic ZK bug"
+minutes: 10
+prerequisites: [zk.arith.r1cs-qap]
+researchBridge: "Under-constrained là nhóm lỗi circuit được nhắc tới nhiều nhất trong các khảo sát về lỗi ZK. Công cụ như Picus và Circomspect được làm ra để săn đúng loại lỗi trong lesson này."
+flashcards:
+  - front: "What is an under-constrained circuit?"
+    back: "For some public input it accepts more than one output, including wrong ones the developer never intended."
+  - front: "Circom: `<--` versus `<==`?"
+    back: "`<--` only assigns a value in the prover's code; `<==` assigns AND adds a constraint. The verifier sees only constraints."
+  - front: "IsZero needs which two constraints?"
+    back: "in · inv = 1 − out and in · out = 0."
+  - front: "What is the aliasing bug in bit decomposition?"
+    back: "If 2^bits > p, both x and x + p can fit, so one field element has two bit strings."
+  - front: "Quick audit question for a circuit?"
+    back: "Fix the public input. Can I find two accepting witnesses with different outputs?"
+---
+
+<Why>
+
+**Puzzle.** Một circuit được test 10.000 lần, lần nào cũng đúng. Lên mainnet, kẻ gian rút tiền hai lần từ cùng một note. Test sai ở đâu?
+
+Test chỉ chạy prover **trung thực**. Kẻ gian viết prover của riêng hắn. Verifier không chạy code của bạn, nó chỉ thấy các ràng buộc. Thiếu một ràng buộc là thiếu một ổ khóa, và không test nào kêu.
+
+</Why>
+
+<Intuition>
+
+Tách rõ hai thứ trông giống nhau:
+
+- **Witness generation**: code tính giá trị. Chạy trên máy prover, kẻ gian sửa tùy ý.
+- **Constraints**: luật mà verifier ép buộc. Đây là thứ duy nhất có thật.
+
+Circom viết hai thứ này bằng hai ký hiệu gần như y hệt: `<--` chỉ gán, `<==` vừa gán vừa ràng buộc. Lệch một ký tự là một lỗ hổng.
+
+Câu hỏi audit: **giữ nguyên public input, có hai witness khác nhau cùng được chấp nhận không?** Nếu có và chúng dẫn tới output khác nhau thì circuit hỏng.
+
+</Intuition>
+
+<Definition title="Under-constrained circuit">
+
+A circuit with constraint set $\mathcal{C}$ on (input $x$, output $y$, auxiliary $w$) is **under-constrained** if there exist an input $x$ and two satisfying assignments
+$$
+(x, y, w) \text{ and } (x, y', w') \text{ both satisfy } \mathcal{C}, \quad \text{with } y \neq y'.
+$$
+It is meant to compute a function, but its constraints define only a relation.
+
+</Definition>
+
+<Example title="IsZero in three versions">
+
+Cần `out = 1` nếu `in = 0`, ngược lại `out = 0`. Trong field không có lệnh `if`.
+
+**Step 1 — naive.** `out <-- (in == 0) ? 1 : 0;` không tạo ràng buộc nào. Prover ghi `out` bằng gì cũng được.
+
+**Step 2 — one constraint.** Thêm gợi ý `inv` (nghịch đảo của `in`) và ép $\text{in} \cdot \text{inv} = 1 - \text{out}$.
+- `in = 0`: vế trái bằng 0, nên `out = 1` là bắt buộc ✓.
+- `in = 5`: prover thật đặt $\text{inv} = 5^{-1}$, được `out = 0`. Nhưng kẻ gian đặt `inv = 0` và được `out = 1`. Nói dối thành công.
+
+**Step 3 — add the second.** $\text{in} \cdot \text{out} = 0$. Với `in = 5`: $5 \cdot \text{out} = 0$ ép `out = 0` ✓. Với `in = 0`, ràng buộc đầu đã ép `out = 1` ✓.
+
+**Step 4 — count witnesses again.** Khi `in = 0`, `inv` vẫn tùy ý: nhiều witness, nhưng `out` chỉ có một giá trị. Tự do này vô hại, vì nó không tới được output.
+
+</Example>
+
+Loại lỗi thứ hai là <Term en="aliasing">aliasing</Term>. Tách $x \in \mathbb{F}_{13}$ thành 4 bit bằng ràng buộc $x = b_0 + 2b_1 + 4b_2 + 8b_3$. Với $x = 2$, cả $0010$ lẫn $1111$ ($= 15 \equiv 2$) đều thỏa. Một số, hai chuỗi bit. Nếu chuỗi bit đó là nullifier chống double-spend thì tiêu được hai lần. Trên BN254, $p$ dài 254 bit nên tách đủ 254 bit cũng dính lỗi y hệt.
+
+**Aha:** bug này **vô hình với test thông thường**, vì test chạy witness generator của chính bạn. Muốn bắt nó phải hỏi câu hỏi có lượng từ: "với mọi input, có tồn tại hai output không?" Đó là việc của SMT solver.
+
+<Pitfalls>
+
+- **Tưởng `assert` trong witness code là ràng buộc.** Nó chỉ làm prover trung thực dừng lại.
+- **Quên range check.** So sánh "a nhỏ hơn b" trên field cần ép số bit của cả hai; nếu không, $-1 \equiv p - 1$ là một số khổng lồ và "số dư âm" lọt qua.
+- **Quên ràng buộc phép chia khi mẫu bằng 0.** $q \cdot b = a$ với $a = b = 0$ chấp nhận mọi $q$.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Verifier chỉ thấy ràng buộc, không thấy code tính witness.
+- Under-constrained: cùng input, nhiều output được chấp nhận.
+- IsZero cần hai ràng buộc; tách bit cần chặn aliasing; chia cần $b \neq 0$.
+- Test prover trung thực không tìm ra lỗi này; phải thử tìm witness thứ hai.
+
+</Summary>

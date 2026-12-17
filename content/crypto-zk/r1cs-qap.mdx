@@ -1,0 +1,92 @@
+---
+id: zk.arith.r1cs-qap
+track: crypto-zk
+chapter: arithmetization
+title: "From program to polynomial — R1CS and QAP"
+minutes: 10
+prerequisites: [math.linalg.systems-fp, math.poly.lagrange-interpolation, math.poly.schwartz-zippel]
+researchBridge: "Circom biên dịch mỗi dòng `<==` thành một ràng buộc R1CS như ở đây, và Groth16 (Zcash Sapling, Tornado Cash) chứng minh đúng phương trình chia hết ở cuối lesson."
+flashcards:
+  - front: "One R1CS constraint?"
+    back: "⟨a, z⟩ · ⟨b, z⟩ = ⟨c, z⟩: one multiplication of two linear combinations of the witness."
+  - front: "What is free in R1CS and what costs?"
+    back: "Additions and multiplications by constants are free; each multiplication of two variables costs one constraint."
+  - front: "How does a QAP merge all constraints into one?"
+    back: "Interpolate the constraint columns; all constraints hold iff Z(X) divides A(X)·B(X) − C(X)."
+  - front: "Why check the QAP identity at just one random point?"
+    back: "Schwartz–Zippel: two different polynomials of degree d agree on at most d points of a huge field."
+---
+
+<Why>
+
+**Puzzle.** Tôi chạy một chương trình một triệu bước và đưa bạn kết quả. Bạn muốn chắc tôi không gian lận, nhưng chỉ chịu làm vài phép tính. Có thể kiểm tra một triệu bước bằng **một** phép thử không?
+
+Được, nếu gói cả triệu bước vào một đa thức. Hai đa thức khác nhau gần như không bao giờ bằng nhau tại một điểm ngẫu nhiên, nên sai một bước thôi là lộ ở hầu hết mọi điểm. Việc "gói" đó là <Term en="arithmetization">arithmetization</Term>.
+
+</Why>
+
+<Intuition>
+
+Đi qua ba bước:
+
+1. **Làm phẳng** chương trình thành các phép nhân nhỏ, đặt tên cho từng kết quả trung gian. Danh sách mọi giá trị là <Term en="witness">witness</Term> $z$.
+2. **R1CS**: mỗi phép nhân là một dòng $\langle a, z \rangle \cdot \langle b, z \rangle = \langle c, z \rangle$. Phép cộng miễn phí vì nằm gọn trong tổ hợp tuyến tính.
+3. **QAP**: đặt dòng thứ $i$ lên điểm $X = i$ và nội suy. Ba cột số thành ba đa thức $A, B, C$. Mọi dòng đúng khi và chỉ khi $A \cdot B - C$ bằng 0 tại $1, 2, \ldots, n$, tức là **chia hết** cho $(X-1)(X-2)\cdots(X-n)$.
+
+</Intuition>
+
+<Definition title="R1CS and QAP">
+
+An <Term en="R1CS">R1CS</Term> is given by matrices $\mathsf{A}, \mathsf{B}, \mathsf{C} \in \mathbb{F}^{n \times m}$. A vector $z$ with $z_0 = 1$ satisfies it if $(\mathsf{A}z) \circ (\mathsf{B}z) = \mathsf{C}z$, where $\circ$ is the entrywise product.
+
+Let $A(X), B(X), C(X)$ interpolate the vectors $\mathsf{A}z, \mathsf{B}z, \mathsf{C}z$ at $X = 1, \ldots, n$ and let $Z(X) = \prod_{i=1}^{n} (X - i)$ be the <Term en="vanishing polynomial">vanishing polynomial</Term>. Then
+$$
+z \text{ satisfies the R1CS} \iff A(X) B(X) - C(X) = H(X) Z(X) \text{ for some polynomial } H.
+$$
+
+</Definition>
+
+<Example title="prove you know x with x³ + 2x + 1 = 34">
+
+Bí mật: $x = 3$. (Các số đủ nhỏ để tạm quên mod $p$.)
+
+**Step 1 — flatten.** $v_1 = x \cdot x$, $v_2 = v_1 \cdot x$, $\text{out} = v_2 + 2x + 1$.
+
+**Step 2 — witness.** $z = (1, \text{out}, x, v_1, v_2) = (1, 34, 3, 9, 27)$.
+
+**Step 3 — three constraints.**
+
+| $i$ | $\langle a, z\rangle$ | $\langle b, z\rangle$ | $\langle c, z\rangle$ | numbers |
+|---|---|---|---|---|
+| 1 | $x$ | $x$ | $v_1$ | $3 \cdot 3 = 9$ |
+| 2 | $v_1$ | $x$ | $v_2$ | $9 \cdot 3 = 27$ |
+| 3 | $v_2 + 2x + 1$ | $1$ | $\text{out}$ | $34 \cdot 1 = 34$ |
+
+**Step 4 — interpolate the columns.** $A$ đi qua $(1,3), (2,9), (3,34)$; $B$ qua $(1,3), (2,3), (3,1)$; $C$ qua $(1,9), (2,27), (3,34)$. Tính tại $X = 0$ được $A(0) = 16$, $B(0) = 1$, $C(0) = -20$.
+
+**Step 5 — divisibility at a fresh point.** $A(0)B(0) - C(0) = 36$ và $Z(0) = (-1)(-2)(-3) = -6$, nên $H(0) = -6$. Tại $X = 4$: $A = 78$, $B = -3$, $C = 30$, hiệu là $-264$; $Z(4) = 6$, $H(4) = -44$. Hai giá trị này nằm trên cùng một đa thức $H$ bậc 1.
+
+**Step 6 — cheat once.** Khai $v_1 = 10$. Dòng 1 thành $9 \ne 10$, nên $AB - C$ khác 0 tại $X = 1$ và không còn chia hết cho $Z$. Một dòng sai làm hỏng toàn bộ đa thức.
+
+</Example>
+
+**Aha:** đây chính là kỹ thuật nội suy của Shamir, dùng cho mục đích khác. Nội suy **khuếch đại lỗi**: sai một chỗ trong $n$ chỗ biến thành sai ở gần như mọi điểm.
+
+<Pitfalls>
+
+- **Đếm cả phép cộng.** $(a + 2b + 5)(c - d)$ chỉ tốn một ràng buộc. Tối ưu circuit là giảm số phép nhân giữa hai biến.
+- **Nghĩ R1CS "chạy" chương trình.** Nó chỉ **kiểm tra**. Phép chia $q = a/b$ được viết là $q \cdot b = a$; prover tự tính $q$ bên ngoài.
+- **Để prover tự nói ra $A(r), B(r), C(r)$ rồi tin luôn.** Hắn có thể bịa ba số thỏa phương trình. Cần polynomial commitment để ràng buộc, và đó là việc của KZG.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Mỗi phép nhân hai biến là một ràng buộc; phép tuyến tính miễn phí.
+- Witness gồm số 1, input, output và mọi giá trị trung gian.
+- QAP: tất cả ràng buộc đúng $\iff Z \mid AB - C$.
+- Schwartz–Zippel cho phép kiểm tra tại một điểm ngẫu nhiên.
+
+</Summary>

@@ -1,0 +1,153 @@
+[
+  {
+    "id": "zk.sigma.fiat-shamir.challenge",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Toy hash $H(y,t,m) = y + 2t + 3m \\bmod 11$. Compute the challenge for $y = 8$, $t = 13$, $m = 2$.",
+    "answer": "7",
+    "modulus": 11,
+    "hints": [
+      "Thay số vào.",
+      "$8 + 26 + 6$.",
+      "$40 \\bmod 11$."
+    ],
+    "solution": "$40 = 33 + 7$, nên $c = 7$."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.response",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Continue: $x = 3$ (so $y = 8$), nonce $k = 7$ (so $t = 13$), $c = 7$, $q = 11$. Compute $s = k + cx \\bmod q$.",
+    "answer": "6",
+    "modulus": 11,
+    "verify": {
+      "fn": "schnorrResponse",
+      "args": [
+        7,
+        7,
+        3,
+        11
+      ]
+    },
+    "hints": [
+      "Số mũ tính mod $q$.",
+      "$7 + 21$.",
+      "$28 \\bmod 11$."
+    ],
+    "solution": "$28 = 22 + 6$, $s = 6$. Kiểm tra: $2^6 = 64 \\equiv 18$; $8^7 = 2^{21} = 2^{10} \\equiv 12$ và $13 \\cdot 12 = 156 \\equiv 18$ ✓."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.forge",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Weak hash $H'(t) = t \\bmod 11$ over $p = 23$, $q = 11$, $g = 2$. The forger fixes $t = 3$ (so $c = 3$) and $s = 2$. Find the statement $y = (g^s \\cdot t^{-1})^{1/c} \\bmod 23$.",
+    "answer": "6",
+    "modulus": 23,
+    "verify": {
+      "fn": "modPow",
+      "args": [
+        9,
+        4,
+        23
+      ]
+    },
+    "hints": [
+      "$3^{-1} \\bmod 23 = 8$ và $3^{-1} \\bmod 11 = 4$.",
+      "$g^s t^{-1} = 4 \\cdot 8 = 32 \\equiv 9$.",
+      "Căn bậc 3 trong group order 11 là lũy thừa 4: $9^4$."
+    ],
+    "solution": "$9^2 = 81 \\equiv 12$, $9^4 \\equiv 144 \\equiv 6$, nên $y = 6$. Kiểm tra: $t \\cdot y^c = 3 \\cdot 6^3 = 648 \\equiv 4 = 2^2$ ✓. Proof giả được chấp nhận."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.grind",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A sloppy protocol uses 32-bit Fiat–Shamir challenges. A GPU computes $2^{30}$ hashes per second. About how many seconds does one lucky forgery take on average?",
+    "answer": "4",
+    "hints": [
+      "Cần khoảng $2^{32}$ lần thử.",
+      "Chia cho tốc độ.",
+      "$2^{32} / 2^{30}$."
+    ],
+    "solution": "$2^2 = 4$ giây. Nếu verifier tương tác thật, cùng challenge 32 bit đó cho xác suất gian lận 1 trên 4 tỉ mỗi lần."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.audit",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A SNARK verifier computes: `alpha = H(commitA)`, `beta = H(commitB)`. Public input `x` and `commitA` do not appear in the second hash. Which statements are right?",
+    "options": [
+      "`commitA` can be changed after `beta` is known",
+      "It is fine because each commitment is hashed once",
+      "It is fine as long as H is SHA-256",
+      "The prover can change `x` after seeing both challenges"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "hints": [
+      "Liệt kê: mỗi challenge phụ thuộc những giá trị nào?",
+      "Giá trị nào không nằm trong hash thì đổi được sau.",
+      "Transcript đúng phải nối tiếp: challenge sau băm mọi thứ trước đó."
+    ],
+    "solution": "`x` không nằm trong hash nào nên được chọn sau cùng. `beta` không phụ thuộc `commitA`, nên kẻ gian lấy `beta` trước rồi mới chọn `commitA`. Cách sửa: một transcript duy nhất, nạp `vk, x, commitA`, lấy `alpha`, nạp `commitB`, lấy `beta`."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.signature-y",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: in SNARK systems, leaving the public inputs out of the hash is harmless because the verifier still uses them in the final equation.",
+    "answer": false,
+    "reasons": [
+      "The prover can fix the challenge and proof first, then solve the final equation for public inputs that make it pass.",
+      "It is true because the final equation binds the public inputs.",
+      "It is false because hashing is slow.",
+      "It is true when the circuit is small."
+    ],
+    "reason": 0,
+    "hints": [
+      "Nhớ lại Step 4: ta đã giải phương trình cho ẩn nào?",
+      "Phương trình cuối tuyến tính theo public input thì giải được không?",
+      "Thứ tự mới là điều quan trọng."
+    ],
+    "solution": "**False.** Phương trình cuối chỉ là một ràng buộc; nếu public input là ẩn còn tự do, kẻ gian giải nó. Ràng buộc phải được chốt **trước** challenge."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.rom-proof",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "In the security proof the reduction \"rewinds\" the prover and answers the same hash query $H(y,t,m)$ with a different value. What does it gain?",
+    "options": [
+      "Two accepting transcripts with the same $t$ and different $c$, so it extracts $x$",
+      "A collision of the hash function",
+      "The nonce of the random oracle",
+      "A faster prover"
+    ],
+    "answer": 0,
+    "hints": [
+      "Special soundness cần gì?",
+      "Hai transcript chung $t$, khác $c$.",
+      "Reduction điều khiển random oracle nên đổi được câu trả lời."
+    ],
+    "solution": "Đổi câu trả lời cho cùng truy vấn cho $(t, c, s)$ và $(t, c', s')$, rồi tính $x = (s-s')/(c-c')$. Đây là forking lemma (Pointcheval–Stern)."
+  },
+  {
+    "id": "zk.sigma.fiat-shamir.weak-fs-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Weak Fiat–Shamir uses $c = H(t)$. Give an algorithm that outputs an accepting $(y, t, s)$ for any $t \\in G$ with $c = H(t) \\not\\equiv 0 \\pmod q$, and prove it works without knowing $\\log_g y$ or $\\log_g t$.",
+    "rubric": [
+      "Chooses $t$ and $s$ freely, computes $c = H(t)$.",
+      "Sets $y = (g^s t^{-1})^{c^{-1} \\bmod q}$, noting $c$ is invertible because $q$ is prime.",
+      "Verifies $t \\cdot y^c = t \\cdot g^s t^{-1} = g^s$.",
+      "Points out that $\\log_g y = (s - \\log_g t)/c$, so knowing it would require $\\log_g t$, which was never used."
+    ],
+    "hints": [
+      "Trong phương trình $g^s = t y^c$, giá trị nào chưa bị chốt khi biết $c$?",
+      "Giải cho $y$.",
+      "Số mũ $c^{-1}$ tính mod $q$."
+    ],
+    "solution": "Chọn $t \\in G$ bất kỳ (ví dụ băm vào group nên không ai biết $\\log_g t$), chọn $s$, tính $c = H(t)$. Vì $q$ nguyên tố và $c \\not\\equiv 0$, có $e = c^{-1} \\bmod q$. Đặt $y = (g^s t^{-1})^e$. Khi đó $y^c = (g^s t^{-1})^{ec} = g^s t^{-1}$ nên $t y^c = g^s$: verifier chấp nhận. Ta có $\\log_g y = (s - \\log_g t) e$; thuật toán không dùng $\\log_g t$ nên không hề biết witness. ∎"
+  }
+]

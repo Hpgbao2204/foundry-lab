@@ -1,0 +1,87 @@
+---
+id: zk.games.euf-cma
+track: crypto-zk
+chapter: provable-security
+title: "Hashes, MACs, signatures — the forgery game"
+minutes: 10
+prerequisites: [zk.games.ind-cpa, math.nt.fermat]
+researchBridge: "Ví blockchain, cập nhật phần mềm, hộ chiếu điện tử đều dựa vào EUF-CMA. Lỗi length extension từng cho phép giả mạo lời gọi API của Flickr (2009)."
+flashcards:
+  - front: "What does EUF-CMA ask of the adversary?"
+    back: "After seeing signatures on messages of its choice, output a valid signature on any NEW message."
+  - front: "Why is textbook RSA forgeable with no queries at all?"
+    back: "Pick any σ and set m = σ^e mod N. Then σ is a valid signature on m."
+  - front: "What does full-domain hash change?"
+    back: "It signs H(m) instead of m, so the attacker would need a message whose hash equals σ^e."
+  - front: "What is the random oracle model?"
+    back: "A proof model in which the hash is a truly random function everyone can query. A heuristic, not a property of SHA-256."
+  - front: "Three security notions for a hash, strongest first?"
+    back: "Collision resistance implies second-preimage resistance; preimage resistance (one-wayness) is the third."
+---
+
+<Why>
+
+**Puzzle.** Đây là chữ ký RSA hợp lệ của bạn trên thông điệp "13". Bạn chưa từng ký nó. Tôi không biết khóa của bạn. Tôi tạo ra nó trong ba giây, bằng một phép nhân. Chuyện gì đã xảy ra?
+
+Chữ ký RSA kiểu sách giáo khoa hỏng không phải vì RSA yếu, mà vì không ai hỏi đúng câu hỏi: "**kẻ tấn công được phép làm gì, và thế nào là thắng?**" Trò chơi giả mạo trả lời câu đó.
+
+</Why>
+
+<Intuition>
+
+Trò chơi <Term en="EUF-CMA">EUF-CMA</Term>: kẻ tấn công có public key, được xin chữ ký cho bất cứ thông điệp nào. Hắn thắng nếu nộp được chữ ký hợp lệ trên **một** thông điệp chưa từng xin, kể cả khi thông điệp đó là chuỗi vô nghĩa.
+
+Vì sao chuỗi vô nghĩa cũng tính? Vì định nghĩa không thể biết ứng dụng nào coi cái gì là có nghĩa. Một khóa phiên 32 byte trông cũng vô nghĩa.
+
+Hash là mảnh ghép còn thiếu. Ba yêu cầu, dễ lẫn nhau:
+
+- **Preimage**: cho $y$, khó tìm $x$ với $H(x) = y$.
+- **Second preimage**: cho $x$, khó tìm $x' \ne x$ cùng hash.
+- **Collision**: khó tìm **bất kỳ** cặp nào cùng hash. Theo birthday bound, $n$ bit chỉ cho $n/2$ bit an toàn ở đây.
+
+</Intuition>
+
+<Definition title="EUF-CMA">
+
+A signature scheme $(\mathsf{Gen}, \mathsf{Sign}, \mathsf{Verify})$ is **existentially unforgeable under chosen-message attack** if every polynomial-time $\mathcal{A}$, given $pk$ and a signing oracle, outputs $(m^*, \sigma^*)$ with $\mathsf{Verify}(pk, m^*, \sigma^*) = 1$ and $m^*$ never queried, only with negligible probability.
+
+For a <Term en="MAC">MAC</Term> the game is the same, but there is one shared key and no $pk$.
+
+</Definition>
+
+<Example title="forging textbook RSA, N = 55, e = 3">
+
+Khóa: $N = 5 \cdot 11 = 55$, $\varphi(N) = 40$, $e = 3$, $d = 27$ vì $3 \cdot 27 = 81 \equiv 1 \pmod{40}$. Ký: $\sigma = m^d \bmod N$. Kiểm tra: $\sigma^e = m$.
+
+**Step 1 — key-only forgery.** Chọn đại $\sigma = 7$, tính ngược $m = 7^3 = 343 = 6 \cdot 55 + 13$. Vậy $7$ là chữ ký hợp lệ trên $m = 13$. Không cần $d$, không cần hỏi câu nào.
+
+**Step 2 — multiplicative forgery.** Xin $\sigma(2) = 18$ và $\sigma(3) = 42$. (Kiểm tra: $18^3 = 5832 \equiv 2$ và $42^3 \equiv 3$.) Nhân lại: $18 \cdot 42 = 756 \equiv 41$.
+
+**Step 3 — check.** $41^2 = 1681 \equiv 31$, $31 \cdot 41 = 1271 \equiv 6$. Vậy $41$ là chữ ký trên $6$, một thông điệp chưa ai ký.
+
+**Step 4 — the fix.** Ký $H(m)$ thay vì $m$ (full-domain hash). Cách 1 giờ cần tìm $m$ có $H(m) = \sigma^3$: phải đảo ngược hash. Cách 2 cần $H(m_3) = H(m_1) H(m_2)$: hash phá vỡ cấu trúc nhân.
+
+**Step 5 — what the proof says.** Nếu xem $H$ là <Term en="random oracle">random oracle</Term>, người ta chứng minh được: ai giả mạo chữ ký thì lấy căn bậc $e$ mod $N$ được, tức phá RSA.
+
+</Example>
+
+**Aha:** chứng minh trong random oracle model có một mẹo đẹp. Reduction **tự trả lời** các truy vấn hash, nên nó có thể cài bài toán khó vào đúng chỗ kẻ tấn công sắp hỏi. Nó điều khiển được "thế giới" mà kẻ tấn công đang sống.
+
+<Pitfalls>
+
+- **Dùng $H(k \,\|\, m)$ làm MAC.** Với SHA-256, hash của $k \| m$ chính là trạng thái bên trong, nên ai cũng tính tiếp được hash của $k \| m \| \text{pad} \| m'$ mà không cần $k$. HMAC băm hai lớp để chặn length extension.
+- **Đồng nhất "mã hóa bằng private key" với chữ ký.** Câu này chỉ đúng hình thức với textbook RSA và sai với Schnorr, ECDSA.
+- **Tưởng ROM là một tính chất của SHA-256.** Nó là mô hình. Có những scheme nhân tạo an toàn trong ROM nhưng hỏng với mọi hash thật.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- EUF-CMA: được xin chữ ký tùy ý, vẫn không ký nổi thông điệp mới nào.
+- Textbook RSA thua vì cấu trúc nhân lộ ra ngoài; hash trước khi ký phá cấu trúc đó.
+- Collision resistance của hash $n$ bit chỉ khoảng $n/2$ bit.
+- Random oracle model giúp reduction "lập trình" hash; đó là heuristic, không phải sự thật về SHA.
+
+</Summary>

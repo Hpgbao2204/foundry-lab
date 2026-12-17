@@ -293,5 +293,130 @@
     "en": "Fiat–Shamir",
     "vi": "biến đổi Fiat–Shamir",
     "explain": "Thay challenge ngẫu nhiên của verifier bằng hash của transcript, biến giao thức tương tác thành chứng minh/chữ ký không tương tác. Phải hash đủ mọi input công khai."
+  },
+  {
+    "en": "IND-CPA",
+    "vi": "không phân biệt được trước tấn công chọn bản rõ",
+    "explain": "Kẻ tấn công được mã hóa bất kỳ thông điệp nào hắn muốn mà vẫn không đoán được bản mã thách đố chứa m0 hay m1."
+  },
+  {
+    "en": "advantage",
+    "vi": "lợi thế của kẻ tấn công",
+    "explain": "Phần xác suất thắng vượt trên mức đoán mò; an toàn nghĩa là lợi thế này không đáng kể."
+  },
+  {
+    "en": "hybrid argument",
+    "vi": "lập luận lai",
+    "explain": "Nối trò chơi thật với trò chơi lý tưởng qua nhiều bước nhỏ, mỗi bước chỉ thay một thành phần."
+  },
+  {
+    "en": "EUF-CMA",
+    "vi": "không giả mạo được trước tấn công chọn thông điệp",
+    "explain": "Dù đã xin chữ ký cho mọi thông điệp hắn muốn, kẻ tấn công vẫn không tạo nổi chữ ký hợp lệ cho một thông điệp mới."
+  },
+  {
+    "en": "random oracle",
+    "vi": "hộp ngẫu nhiên lý tưởng",
+    "explain": "Mô hình coi hàm hash là một bảng số ngẫu nhiên ai cũng tra được nhưng không ai đoán trước được."
+  },
+  {
+    "en": "MAC",
+    "vi": "mã xác thực thông điệp",
+    "explain": "Nhãn tính bằng khóa chung, chứng tỏ thông điệp không bị sửa và đến từ người có khóa."
+  },
+  {
+    "en": "Frozen Heart",
+    "vi": "họ lỗi Fiat–Shamir yếu",
+    "explain": "Tên các lỗ hổng do quên đưa dữ liệu công khai vào hash tạo challenge, cho phép giả mạo proof."
+  },
+  {
+    "en": "transcript",
+    "vi": "bản ghi hội thoại",
+    "explain": "Toàn bộ thông điệp đã trao đổi trong giao thức; Fiat–Shamir băm bản ghi này để sinh challenge."
+  },
+  {
+    "en": "grinding",
+    "vi": "mài hash",
+    "explain": "Thử thật nhiều đầu vào offline cho tới khi hash cho kết quả có lợi."
+  },
+  {
+    "en": "arithmetization",
+    "vi": "số học hóa",
+    "explain": "Biến câu hỏi \"chương trình chạy đúng không\" thành các phương trình đa thức trên trường hữu hạn."
+  },
+  {
+    "en": "witness",
+    "vi": "nhân chứng, bộ giá trị bí mật",
+    "explain": "Toàn bộ giá trị (đầu vào bí mật và giá trị trung gian) làm mọi ràng buộc đúng."
+  },
+  {
+    "en": "R1CS",
+    "vi": "hệ ràng buộc bậc một",
+    "explain": "Danh sách phương trình dạng (tổ hợp tuyến tính) × (tổ hợp tuyến tính) = (tổ hợp tuyến tính)."
+  },
+  {
+    "en": "vanishing polynomial",
+    "vi": "đa thức triệt tiêu",
+    "explain": "Đa thức bằng 0 tại mọi điểm ứng với ràng buộc; chia hết cho nó nghĩa là mọi ràng buộc đều đúng."
+  },
+  {
+    "en": "aliasing",
+    "vi": "trùng biểu diễn",
+    "explain": "Một phần tử field có hai cách viết hợp lệ dưới dạng số nguyên (x và x + p)."
+  },
+  {
+    "en": "sumcheck protocol",
+    "vi": "giao thức kiểm tổng",
+    "explain": "Giao thức tương tác thuyết phục verifier về tổng của một đa thức trên toàn bộ khối boolean mà không cần tính tổng đó."
+  },
+  {
+    "en": "boolean hypercube",
+    "vi": "khối lập phương boolean",
+    "explain": "Tập tất cả 2^n vector chỉ gồm 0 và 1."
+  },
+  {
+    "en": "pairing",
+    "vi": "phép ghép cặp song tuyến tính",
+    "explain": "Hàm nhận hai điểm elliptic curve, trả về phần tử của group khác, và biến phép nhân scalar thành nhân số mũ."
+  },
+  {
+    "en": "bilinear",
+    "vi": "song tuyến tính",
+    "explain": "Tuyến tính theo từng biến: nhân đôi một đầu vào thì kết quả được bình phương."
+  },
+  {
+    "en": "polynomial commitment",
+    "vi": "cam kết đa thức",
+    "explain": "Khóa một đa thức vào một giá trị ngắn, về sau chứng minh được giá trị của nó tại từng điểm."
+  },
+  {
+    "en": "trusted setup",
+    "vi": "thiết lập cần tin cậy",
+    "explain": "Bước sinh tham số chứa một bí mật phải bị xóa; ai giữ lại bí mật đó giả mạo được proof."
+  },
+  {
+    "en": "FRI",
+    "vi": "kiểm tra bậc thấp bằng gấp đôi",
+    "explain": "Giao thức chỉ dùng hash, chứng minh một bảng giá trị gần với đa thức bậc thấp bằng cách gấp nó nhiều lần."
+  },
+  {
+    "en": "transparent setup",
+    "vi": "thiết lập minh bạch",
+    "explain": "Tham số sinh từ dữ liệu công khai, không có bí mật nào cần xóa."
+  },
+  {
+    "en": "Dolev–Yao model",
+    "vi": "mô hình kẻ tấn công điều khiển mạng",
+    "explain": "Kẻ tấn công nắm toàn bộ mạng nhưng coi mật mã là hoàn hảo: không có khóa thì không mở được."
+  },
+  {
+    "en": "nonce",
+    "vi": "số dùng một lần",
+    "explain": "Giá trị ngẫu nhiên mới cho mỗi phiên, dùng để phát hiện tin nhắn cũ bị gửi lại."
+  },
+  {
+    "en": "replay attack",
+    "vi": "tấn công phát lại",
+    "explain": "Gửi lại một tin nhắn hợp lệ cũ để hệ thống xử lý nó lần nữa."
   }
 ]

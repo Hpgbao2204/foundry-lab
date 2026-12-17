@@ -1,0 +1,83 @@
+---
+id: zk.poly.sumcheck
+track: crypto-zk
+chapter: polynomial-proofs
+title: "Sumcheck — verify a huge sum in a few questions"
+minutes: 10
+prerequisites: [math.poly.schwartz-zippel, zk.sigma.schnorr]
+researchBridge: "Sumcheck (đầu thập niên 1990) đang trở lại làm trung tâm của các hệ proof nhanh như Spartan, HyperPlonk và Jolt, vì prover không cần FFT."
+flashcards:
+  - front: "What claim does sumcheck prove?"
+    back: "That H equals the sum of g(b1,…,bn) over all 2^n boolean inputs."
+  - front: "What does the prover send in round i?"
+    back: "A univariate polynomial s_i(X): earlier variables fixed to r1..r_{i−1}, later ones summed over 0/1."
+  - front: "What does the verifier check in each round?"
+    back: "s_i(0) + s_i(1) equals the previous claim s_{i−1}(r_{i−1}); then it picks a random r_i."
+  - front: "How does sumcheck end?"
+    back: "One evaluation g(r1,…,rn) compared with s_n(r_n)."
+  - front: "Soundness error of sumcheck?"
+    back: "At most n·d/|F| for n variables of degree at most d each."
+---
+
+<Why>
+
+**Puzzle.** Một công ty có $2^{30}$ khách hàng. Kế toán nói tổng số dư là $H$. Bạn không muốn cộng một tỉ số. Bạn được hỏi kế toán 30 câu, và tự tra **một** con số duy nhất. Có đủ để bắt được gian lận không?
+
+Đủ, với xác suất sai gần như bằng 0. Giao thức làm được việc này là <Term en="sumcheck protocol">sumcheck</Term>, một trong những ý tưởng đẹp nhất của khoa học máy tính.
+
+</Why>
+
+<Intuition>
+
+Viết tổng trên <Term en="boolean hypercube">boolean hypercube</Term> như một cây: tổng lớn bằng tổng nửa $x_1 = 0$ cộng nửa $x_1 = 1$. Kế toán khai hai nửa, bạn kiểm tra cộng lại có đúng không. Nếu tổng lớn sai thì **ít nhất một nửa sai**. Nhưng nửa nào? Hỏi đúng nửa sai chỉ 50%.
+
+Mẹo: thay vì hai số, bắt kế toán đưa cả **đa thức** $s_1(X)$ mà $s_1(0)$ và $s_1(1)$ là hai nửa. Rồi hỏi tiếp tại một điểm ngẫu nhiên $r_1$ trong toàn field, không chỉ 0 hay 1. Đa thức sai khác đa thức đúng ở gần như **mọi** điểm, nên lời nói dối gần như chắc chắn theo hắn sang vòng sau, cho tới vòng cuối, nơi bạn tự kiểm tra được.
+
+</Intuition>
+
+<Definition title="The sumcheck protocol">
+
+Let $g(x_1, \ldots, x_n)$ over $\mathbb{F}$ have degree at most $d$ in each variable. Claim: $H = \sum_{b \in \{0,1\}^n} g(b)$. Set $s_0(r_0) := H$. In round $i = 1, \ldots, n$:
+- Prover sends $s_i(X) = \sum_{b_{i+1}, \ldots, b_n \in \{0,1\}} g(r_1, \ldots, r_{i-1}, X, b_{i+1}, \ldots, b_n)$.
+- Verifier checks $\deg s_i \le d$ and $s_i(0) + s_i(1) = s_{i-1}(r_{i-1})$, then sends random $r_i \in \mathbb{F}$.
+
+At the end the verifier checks $s_n(r_n) = g(r_1, \ldots, r_n)$. The soundness error is at most $nd / |\mathbb{F}|$.
+
+</Definition>
+
+<Example title="two variables over F₁₇">
+
+$g(x_1, x_2) = 2x_1x_2 + x_1 + 3x_2 + 1$. Bốn giá trị: $g(0,0) = 1$, $g(0,1) = 4$, $g(1,0) = 2$, $g(1,1) = 7$. Vậy $H = 14$.
+
+**Step 1 — round 1.** Prover tính $s_1(X) = g(X, 0) + g(X, 1) = (X + 1) + (3X + 4) = 4X + 5$.
+
+**Step 2 — check.** $s_1(0) + s_1(1) = 5 + 9 = 14$ ✓. Verifier gửi $r_1 = 4$. Lời khai mới: $s_1(4) = 21 \equiv 4$.
+
+**Step 3 — round 2.** $s_2(X) = g(4, X) = 8X + 4 + 3X + 1 = 11X + 5$. Kiểm tra: $5 + 16 = 21 \equiv 4$ ✓. Verifier gửi $r_2 = 2$: $s_2(2) = 27 \equiv 10$.
+
+**Step 4 — final check.** Tự tính $g(4, 2) = 16 + 4 + 6 + 1 = 27 \equiv 10$ ✓. Chấp nhận.
+
+**Step 5 — a liar.** Prover khai $H = 15$. Hắn phải gửi $s_1'$ với $s_1'(0) + s_1'(1) = 15$, ví dụ $5X + 5$. So với $4X + 5$ thật, hai đường thẳng chỉ gặp nhau tại $X = 0$. Verifier chọn trúng $r_1 = 0$ với xác suất $1/17$. Còn lại, hắn phải nói dối tiếp ở vòng 2.
+
+</Example>
+
+**Aha:** verifier làm khoảng $n$ bước cho tổng $2^n$ số hạng. Khoảng cách theo hàm mũ này là lý do sumcheck dẫn tới định lý IP = PSPACE: một người kiểm tra yếu có thể giám sát một máy tính mạnh hơn hẳn.
+
+<Pitfalls>
+
+- **Chọn $r_i$ trong $\{0, 1\}$.** Khi đó mất toàn bộ sức mạnh khuếch đại và kẻ gian thoát với xác suất lớn ở mỗi vòng.
+- **Quên kiểm tra bậc của $s_i$.** Nếu cho bậc tùy ý, prover gửi được đa thức bậc cao trùng với đa thức thật ở rất nhiều điểm.
+- **Gửi mọi $r_i$ cùng lúc.** Prover phải nói $s_i$ **trước** khi biết $r_i$, đúng như thứ tự trong Schnorr.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Sumcheck quy tổng $2^n$ số hạng về **một** lần tính $g$ tại điểm ngẫu nhiên.
+- Mỗi vòng khử một biến và kiểm tra $s_i(0) + s_i(1)$ khớp lời khai trước.
+- Nói dối lan từ vòng này sang vòng khác, trừ khi trúng nghiệm: xác suất $\le d/|\mathbb{F}|$ mỗi vòng.
+- Lần tính $g$ cuối cùng thường giao cho polynomial commitment.
+
+</Summary>

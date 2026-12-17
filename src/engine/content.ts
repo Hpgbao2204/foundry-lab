@@ -3,10 +3,11 @@ import type { GlossaryEntry, LessonMeta, Track } from '../content-types';
 import tracksJson from '../../content/tracks.json';
 import graphJson from '../../content/graph.json';
 import glossaryJson from '../../content/glossary.json';
+import lessonMetaJson from 'virtual:lesson-meta';
 
 type MdxModule = { default: ComponentType<{ components?: Record<string, unknown> }>; frontmatter: LessonMeta };
 
-const metaModules = import.meta.glob<LessonMeta>('/content/**/*.mdx', { eager: true, import: 'frontmatter' });
+const metaModules = lessonMetaJson as Record<string, LessonMeta>;
 const lazyModules = import.meta.glob<MdxModule>('/content/**/*.mdx');
 
 export const tracks = tracksJson as Track[];

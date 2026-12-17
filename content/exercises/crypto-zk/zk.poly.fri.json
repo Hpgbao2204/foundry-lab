@@ -1,0 +1,118 @@
+[
+  {
+    "id": "zk.poly.fri.fold",
+    "level": "A",
+    "type": "expression",
+    "prompt": "Over $\\mathbb{F}_{17}$ fold $f(x) = 1 + 6x + 4x^2 + 2x^3$ with $\\beta = 3$. Give $f'(x) = f_e(x) + 3 f_o(x)$.",
+    "answer": "19 + 10x",
+    "modulus": 17,
+    "hints": [
+      "Hệ số chẵn: $1, 4$. Hệ số lẻ: $6, 2$.",
+      "$f_e = 1 + 4x$, $f_o = 6 + 2x$.",
+      "$1 + 4x + 18 + 6x$."
+    ],
+    "solution": "$19 + 10x \\equiv 2 + 10x \\pmod{17}$."
+  },
+  {
+    "id": "zk.poly.fri.rounds",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A polynomial has degree less than $2^{20}$. How many FRI folding rounds reduce it to a constant?",
+    "answer": "20",
+    "hints": [
+      "Mỗi vòng giảm nửa.",
+      "$2^{20} \\to 2^{19} \\to \\dots \\to 2^0$.",
+      "\"Degree less than 1\" là hằng số."
+    ],
+    "solution": "20 vòng."
+  },
+  {
+    "id": "zk.poly.fri.queries",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Rate $\\rho = 1/4$. In the proven analysis each query gives $\\log_2(1/\\sqrt{\\rho})$ bits. How many queries are needed for 100 bits?",
+    "answer": "100",
+    "hints": [
+      "$\\sqrt{1/4} = 1/2$.",
+      "$\\log_2 2 = 1$ bit mỗi query.",
+      "$100 / 1$."
+    ],
+    "solution": "100 query. Nếu tin phỏng đoán $\\rho^s$ thì mỗi query được 2 bit và chỉ cần 50. Chênh lệch này là lý do paper phải ghi rõ \"proven\" hay \"conjectured\"."
+  },
+  {
+    "id": "zk.poly.fri.choose-onchain",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "An app verifies one proof per minute on Ethereum, the circuit never changes, and gas is the main cost. Which system fits best?",
+    "options": [
+      "STARK with FRI",
+      "Bulletproofs",
+      "Groth16",
+      "Plain Schnorr"
+    ],
+    "answer": 2,
+    "hints": [
+      "Cột nào trong bảng quyết định gas?",
+      "Circuit không đổi nghĩa là nhược điểm nào biến mất?",
+      "Proof nhỏ, verify hằng số."
+    ],
+    "solution": "Groth16: proof nhỏ nhất, verify vài pairing. Nhược điểm \"setup riêng cho mỗi circuit\" không đáng kể khi circuit cố định."
+  },
+  {
+    "id": "zk.poly.fri.choose-quantum",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A government archive needs proofs that should still be trustworthy in 2060. Which properties matter most, and which system fits?",
+    "options": [
+      "No setup: Bulletproofs",
+      "Hash-only assumptions and no trusted setup: STARK/FRI",
+      "Universal setup: PLONK with KZG",
+      "Smallest proof: Groth16"
+    ],
+    "answer": 1,
+    "hints": [
+      "Cái gì có thể xảy ra trước 2060?",
+      "Discrete log và pairing sụp trước thuật toán Shor.",
+      "Còn lại hệ nào không dùng chúng?"
+    ],
+    "solution": "STARK/FRI chỉ dựa vào hash. Bulletproofs tuy không cần setup nhưng vẫn dựa vào discrete log."
+  },
+  {
+    "id": "zk.poly.fri.one-bad-value",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if a cheating prover changes **one** value in a table of $2^{20}$ evaluations of a low-degree polynomial, FRI will almost surely detect it.",
+    "answer": false,
+    "reasons": [
+      "It is true: Merkle trees detect every change.",
+      "It is true by Schwartz–Zippel.",
+      "The table is still extremely close to a low-degree polynomial, and FRI only rejects tables that are far from all of them.",
+      "It is false because hashes can collide."
+    ],
+    "reason": 2,
+    "hints": [
+      "FRI chứng minh tính chất gì: \"bằng\" hay \"gần\"?",
+      "Xác suất một query ngẫu nhiên trúng đúng vị trí đó?",
+      "Điều này có nguy hiểm không, khi đa thức gần nhất vẫn duy nhất?"
+    ],
+    "solution": "**False.** Một query trúng vị trí sai với xác suất khoảng $2^{-19}$. Nhưng điều đó chấp nhận được: đa thức gần nhất vẫn là duy nhất, nên prover vẫn bị ràng buộc vào nó."
+  },
+  {
+    "id": "zk.poly.fri.fold-identity",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove the folding identity: if $f(x) = f_e(x^2) + x f_o(x^2)$ over a field of odd characteristic and $x \\neq 0$, then $f_e(x^2) = \\frac{f(x)+f(-x)}{2}$ and $f_o(x^2) = \\frac{f(x)-f(-x)}{2x}$. Conclude that $\\deg f' \\le \\lfloor \\deg f / 2 \\rfloor$ for $f' = f_e + \\beta f_o$.",
+    "rubric": [
+      "Writes $f(-x) = f_e(x^2) - x f_o(x^2)$ using $(-x)^2 = x^2$.",
+      "Adds and subtracts the two equations.",
+      "Divides by 2 and $2x$, justified by odd characteristic and $x \\ne 0$.",
+      "Degree: coefficients of $f_e$ are $a_0, a_2, \\ldots$ and of $f_o$ are $a_1, a_3, \\ldots$, so both have degree at most $\\lfloor \\deg f/2 \\rfloor$."
+    ],
+    "hints": [
+      "Thay $x$ bằng $-x$.",
+      "Cộng rồi trừ hai phương trình.",
+      "Muốn chia cho 2 và $2x$ cần điều kiện gì?"
+    ],
+    "solution": "$f(-x) = f_e(x^2) - x f_o(x^2)$. Cộng: $f(x) + f(-x) = 2 f_e(x^2)$. Trừ: $f(x) - f(-x) = 2x f_o(x^2)$. Đặc số lẻ nên 2 khả nghịch, $x \\ne 0$ nên $2x$ khả nghịch; chia ra được hai công thức. Viết $f = \\sum a_i x^i$ thì $f_e(y) = \\sum a_{2j} y^j$, $f_o(y) = \\sum a_{2j+1} y^j$. Chỉ số $2j$ hoặc $2j + 1$ không vượt $\\deg f$ nên $j \\le \\lfloor \\deg f/2 \\rfloor$; tổ hợp $f_e + \\beta f_o$ cũng vậy. ∎"
+  }
+]

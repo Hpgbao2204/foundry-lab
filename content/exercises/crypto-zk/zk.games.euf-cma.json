@@ -1,0 +1,136 @@
+[
+  {
+    "id": "zk.games.euf-cma.key-only",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Textbook RSA with $N = 55$, $e = 3$. You pick $\\sigma = 9$. For which message $m = \\sigma^e \\bmod N$ is it a valid signature?",
+    "answer": "14",
+    "modulus": 55,
+    "verify": {
+      "fn": "modPow",
+      "args": [
+        9,
+        3,
+        55
+      ]
+    },
+    "hints": [
+      "Tính xuôi bằng public key, không cần $d$.",
+      "$9^3 = 729$.",
+      "$13 \\cdot 55 = 715$."
+    ],
+    "solution": "$729 - 715 = 14$. Bạn vừa giả mạo chữ ký trên $14$."
+  },
+  {
+    "id": "zk.games.euf-cma.multiply",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Same key. You know $\\sigma(2) = 18$. Without asking again, compute a valid signature on $m = 4$.",
+    "answer": "49",
+    "modulus": 55,
+    "verify": {
+      "fn": "modPow",
+      "args": [
+        4,
+        27,
+        55
+      ]
+    },
+    "hints": [
+      "$4 = 2 \\cdot 2$.",
+      "$\\sigma(ab) = \\sigma(a)\\sigma(b)$.",
+      "$18^2 = 324$."
+    ],
+    "solution": "$324 = 5 \\cdot 55 + 49$, nên $\\sigma(4) = 49$. Kiểm tra: $49 \\equiv -6$ và $(-6)^3 = -216 \\equiv 4 \\pmod{55}$ ✓."
+  },
+  {
+    "id": "zk.games.euf-cma.collision-bits",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "You need 128-bit security against **collisions**. How many output bits must the hash have?",
+    "answer": "256",
+    "hints": [
+      "Birthday bound.",
+      "Tìm collision của hash $n$ bit tốn khoảng $2^{n/2}$.",
+      "Giải $n/2 = 128$."
+    ],
+    "solution": "$n = 256$. Đó là lý do SHA-**256** đi với AES-**128**."
+  },
+  {
+    "id": "zk.games.euf-cma.strong-vs-weak",
+    "level": "B",
+    "type": "true-false-why",
+    "prompt": "True or false: if $H$ is collision resistant, then it is second-preimage resistant.",
+    "answer": true,
+    "reasons": [
+      "Both need $2^{n/2}$ work.",
+      "It holds only in the random oracle model.",
+      "A second preimage $x' \\ne x$ with $H(x') = H(x)$ is itself a collision, so finding one breaks collision resistance.",
+      "Second preimages never exist."
+    ],
+    "reason": 2,
+    "hints": [
+      "Lấy phản đảo: giả sử tìm được second preimage.",
+      "Một cặp $(x, x')$ cùng hash gọi là gì?",
+      "Reduction: tự chọn $x$, gọi thuật toán kia."
+    ],
+    "solution": "**True.** Chọn ngẫu nhiên $x$, chạy thuật toán tìm second preimage, nhận $x'$. Cặp $(x, x')$ là collision. Đây là reduction một dòng."
+  },
+  {
+    "id": "zk.games.euf-cma.length-extension",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A server computes the tag of a request as $\\text{SHA256}(k \\,\\|\\, m)$. You see one pair $(m, \\text{tag})$ and know $|k|$. What can you do?",
+    "options": [
+      "Compute a valid tag for any message",
+      "Compute a valid tag for $m \\,\\|\\, \\text{pad} \\,\\|\\, m'$ with any suffix $m'$ you like",
+      "Nothing: SHA-256 is one-way",
+      "Recover $k$"
+    ],
+    "answer": 1,
+    "hints": [
+      "SHA-256 xử lý thông điệp theo từng block và giữ một trạng thái.",
+      "Output của nó chính là trạng thái cuối cùng.",
+      "Nạp tag làm trạng thái rồi băm tiếp $m'$."
+    ],
+    "solution": "Tag là trạng thái bên trong sau khi xử lý $k \\| m \\| \\text{pad}$. Nạp lại trạng thái đó rồi chạy tiếp với $m'$ ta được tag hợp lệ. Không lộ $k$, nhưng đã thua trò EUF-CMA. Dùng HMAC."
+  },
+  {
+    "id": "zk.games.euf-cma.nonsense",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "A forger can only produce signatures on random-looking messages it cannot control. Under EUF-CMA, is the scheme secure?",
+    "options": [
+      "Yes, if messages are shorter than 256 bits",
+      "It depends on the hash function",
+      "No: one valid signature on any new message already wins the game",
+      "Yes: random messages are harmless"
+    ],
+    "answer": 2,
+    "hints": [
+      "Chữ E trong EUF nghĩa là gì?",
+      "Existential: tồn tại **một** thông điệp nào đó.",
+      "Có ứng dụng nào ký dữ liệu trông ngẫu nhiên không?"
+    ],
+    "solution": "Không an toàn. Khóa phiên, hash, địa chỉ ví đều trông ngẫu nhiên, nên định nghĩa không phân biệt \"có nghĩa\" hay không."
+  },
+  {
+    "id": "zk.games.euf-cma.hash-then-sign",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Let $\\mathsf{Sign}$ be EUF-CMA secure for 256-bit messages and $H$ collision resistant with 256-bit output. Prove that $\\mathsf{Sign}'(m) = \\mathsf{Sign}(H(m))$ is EUF-CMA secure for long messages.",
+    "rubric": [
+      "Starts from a forgery $(m^*, \\sigma^*)$ against $\\mathsf{Sign}'$ with $m^*$ not among the queries $m_1, \\ldots, m_q$.",
+      "Case 1: $H(m^*) = H(m_i)$ for some $i$. Then $(m^*, m_i)$ is a collision of $H$.",
+      "Case 2: $H(m^*)$ differs from all $H(m_i)$. Then $(H(m^*), \\sigma^*)$ is a forgery against $\\mathsf{Sign}$.",
+      "Explains how the reduction answers queries: hash, then forward to its own signing oracle.",
+      "Concludes $\\mathsf{Adv}' \\le \\mathsf{Adv}_{\\text{coll}} + \\mathsf{Adv}_{\\text{sign}}$, a sum of negligible functions."
+    ],
+    "hints": [
+      "Giả sử có kẻ giả mạo $\\mathsf{Sign}'$. Hắn cho ta cái gì?",
+      "Chia hai trường hợp theo việc $H(m^*)$ có trùng hash của một thông điệp đã hỏi hay không.",
+      "Trường hợp trùng thì ta có collision."
+    ],
+    "solution": "Gọi $(m^*, \\sigma^*)$ là giả mạo, $m^* \\notin \\{m_i\\}$. Reduction trả lời truy vấn $m_i$ bằng cách tính $H(m_i)$ và hỏi oracle ký của mình. Nếu $H(m^*) = H(m_i)$ với $i$ nào đó thì vì $m^* \\neq m_i$ ta có collision. Nếu không, $H(m^*)$ chưa từng được hỏi oracle ký, nên $(H(m^*), \\sigma^*)$ là giả mạo cho $\\mathsf{Sign}$. Hai trường hợp phủ hết, nên $\\mathsf{Adv}' \\le \\mathsf{Adv}_{\\text{coll}} + \\mathsf{Adv}_{\\text{sign}}$, negligible. ∎"
+  }
+]

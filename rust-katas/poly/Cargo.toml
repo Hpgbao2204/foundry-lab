@@ -1,0 +1,8 @@
+[package]
+name = "kata_poly"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+forge_support = { path = "../support" }

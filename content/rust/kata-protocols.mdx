@@ -1,0 +1,81 @@
+---
+id: rust.katas.protocols
+track: rust
+chapter: katas
+title: "Build it: Schnorr proofs and sumcheck"
+minutes: 8
+prerequisites: [rust.katas.curves, zk.sigma.fiat-shamir, zk.poly.sumcheck]
+researchBridge: "Sau hai kata này, bạn đọc được code thật: `ark-ec` cho group, `merlin` cho transcript Fiat–Shamir, và vòng lặp prover của Spartan hay HyperPlonk có cùng hình dạng với hàm `fold` bạn viết."
+flashcards:
+  - front: "Prover cost of sumcheck with a table of 2^n values?"
+    back: "About 2^n + 2^{n−1} + … = O(2^n): the table halves every round."
+  - front: "How do you fold a multilinear table at r?"
+    back: "new[i] = low[i] + r·(high[i] − low[i])."
+  - front: "Why pass g, y, t and the message to the hash in a fixed order?"
+    back: "So the challenge binds the whole statement and no value can be chosen after it."
+  - front: "What do tests for a verifier need besides honest cases?"
+    back: "Tampered claims, messages, keys and lengths that must all be rejected."
+---
+
+<Why>
+
+**Puzzle.** Đây là một verifier qua được mọi test với proof hợp lệ: `fn verify(...) -> bool { true }`. Buồn cười, nhưng lỗi thật thường cùng họ: verifier quên một trong năm điều kiện, và mọi test "proof đúng được chấp nhận" vẫn xanh.
+
+Viết verifier là viết những gì nó **từ chối**. Hai kata cuối tập đúng kỹ năng đó.
+
+</Why>
+
+<Intuition>
+
+**Schnorr không tương tác** ghép ba hàm: `challenge` băm $(g, y, t, m)$, `prove` tính $s = k + cx$, `verify` tính lại $c$ rồi so hai vế. Hai hàm còn lại là hai mặt của lý thuyết: `extract` là special soundness (và cũng là lỗi dùng lại nonce), `simulate` là zero-knowledge.
+
+**Sumcheck** với đa thức multilinear có một cấu trúc dữ liệu tuyệt đẹp: chỉ một **bảng** $2^n$ giá trị. Nửa trên của bảng là $x_1 = 0$, nửa dưới là $x_1 = 1$. Vì $g$ bậc 1 theo $x_1$, chốt $x_1 = r$ chỉ là nội suy tuyến tính giữa hai nửa. Bảng co lại một nửa, và ta lặp lại.
+
+</Intuition>
+
+<Definition title="Folding a multilinear table">
+
+Let $T[b_1 \ldots b_n] = g(b_1, \ldots, b_n)$ with $b_1$ the most significant bit of the index. For $r \in \mathbb{F}$,
+$$
+T_r[i] = (1 - r)\, T[i] + r\, T[i + 2^{n-1}], \qquad 0 \le i \lt 2^{n-1},
+$$
+is the table of $g(r, \cdot)$. After folding with $r_1, \ldots, r_n$ one value remains: $g(r_1, \ldots, r_n)$.
+
+</Definition>
+
+<Example title="the lesson's polynomial as a table">
+
+$g(x_1, x_2) = 2x_1x_2 + x_1 + 3x_2 + 1$ trên $\mathbb{F}_{17}$.
+
+**Step 1 — table.** Thứ tự $(0,0), (0,1), (1,0), (1,1)$: $T = [1, 4, 2, 7]$.
+
+**Step 2 — round 1.** Nửa trên cộng lại $1 + 4 = 5$, nửa dưới $2 + 7 = 9$. Tin nhắn là $(s(0), s(1)) = (5, 9)$: đúng đường thẳng $4X + 5$ của lesson sumcheck.
+
+**Step 3 — fold with $r_1 = 4$.** $1 + 4(2 - 1) = 5$ và $4 + 4(7 - 4) = 16$. Bảng mới $[5, 16]$.
+
+**Step 4 — round 2.** Tin nhắn $(5, 16)$. Verifier tự tính $s_1(4) = 5 + 4 \cdot 4 = 21 \equiv 4$ và $5 + 16 = 21 \equiv 4$ ✓.
+
+**Step 5 — fold with $r_2 = 2$.** $5 + 2 \cdot 11 = 27 \equiv 10 = g(4, 2)$ ✓.
+
+</Example>
+
+**Aha:** tổng công việc của prover là $2^n + 2^{n-1} + \cdots \lt 2^{n+1}$: **tuyến tính** theo kích thước bảng. NTT tốn thêm hệ số $n$. Đây là lý do các hệ proof mới bỏ FFT để dùng sumcheck.
+
+<Pitfalls>
+
+- **Chỉ test đường thành công.** Mỗi điều kiện trong `verify` cần ít nhất một <Term en="negative test">negative test</Term> làm đúng nó thất bại.
+- **Dùng `zip` mà quên so độ dài.** `zip` dừng ở dãy ngắn hơn, nên proof bị cắt ngắn vẫn lọt qua. Một lỗi rất Rust.
+- **Sinh nonce từ RNG yếu.** Trong kata, `k` là tham số để test được. Ngoài đời, sinh nó từ hash của khóa và thông điệp (RFC 6979).
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Schnorr + Fiat–Shamir là năm hàm ngắn; `extract` và `simulate` là lý thuyết viết thành code.
+- Sumcheck multilinear: bảng giá trị, cộng hai nửa, gấp, lặp lại.
+- Prover tuyến tính vì bảng co một nửa mỗi vòng.
+- Verifier tốt được chứng minh bằng negative test.
+
+</Summary>

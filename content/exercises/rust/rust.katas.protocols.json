@@ -1,0 +1,92 @@
+[
+  {
+    "id": "rust.katas.protocols.fold-once",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Over $\\mathbb{F}_{17}$, fold the table $[3, 5, 10, 1]$ with $r = 2$. What is the **first** entry of the new table?",
+    "answer": "0",
+    "modulus": 17,
+    "hints": [
+      "Ghép `low[0]` với `high[0]`.",
+      "$3 + 2 \\cdot (10 - 3)$.",
+      "$17 \\bmod 17$."
+    ],
+    "solution": "$3 + 14 = 17 \\equiv 0$. Phần tử thứ hai: $5 + 2(1 - 5) = -3 \\equiv 14$."
+  },
+  {
+    "id": "rust.katas.protocols.prover-work",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "A sumcheck prover adds up the whole current table in each round. With $n = 10$ variables, how many table entries does it read in total over all rounds (sizes $2^{10}, 2^9, \\ldots, 2^1$)?",
+    "answer": "2046",
+    "hints": [
+      "Chuỗi hình học.",
+      "$2^{11} - 2$.",
+      "Tổng $2^1 + \\dots + 2^{10}$."
+    ],
+    "solution": "$2^{11} - 2 = 2046$, chưa tới hai lần kích thước bảng."
+  },
+  {
+    "id": "rust.katas.protocols.zip-bug",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "This verifier loop has a bug. Which proof does it wrongly accept?\n\n```\nfor ((s0, s1), r) in messages.iter().zip(challenges) {\n    if *s0 + *s1 != expected { return false; }\n    expected = line(*s0, *s1, *r);\n}\nexpected == final_eval\n```",
+    "options": [
+      "None, the loop is correct",
+      "A proof with the wrong `final_eval`",
+      "An empty message list with `final_eval` equal to the false claim",
+      "A message list with one wrong sum"
+    ],
+    "answer": 2,
+    "hints": [
+      "`zip` dừng khi nào?",
+      "Với danh sách rỗng, vòng lặp chạy mấy lần?",
+      "Khi đó `expected` bằng gì?"
+    ],
+    "solution": "Danh sách rỗng: không kiểm tra gì, `expected` vẫn là claim. Nếu kẻ gian cũng ảnh hưởng được `final_eval` thì claim sai được chấp nhận. Kiểm tra `messages.len() == challenges.len()` trước."
+  },
+  {
+    "id": "rust.katas.protocols.schnorr",
+    "level": "B",
+    "type": "code-rust",
+    "prompt": "Implement the strong Fiat–Shamir challenge, `prove`, `verify`, the nonce-reuse attack `extract`, and the simulator.",
+    "kata": "schnorr",
+    "hints": [
+      "Đọc lại lesson Schnorr: mỗi hàm là một công thức.",
+      "`challenge` gọi `toy_hash(&[g.0, y.0, t.0, msg])`. Số mũ lấy từ `.0` của phần tử `Fp<Q>`.",
+      "`simulate`: $y^{-c}$ viết là `y.pow((-c).0)` vì $y$ có order $Q$."
+    ],
+    "solution": "Prover and verifier must build the challenge the same way:\n\n```rust\nlet c: Fp<Q> = challenge(g, y, proof.t, msg);\ng.pow(proof.s.0) == proof.t * y.pow(c.0)\n```\n\n`extract` là $(s_1 - s_2)(c_1 - c_2)^{-1}$, trả `None` khi hai challenge bằng nhau. Toàn bộ lời giải: `rust-katas/schnorr/solution.rs`."
+  },
+  {
+    "id": "rust.katas.protocols.sumcheck",
+    "level": "B",
+    "type": "code-rust",
+    "prompt": "Implement `round_message`, `fold`, the prover loop and the verifier for a multilinear table.",
+    "kata": "sumcheck",
+    "hints": [
+      "`table.split_at(table.len() / 2)` cho hai nửa.",
+      "`fold`: ghép hai nửa bằng `zip`, mỗi cặp là một phép nội suy tuyến tính.",
+      "`verify`: giữ biến `expected`, bắt đầu bằng claim; nhớ so độ dài trước."
+    ],
+    "solution": "One helper does the interpolation for both sides:\n\n```rust\nfn line<const P: u64>(at0: Fp<P>, at1: Fp<P>, r: Fp<P>) -> Fp<P> {\n    at0 + r * (at1 - at0)\n}\n```\n\nProver dùng nó để gấp bảng, verifier dùng nó để tính $s_i(r_i)$. Toàn bộ lời giải: `rust-katas/sumcheck/solution.rs`."
+  },
+  {
+    "id": "rust.katas.protocols.fold-correct",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that for multilinear $g$ the folded table $T_r[i] = (1-r)T[i] + rT[i + 2^{n-1}]$ contains exactly the values of $g(r, b_2, \\ldots, b_n)$ on the boolean cube.",
+    "rubric": [
+      "Fixes $b_2, \\ldots, b_n$ and sets $h(X) = g(X, b_2, \\ldots, b_n)$, a polynomial of degree at most 1.",
+      "Uses that a line is determined by two values: $h(X) = (1 - X)h(0) + X h(1)$.",
+      "Identifies $h(0) = T[i]$ and $h(1) = T[i + 2^{n-1}]$, since $b_1$ is the top index bit.",
+      "Evaluates at $X = r$ to conclude."
+    ],
+    "hints": [
+      "Chốt mọi biến trừ biến đầu.",
+      "Multilinear nghĩa là bậc tối đa 1 theo mỗi biến.",
+      "Bit cao nhất của chỉ số là $b_1$."
+    ],
+    "solution": "Cho $i$ có biểu diễn nhị phân $b_2 \\ldots b_n$. Đặt $h(X) = g(X, b_2, \\ldots, b_n)$, bậc $\\le 1$ vì $g$ multilinear. Hai đa thức bậc $\\le 1$ trùng nhau tại 0 và 1 thì bằng nhau, nên $h(X) = (1-X)h(0) + Xh(1)$. Vì $b_1$ là bit cao nhất, $h(0) = T[i]$, $h(1) = T[i + 2^{n-1}]$. Thay $X = r$: $g(r, b_2, \\ldots, b_n) = T_r[i]$. ∎"
+  }
+]

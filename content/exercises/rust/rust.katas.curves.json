@@ -1,0 +1,89 @@
+[
+  {
+    "id": "rust.katas.curves.triple-order",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "On $y^2 = x^3 + 2x + 3$ over $\\mathbb{F}_{97}$, $P = (3, 6)$ has order 5. Which $k \\in \\{0, \\ldots, 4\\}$ satisfies $1234567 \\cdot P = kP$?",
+    "answer": "2",
+    "modulus": 5,
+    "verify": {
+      "fn": "mod",
+      "args": [
+        1234567,
+        5
+      ]
+    },
+    "hints": [
+      "Scalar rút gọn theo order của điểm.",
+      "$1234567 \\bmod 5$.",
+      "Chỉ cần nhìn chữ số cuối."
+    ],
+    "solution": "Chữ số cuối là 7, $7 \\bmod 5 = 2$, nên kết quả là $2P = (80, 10)$."
+  },
+  {
+    "id": "rust.katas.curves.missing-case",
+    "level": "A",
+    "type": "multiple-choice",
+    "prompt": "This addition handles infinity, then uses the chord slope whenever `x1 != x2` and the tangent slope otherwise. Which inputs break it?",
+    "options": [
+      "$P$ and $P$ with $y \\neq 0$",
+      "Two points with different $x$",
+      "$P$ and $-P$",
+      "A point with $y = 0$ added to itself"
+    ],
+    "answer": [
+      2,
+      3
+    ],
+    "hints": [
+      "\"Otherwise\" ở đây nghĩa là $x_1 = x_2$.",
+      "Cùng $x$ có hai khả năng cho $y$.",
+      "Khi nào tiếp tuyến thẳng đứng?"
+    ],
+    "solution": "Cùng $x$ nhưng $y$ đối nhau thì kết quả phải là $\\mathcal{O}$, code lại dùng tiếp tuyến và trả về điểm sai **một cách im lặng**. Với $y = 0$ thì chia cho 0."
+  },
+  {
+    "id": "rust.katas.curves.curve",
+    "level": "B",
+    "type": "code-rust",
+    "prompt": "Implement negation, addition (all four cases) and double-and-add for points on a short Weierstrass curve.",
+    "kata": "curve",
+    "hints": [
+      "Dùng `match (p, q)` để tách điểm vô cực trước.",
+      "Cùng $x$: kiểm tra $y$ để phân biệt đối nhau và nhân đôi. `mul` giống hệt `pow`, thay nhân bằng `add`.",
+      "`(Infinity, r) | (r, Infinity) => return r` gộp được hai trường hợp đầu."
+    ],
+    "solution": "The heart is choosing the slope after the special cases are gone:\n\n```rust\nlet (num, den) = if x1 == x2 {\n    if y1 != y2 || y1 == Fp::ZERO {\n        return Infinity; // vertical line\n    }\n    (Fp::new(3) * x1 * x1 + a, Fp::new(2) * y1) // tangent\n} else {\n    (y2 - y1, x2 - x1) // chord\n};\n```\n\nSau đó `den` chắc chắn khác 0. Toàn bộ lời giải: `rust-katas/curve/solution.rs`."
+  },
+  {
+    "id": "rust.katas.curves.pedersen",
+    "level": "B",
+    "type": "code-rust",
+    "prompt": "Implement Pedersen commitments: commit, verify, homomorphic sum, and the trapdoor opening for someone who knows $t = \\log_g h$.",
+    "kata": "pedersen",
+    "hints": [
+      "Nhìn kiểu dữ liệu: cái nào là `Fp<P>`, cái nào là `Fp<Q>`?",
+      "`sum` của commitment là **tích** các phần tử group. Phần tử trung hòa là 1.",
+      "`equivocate`: giải $m + t r = m_2 + t r_2$ theo $r_2$."
+    ],
+    "solution": "Equivocation is one line of algebra in the exponent field:\n\n```rust\nSome(r + (m - m2) * t.inv()?)\n```\n\nTừ $m + tr = m_2 + t r_2$ suy ra $r_2 = r + (m - m_2)/t$. Dấu `?` trả `None` khi $t = 0$. Toàn bộ lời giải: `rust-katas/pedersen/solution.rs`."
+  },
+  {
+    "id": "rust.katas.curves.invalid-curve",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "The addition formula never uses $B$. Explain why a server that multiplies its secret $k$ with an attacker's point, without checking that the point is on the curve, can leak $k \\bmod r$ for small primes $r$. Then show how the attacker recovers $k$.",
+    "rubric": [
+      "Any $(x, y)$ lies on some curve $y^2 = x^3 + Ax + B'$, and the same formulas compute in that curve's group.",
+      "The attacker picks $B'$ so that the group has a point $T$ of small prime order $r$.",
+      "The answer $kT$ has only $r$ possibilities, so trying all reveals $k \\bmod r$.",
+      "Repeats with different small primes and combines with the Chinese Remainder Theorem once the product exceeds the group order."
+    ],
+    "hints": [
+      "Điểm bất kỳ nằm trên curve nào, nếu ta được tự chọn $B'$?",
+      "Điểm có order nhỏ $r$ cho bao nhiêu kết quả khác nhau?",
+      "Ghép các phần dư lại bằng định lý nào?"
+    ],
+    "solution": "Cho $(x, y)$ bất kỳ, đặt $B' = y^2 - x^3 - Ax$: điểm nằm trên curve $E'$ với cùng $A$, và công thức cộng (không chứa $B$) tính đúng trong $E'$. Kẻ tấn công chọn $B'$ để $E'$ có điểm $T$ order nguyên tố nhỏ $r$. Server trả $kT$, chỉ phụ thuộc $k \\bmod r$; thử $r$ khả năng là biết. Lặp với các $r_i$ khác nhau, khi $\\prod r_i > q$ thì CRT cho đúng $k$. Cách chặn: kiểm tra $y^2 = x^3 + Ax + B$ trước khi dùng. ∎"
+  }
+]

@@ -1,0 +1,89 @@
+---
+id: rust.katas.field
+track: rust
+chapter: katas
+title: "Build it: a prime field and polynomials, tested properly"
+minutes: 8
+prerequisites: [rust.basics.generics, rust.basics.error-handling, math.poly.lagrange-interpolation]
+researchBridge: "Đây là tầng dưới cùng của mọi thư viện ZK như arkworks hay halo2. Lỗi ở tầng này (tràn số, quên rút gọn) làm sai mọi thứ phía trên mà không báo động gì."
+flashcards:
+  - front: "Why multiply field elements through u128?"
+    back: "The product of two 61-bit numbers needs up to 122 bits; u64 would overflow."
+  - front: "How do you subtract in F_p without going negative?"
+    back: "Compute (a + p − b) mod p."
+  - front: "What is a property test?"
+    back: "A test that checks a law (like a·a⁻¹ = 1) over many inputs instead of one example."
+  - front: "Debug versus release overflow in Rust?"
+    back: "Debug builds panic; release builds wrap silently unless overflow checks are enabled."
+---
+
+<Why>
+
+**Puzzle.** Hàm nhân của bạn qua hết 50 test với $p = 97$. Đổi sang $p = 2^{61} - 1$ thì kết quả sai. Không test nào báo, không cảnh báo nào hiện ra. Dòng `(a * b) % p` có gì sai?
+
+Không gì sai về **toán**. Sai ở chỗ `a * b` cần 122 bit mà `u64` chỉ có 64. Lesson này dựng field bằng tay, và dựng luôn cái lưới để bắt loại lỗi đó.
+
+</Why>
+
+<Intuition>
+
+Bạn đã có đủ mảnh ghép: struct với const generic `Fp<const P: u64>`, trait `Add`/`Mul`, square-and-multiply, và định lý Fermat nhỏ cho nghịch đảo. Giờ là lúc ghép lại.
+
+Ba cái bẫy khi đi từ giấy sang máy:
+
+1. **Nhân:** nâng lên `u128`, nhân, lấy mod, hạ xuống `u64`.
+2. **Trừ:** `a - b` trên số không dấu bị tràn xuống khi $a \lt b$. Cộng $p$ trước.
+3. **Biểu diễn duy nhất:** luôn giữ giá trị trong $[0, p)$. Nếu để lọt $p$ và $0$ cùng tồn tại thì `==` nói dối.
+
+Và test bằng **luật**, đừng chỉ bằng ví dụ. "$a \cdot a^{-1} = 1$ với mọi $a \neq 0$" là một <Term en="property test">property test</Term>: một dòng thay cho hàng nghìn ví dụ.
+
+</Intuition>
+
+<Definition title="Canonical representation">
+
+`Fp<P>` stores the unique $x \in \{0, \ldots, P-1\}$ for each class mod $P$. Every constructor and operation must return a canonical value; then derived `==` equals mathematical equality.
+
+With $a, b \lt P \lt 2^{64}$: $a + b \lt 2^{65}$ and $ab \lt 2^{128}$, so `u128` holds every intermediate result.
+
+</Definition>
+
+<Example title="catch the overflow with one law">
+
+```rust
+fn mul_bad(a: u64, b: u64, p: u64) -> u64 {
+    a.wrapping_mul(b) % p // what release mode does
+}
+```
+
+**Step 1 — pick a law with a known answer.** $(-1) \cdot (-1) = 1$ trong mọi field. Ở đây $-1$ là $p - 1$, số lớn nhất có thể: đúng chỗ dễ tràn nhất.
+
+**Step 2 — compute by hand mod $2^{64}$.** $p = 2^{61} - 1$, $p - 1 = 2^{61} - 2$. Bình phương: $2^{122} - 2^{63} + 4$.
+
+**Step 3 — what u64 keeps.** Mod $2^{64}$ thì $2^{122}$ biến mất, còn $2^{64} - 2^{63} + 4 = 2^{63} + 4$.
+
+**Step 4 — reduce.** $2^{63} = 4 \cdot 2^{61} \equiv 4 \pmod p$, nên kết quả là $8$. Đáng lẽ phải là $1$.
+
+**Step 5 — fix.** `((a as u128 * b as u128) % p as u128) as u64` cho đúng $1$.
+
+</Example>
+
+**Aha:** chọn đầu vào ở **biên** ($0$, $1$, $p - 1$) đáng giá hơn nghìn đầu vào ngẫu nhiên nhỏ. Phần lớn lỗi số học sống ở biên.
+
+<Pitfalls>
+
+- **Quên `% P` trong `new`.** Mọi phép sau đó vẫn chạy, chỉ có `==` thỉnh thoảng sai.
+- **Tính nghịch đảo của 0.** $0^{p-2} = 0$: không panic, chỉ im lặng trả về sai. Trả `Option` để người gọi phải nghĩ.
+- **Dùng code này cho khóa thật.** `pow` ở đây rẽ nhánh theo bit của số mũ, nên lộ bí mật qua thời gian. Thư viện thật dùng code constant-time.
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Nhân qua `u128`, trừ bằng cách cộng $p$ trước, luôn giữ dạng chuẩn.
+- Nghịch đảo: $a^{p-2}$ theo Fermat, `None` cho 0.
+- Test bằng luật đại số và bằng giá trị biên.
+- Ghi nhớ khoảng cách giữa "đúng" và "an toàn": constant-time là chuyện khác.
+
+</Summary>

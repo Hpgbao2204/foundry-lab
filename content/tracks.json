@@ -144,6 +144,15 @@
           "rust.basics.generics",
           "rust.basics.lifetimes"
         ]
+      },
+      {
+        "id": "katas",
+        "title": "Build crypto from scratch",
+        "lessons": [
+          "rust.katas.field",
+          "rust.katas.curves",
+          "rust.katas.protocols"
+        ]
       }
     ]
   },

@@ -1,0 +1,91 @@
+[
+  {
+    "id": "rust.katas.field.bits-needed",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "$a, b < p = 2^{61} - 1$. At most how many bits does the integer product $a \\cdot b$ need?",
+    "answer": "122",
+    "hints": [
+      "Mỗi số tối đa 61 bit.",
+      "Tích hai số $m$ và $n$ bit có tối đa $m + n$ bit.",
+      "$61 + 61$."
+    ],
+    "solution": "122 bit, gần gấp đôi sức chứa của `u64`."
+  },
+  {
+    "id": "rust.katas.field.pow-steps",
+    "level": "A",
+    "type": "numeric",
+    "prompt": "Square-and-multiply computes $a^{e}$ with $e = 2^{61} - 3$ using one squaring per bit of $e$. How many bits does $e$ have?",
+    "answer": "61",
+    "hints": [
+      "$2^{60} \\le e < 2^{61}$.",
+      "Số có $k$ bit nằm trong $[2^{k-1}, 2^k)$.",
+      "Vậy $k = 61$."
+    ],
+    "solution": "61 bit, nên chỉ khoảng 61 lần bình phương thay vì hai tỉ tỉ phép nhân."
+  },
+  {
+    "id": "rust.katas.field.law-choice",
+    "level": "B",
+    "type": "multiple-choice",
+    "prompt": "You want one property test that catches a subtraction that underflows. Which law is best?",
+    "options": [
+      "`(a + b) - b == a` for a + b below P",
+      "`a - a == 0` for all a",
+      "`(a - b) + b == a` for all a, b, including a < b",
+      "`a - 0 == a` for all a"
+    ],
+    "answer": 2,
+    "hints": [
+      "Lỗi xảy ra khi nào?",
+      "Khi $a < b$.",
+      "Luật nào thật sự chạy qua trường hợp đó?"
+    ],
+    "solution": "Chỉ luật đầu chạm tới $a < b$. Luật cuối, với $a + b < P$, không bao giờ đi xuống dưới 0."
+  },
+  {
+    "id": "rust.katas.field.field",
+    "level": "B",
+    "type": "code-rust",
+    "prompt": "Implement the field `Fp<P>`: `new`, `pow`, `inv` and the three operators. P can be as large as $2^{61} - 1$.",
+    "kata": "field",
+    "hints": [
+      "Giữ bất biến: giá trị luôn nằm trong `0..P`.",
+      "`u128` cho phép nhân; cộng `P` trước khi trừ; Fermat cho nghịch đảo.",
+      "Bắt đầu bằng `new`: `Fp(x % P)`. Rồi làm `Mul`, vì `pow` và `inv` đều cần nó."
+    ],
+    "solution": "The three operators go through `u128` so nothing overflows:\n\n```rust\nimpl<const P: u64> Mul for Fp<P> {\n    type Output = Self;\n    fn mul(self, rhs: Self) -> Self {\n        Fp(((self.0 as u128 * rhs.0 as u128) % P as u128) as u64)\n    }\n}\n```\n\nTrừ thì dùng `self.0 as u128 + P as u128 - rhs.0 as u128`. `pow` là square-and-multiply, `inv` trả `None` khi `self.0 == 0`, ngược lại `Some(self.pow(P - 2))`. Toàn bộ lời giải: `rust-katas/field/solution.rs`."
+  },
+  {
+    "id": "rust.katas.field.poly",
+    "level": "B",
+    "type": "code-rust",
+    "prompt": "Implement Horner evaluation, schoolbook multiplication, and Lagrange interpolation at one point.",
+    "kata": "poly",
+    "hints": [
+      "Ba hàm độc lập. Làm `eval` trước vì test của `mul` dùng tới nó.",
+      "`eval`: đi từ hệ số cao xuống, `acc * x + c`. `mul`: `out[i + j] += a[i] * b[j]`.",
+      "`interpolate_at`: với mỗi $i$, gom tử $\\prod (at - x_j)$ và mẫu $\\prod (x_i - x_j)$ rồi nghịch đảo **một** lần."
+    ],
+    "solution": "The trick in `interpolate_at` is to let `?` reject duplicate points:\n\n```rust\nsum = sum + yi * num * den.inv()?; // den = 0 exactly when some xi = xj\n```\n\nVì field không có zero divisor, tích các hiệu bằng 0 khi và chỉ khi có hai $x$ trùng nhau. Toàn bộ lời giải: `rust-katas/poly/solution.rs`."
+  },
+  {
+    "id": "rust.katas.field.overflow-proof",
+    "level": "C",
+    "type": "proof-write",
+    "prompt": "Prove that computing $(a + P - b) \\bmod P$ in `u128` is always correct for canonical $a, b \\in [0, P)$ with $P < 2^{64}$: no overflow, no underflow, and the canonical representative of $a - b$.",
+    "rubric": [
+      "No underflow: $P - b > 0$, so $a + P - b > 0$.",
+      "No overflow: $a + P - b \\le a + P < 2P < 2^{65} < 2^{128}$.",
+      "Correct class: $a + P - b \\equiv a - b \\pmod P$.",
+      "Canonical: the result of mod $P$ is in $[0, P)$, and that representative is unique."
+    ],
+    "hints": [
+      "Chặn dưới và chặn trên biểu thức.",
+      "Cộng $P$ không đổi lớp đồng dư.",
+      "Đại diện trong $[0, P)$ là duy nhất."
+    ],
+    "solution": "Vì $b < P$: $a + P - b \\ge P - b > 0$. Vì $a < P$, $b \\ge 0$: $a + P - b < 2P < 2^{65}$, nằm gọn trong `u128` (kể cả tổng trung gian $a + P$). $a + P - b \\equiv a - b \\pmod P$, và phép lấy dư trả về đại diện duy nhất trong $[0, P)$. ∎"
+  }
+]

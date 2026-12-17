@@ -618,5 +618,20 @@
     "en": "oracle manipulation",
     "vi": "thao túng nguồn giá",
     "explain": "Làm lệch dữ liệu giá mà contract khác đang tin."
+  },
+  {
+    "en": "property test",
+    "vi": "kiểm thử theo tính chất",
+    "explain": "Kiểm tra một quy luật đúng với nhiều đầu vào, thay vì so với một kết quả viết tay."
+  },
+  {
+    "en": "projective coordinates",
+    "vi": "tọa độ xạ ảnh",
+    "explain": "Viết điểm bằng ba số (X : Y : Z) để cộng điểm mà không cần phép chia."
+  },
+  {
+    "en": "negative test",
+    "vi": "kiểm thử phải thất bại",
+    "explain": "Test xác nhận rằng đầu vào sai bị từ chối; với verifier, đây là phần quan trọng hơn."
   }
 ]

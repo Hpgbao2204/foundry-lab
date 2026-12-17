@@ -162,5 +162,20 @@
     "sec.os.isolation",
     "sec.analysis.symbolic",
     "zk.formal.protocol-verification"
+  ],
+  "rust.katas.field": [
+    "rust.basics.generics",
+    "rust.basics.error-handling",
+    "math.poly.lagrange-interpolation"
+  ],
+  "rust.katas.curves": [
+    "rust.katas.field",
+    "math.ec.scalar-dlog",
+    "zk.commit.pedersen"
+  ],
+  "rust.katas.protocols": [
+    "rust.katas.curves",
+    "zk.sigma.fiat-shamir",
+    "zk.poly.sumcheck"
   ]
 }

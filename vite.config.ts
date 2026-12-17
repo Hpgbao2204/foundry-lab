@@ -6,11 +6,18 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
+import { handle as handleRust } from './server/rust-runner.mjs';
 import { lessonMeta } from './scripts/lesson-meta';
 
 export default defineConfig({
   plugins: [
     lessonMeta(),
+    {
+      name: 'rust-runner',
+      configureServer(server) {
+        server.middlewares.use('/api/rust', (req, res) => void handleRust(req, res));
+      },
+    },
     {
       enforce: 'pre',
       ...mdx({
@@ -21,7 +28,8 @@ export default defineConfig({
     react({ include: /\.(jsx|js|mdx|md|tsx|ts)$/ }),
   ],
   resolve: { dedupe: ['react', 'react-dom'] },
-  server: { host: '127.0.0.1', port: 5173 },
+  worker: { format: 'es' },
+  server: { host: '127.0.0.1', port: 5173, watch: { ignored: ['**/rust-katas/**/target/**', '**/drafts/**'] } },
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],

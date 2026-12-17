@@ -1,0 +1,88 @@
+---
+id: rust.katas.curves
+track: rust
+chapter: katas
+title: "Build it: elliptic curve points and Pedersen commitments"
+minutes: 8
+prerequisites: [rust.katas.field, math.ec.scalar-dlog, zk.commit.pedersen]
+researchBridge: "Trường hợp đặc biệt trong công thức cộng điểm là nguồn lỗi kinh điển của các thư viện curve. Viết tay một lần sẽ hiểu vì sao Ed25519 chọn công thức \"complete\" không có ngoại lệ."
+flashcards:
+  - front: "Why model a point as an enum?"
+    back: "The point at infinity has no coordinates; an enum forces every match to handle it."
+  - front: "Four cases of affine point addition?"
+    back: "Infinity, opposite points (vertical line), doubling (tangent), and the general chord."
+  - front: "Why are Pedersen messages Fp<Q> but commitments Fp<P>?"
+    back: "Messages are exponents, which live modulo the group order Q; commitments are group elements modulo P."
+  - front: "Why avoid the affine formula in real libraries?"
+    back: "Each addition needs an inversion, which costs many multiplications; projective coordinates avoid it."
+---
+
+<Why>
+
+**Puzzle.** Bạn viết hàm cộng điểm theo đúng công thức chord trong sách. Nó đúng với gần như mọi cặp điểm ngẫu nhiên. Rồi ai đó gửi vào $P$ và $P$, và chương trình chia cho 0. Với một kẻ tấn công, "gần như mọi" nghĩa là "trừ những chỗ tôi sẽ chọn".
+
+Ở kata này, bạn để **compiler** nhắc mình về các ngoại lệ.
+
+</Why>
+
+<Intuition>
+
+Điểm vô cực không có tọa độ. Nếu viết `struct Point { x, y, is_infinity: bool }` thì bạn có thể quên kiểm tra cờ. Nếu viết
+
+```rust
+enum Point<const P: u64> {
+    Infinity,
+    Affine { x: Fp<P>, y: Fp<P> },
+}
+```
+
+thì không lấy được `x` mà không `match` trước. Trạng thái sai **không viết ra được**.
+
+Ý thứ hai là hai loại modulo. Trong Pedersen $C = g^m h^r$, phần tử group sống mod $P$, còn số mũ sống mod $Q$ (order). Với const generic, `Fp<23>` và `Fp<11>` là hai kiểu khác nhau, nên lỗi "rút gọn số mũ mod $p$" trở thành lỗi compile.
+
+</Intuition>
+
+<Definition title="Affine group law, case by case">
+
+For $P_1 = (x_1, y_1)$, $P_2 = (x_2, y_2)$ on $y^2 = x^3 + Ax + B$:
+- if either is $\mathcal{O}$, return the other;
+- if $x_1 = x_2$ and ($y_1 \neq y_2$ or $y_1 = 0$), return $\mathcal{O}$;
+- slope $s = \frac{3x_1^2 + A}{2y_1}$ if the points are equal, otherwise $s = \frac{y_2 - y_1}{x_2 - x_1}$;
+- $x_3 = s^2 - x_1 - x_2$, $y_3 = s(x_1 - x_3) - y_1$.
+
+</Definition>
+
+<Example title="2P on y² = x³ + 2x + 3 over F₉₇, P = (3, 6)">
+
+**Step 1 — which case?** Hai điểm bằng nhau, $y = 6 \neq 0$: tiếp tuyến.
+
+**Step 2 — slope.** $s = \frac{3 \cdot 9 + 2}{12} = \frac{29}{12}$. $12^{-1} \bmod 97 = 89$ vì $12 \cdot 89 = 1068 = 11 \cdot 97 + 1$. $s = 29 \cdot 89 = 2581 \equiv 59$.
+
+**Step 3 — x₃.** $59^2 = 3481 \equiv 86$, trừ $6$: $80$.
+
+**Step 4 — y₃.** $59 \cdot (3 - 80) - 6 = 59 \cdot 20 - 6 = 1174 \equiv 10$. (Vì $-77 \equiv 20$.)
+
+**Step 5 — then 3P.** $(80, 10) + (3, 6) = (80, 87)$. Nhìn kỹ: cùng $x$, $y$ đối nhau: $3P = -2P$, nên $5P = \mathcal{O}$. Điểm này chỉ có order 5. Test `scalar_multiplication` chạy qua đúng chỗ đó.
+
+</Example>
+
+**Aha:** một công thức với bốn nhánh `if` phụ thuộc dữ liệu còn là một side channel: thời gian chạy cho biết nhánh nào được đi. Công thức "complete" của Edwards curve giải quyết cả hai vấn đề cùng lúc: không ngoại lệ, không nhánh.
+
+<Pitfalls>
+
+- **Quên trường hợp $y = 0$ khi nhân đôi.** Tiếp tuyến thẳng đứng, mẫu $2y = 0$.
+- **Tính lại nghịch đảo cho từng phép cộng trong code thật.** Một phép nghịch đảo tốn cỡ trăm phép nhân. Người ta dùng <Term en="projective coordinates">projective coordinates</Term> và chỉ chia một lần ở cuối.
+- **Nhận điểm từ bên ngoài mà không kiểm tra nó nằm trên curve.** Công thức trên không dùng tới $B$, nên nó vui vẻ tính trên một curve khác, yếu hơn, do kẻ tấn công chọn (invalid curve attack).
+
+</Pitfalls>
+
+<Exercises />
+
+<Summary>
+
+- Dùng enum để trạng thái sai không viết ra được.
+- Bốn trường hợp khi cộng điểm, kể cả $y = 0$.
+- Group element mod $P$, số mũ mod $Q$: để kiểu dữ liệu canh giúp.
+- Luôn kiểm tra điểm nhận từ ngoài có nằm trên curve.
+
+</Summary>

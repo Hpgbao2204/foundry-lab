@@ -7,6 +7,7 @@ import { hashString, mulberry32, shuffle } from '../generators/rng';
 import { recordAttempt } from '../engine/redo';
 import { db } from '../db/db';
 import { MathText } from './MathText';
+import { CodeExercise } from './CodeExercise';
 
 const TYPE_LABEL: Record<Exercise['type'], string> = {
   numeric: 'numeric',
@@ -51,9 +52,8 @@ function ExerciseInner({ exercise, seed, index, onReroll }: { exercise: Exercise
 
   const hintsUsed = hints + (solution === 'shown' && !solved ? 1 : 0);
 
-  const submit = async () => {
-    if (ex.type === 'code-python' || ex.type === 'code-rust') return;
-    const r = grade(ex, response);
+  const submit = async (answer: Response = response) => {
+    const r = grade(ex, answer);
     setResult(r);
     if (r.correct) setSolved(true);
     await recordAttempt(db, exercise.id, r.correct, hintsUsed);
@@ -102,7 +102,7 @@ function ExerciseInner({ exercise, seed, index, onReroll }: { exercise: Exercise
       <MathText block text={ex.prompt} className="whitespace-pre-line font-serif text-[1.05rem] leading-relaxed" />
 
       <div className="mt-4">
-        <Inputs ex={ex} response={response} setResponse={setResponse} result={result} />
+        <Inputs ex={ex} response={response} setResponse={setResponse} result={result} onCodeResult={(passed) => void submit({ type: ex.type as 'code-python' | 'code-rust', passed })} />
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -166,8 +166,9 @@ function initialResponse(ex: Exercise): Response {
       return { type: 'proof-order', order: shuffledOrder(ex.id, ex.steps.length) };
     case 'proof-write':
       return { type: 'proof-write', text: '', checked: ex.rubric.map(() => false) };
-    default:
-      return { type: 'numeric', value: '' };
+    case 'code-python':
+    case 'code-rust':
+      return { type: ex.type, passed: false };
   }
 }
 
@@ -182,9 +183,9 @@ export function shuffledOrder(id: string, n: number): number[] {
   return idx.reverse();
 }
 
-type InputsProps = { ex: Exercise; response: Response; setResponse: (r: Response) => void; result: GradeResult | null };
+type InputsProps = { ex: Exercise; response: Response; setResponse: (r: Response) => void; result: GradeResult | null; onCodeResult: (passed: boolean) => void };
 
-function Inputs({ ex, response, setResponse, result }: InputsProps) {
+function Inputs({ ex, response, setResponse, result, onCodeResult }: InputsProps) {
   const [selfCheck, setSelfCheck] = useState(false);
   const partClass = (i: number) =>
     result?.parts ? (result.parts[i] ? 'border-emerald-600' : 'border-rose-500') : '';
@@ -363,10 +364,6 @@ function Inputs({ ex, response, setResponse, result }: InputsProps) {
 
     case 'code-python':
     case 'code-rust':
-      return (
-        <p className="text-sm text-neutral-500">
-          {ex.type === 'code-rust' ? `Rust kata “${ex.kata}” — runner arrives in M6.` : 'Python (Pyodide) runner arrives in M7.'}
-        </p>
-      );
+      return <CodeExercise ex={ex} onResult={onCodeResult} />;
   }
 }

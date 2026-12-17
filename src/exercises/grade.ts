@@ -104,6 +104,7 @@ export function grade(ex: Exercise, r: Response): GradeResult {
 
     case 'code-python':
     case 'code-rust':
-      return no('Code runners arrive in M6 (Rust) and M7 (Python).');
+      // the runner already executed the tests; here we only record the outcome
+      return (r as Extract<Response, { type: 'code-python' | 'code-rust' }>).passed ? ok('All tests pass.') : no('Some tests fail — read the first failing one.');
   }
 }

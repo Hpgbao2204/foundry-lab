@@ -10,6 +10,7 @@ import { VERIFY, CHECKS } from '../src/exercises/registry';
 import { GENERATORS, instantiate } from '../src/generators';
 import { parseNumber } from '../src/exercises/parse';
 import { shuffledOrder } from '../src/widgets/ExerciseCard';
+import { kataExists, kataStarter } from '../src/runners/katas';
 import type { Exercise } from '../src/exercises/types';
 
 const lessons = allLessons();
@@ -106,6 +107,15 @@ describe.each(all.map(({ ex }) => [ex.id, ex] as const))('%s', (_id, ex) => {
         expect(grade(inst, { type: 'proof-order', order: shuffled }).correct, 'initial shuffle must not be solved already').toBe(false);
         break;
       }
+      case 'code-rust':
+        expect(kataExists(inst.kata), `missing rust-katas/${inst.kata}`).toBe(true);
+        expect(kataStarter(inst.kata)).toContain('todo!()');
+        break;
+      case 'code-python':
+        // `npm run check-code` runs the solution; here only the shape
+        expect(inst.tests).toMatch(/def test_\w+\(/);
+        expect(inst.solution).toContain('```python\n');
+        break;
       case 'proof-write':
         expect(inst.rubric.length).toBeGreaterThanOrEqual(2);
         break;

@@ -111,8 +111,8 @@ export type Response =
   | { type: 'step-fill'; blanks: string[] }
   | { type: 'proof-order'; order: number[] } // indices into exercise.steps
   | { type: 'proof-write'; text: string; checked: boolean[] }
-  | { type: 'code-python'; code: string }
-  | { type: 'code-rust'; code: string };
+  | { type: 'code-python'; passed: boolean }
+  | { type: 'code-rust'; passed: boolean };
 
 export interface GradeResult {
   correct: boolean;

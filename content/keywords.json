@@ -30,5 +30,17 @@
   "sec.auth.passwords-passkeys": ["password", "passkey", "WebAuthn", "FIDO", "FIDO2", "phishing", "multi-factor", "MFA", "2FA", "usable security", "user study", "credential"],
   "sec.privacy.dp": ["differential privacy", "differentially private", "anonymization", "re-identification", "Laplace", "privacy budget", "tracking", "randomized response", "federated learning"],
   "sec.mlsec.attacks": ["adversarial example", "adversarial attack", "poisoning", "backdoor", "membership inference", "model extraction", "prompt injection", "jailbreak", "LLM agent", "LLM", "large language model", "machine learning model"],
-  "sec.chain.defi-attacks": ["smart contract", "DeFi", "reentrancy", "MEV", "front-running", "sandwich attack", "flash loan", "oracle manipulation", "bridge", "cross-chain", "blockchain", "Ethereum", "Solidity", "AMM"]
+  "sec.chain.defi-attacks": ["smart contract", "DeFi", "reentrancy", "MEV", "front-running", "sandwich attack", "flash loan", "oracle manipulation", "bridge", "cross-chain", "blockchain", "Ethereum", "Solidity", "AMM"],
+  "ml.basics.logistic": ["logistic regression", "cross-entropy", "gradient descent", "binary classifier"],
+  "ml.basics.evaluation": ["false positive", "precision and recall", "F1 score", "data leakage", "concept drift", "class imbalance", "malware detection"],
+  "ml.deep.backprop": ["backpropagation", "neural network", "deep learning", "deep neural network"],
+  "ml.deep.optimizers": ["Adam optimizer", "stochastic gradient descent", "SGD", "learning rate"],
+  "ml.transformers.attention": ["attention mechanism", "self-attention", "transformer"],
+  "ml.transformers.gpt": ["GPT", "perplexity", "language model", "KV cache"],
+  "ml.transformers.diffusion": ["diffusion model", "text-to-image", "generative model", "deepfake", "watermark"],
+  "q.basics.qubits": ["qubit", "quantum circuit", "quantum computing"],
+  "q.basics.entanglement": ["entanglement", "quantum key distribution", "no-cloning", "Bell state"],
+  "q.algo.grover": ["Grover", "quantum search"],
+  "q.algo.shor": ["Shor", "quantum attack", "quantum adversary", "quantum computer"],
+  "q.pqc.lwe": ["post-quantum", "lattice", "LWE", "learning with errors", "Kyber", "ML-KEM", "Dilithium", "ML-DSA", "homomorphic encryption", "FHE"]
 }

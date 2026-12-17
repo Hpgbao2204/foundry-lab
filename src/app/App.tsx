@@ -13,6 +13,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ProblemSetPage } from './pages/ProblemSetPage';
 import { MixedReviewPage } from './pages/MixedReviewPage';
 import { DecoderPage } from './pages/DecoderPage';
+import { TrendPage } from './pages/TrendPage';
 import { PracticePage } from './pages/PracticePage';
 
 const nav = [
@@ -72,6 +73,7 @@ export function App() {
           <Route path="/problem-set/:track/:chapter" element={<ProblemSetPage />} />
           <Route path="/practice/:id" element={<PracticePage />} />
           <Route path="/decoder" element={<DecoderPage />} />
+          <Route path="/trend/:id" element={<TrendPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
           <Route path="/notes" element={<NotesPage />} />
           <Route path="/settings" element={<SettingsPage />} />

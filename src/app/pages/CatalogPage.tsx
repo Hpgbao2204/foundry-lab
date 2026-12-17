@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { getLesson, tracks } from '../../engine/content';
 import { exercisesFor, problemSet } from '../../engine/exercises';
+import { trends } from '../../engine/trends';
+import { TrendStatus } from './TrendPage';
 import { solvedIds } from '../../engine/redo';
 
 export function CatalogPage() {
@@ -18,7 +20,18 @@ export function CatalogPage() {
         <section key={t.id} className="mb-10">
           <h2 className="font-sans text-lg font-semibold">{t.title}</h2>
           <p className="mb-4 font-sans text-sm text-neutral-500">{t.description}</p>
-          {t.chapters.length === 0 && <p className="font-sans text-sm italic text-neutral-500">Coming soon.</p>}
+          {t.id === 'trends' && (
+            <ul className="space-y-3 font-serif">
+              {trends.map((x) => (
+                <li key={x.id}>
+                  <Link to={`/trend/${x.id}`} className="hover:underline">{x.title}</Link>
+                  <div className="font-sans text-sm text-neutral-500">{x.summary}</div>
+                  <TrendStatus t={x} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {t.id !== 'trends' && t.chapters.length === 0 && <p className="font-sans text-sm italic text-neutral-500">Coming soon.</p>}
           {t.chapters.map((c) => {
             const ps = problemSet(t.id, c.id);
             return (

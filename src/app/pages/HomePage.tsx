@@ -28,7 +28,8 @@ export function HomePage() {
     .filter((p) => p.status === 'opened')
     .sort((a, b) => b.openedAt - a.openedAt)
     .map((p) => getLesson(p.lessonId))
-    .filter((l) => l !== undefined);
+    .filter((l) => l !== undefined)
+    .slice(0, 3); // only the most recent, or browsing the catalog floods the page
   const next = nextLesson(read);
   const totalLessons = orderedLessonIds().length;
   const redoDue = data.redo.due

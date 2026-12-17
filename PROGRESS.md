@@ -107,13 +107,18 @@ Display math must be written as `$$` on its own line, then the formula, then `$$
 - **AI trends:** `content/trends/*.md` + `_meta.json`. `verified` means the source titles and arXiv ids were checked on arXiv, not that the papers were read in full. After six months a page shows "needs update".
 - **AI tutor:** `src/tutor/`. The key lives in IndexedDB under `secret:tutorKey`; `backup.ts` never exports or overwrites `secret:*` rows. The worked solution is not sent until the learner has opened it or solved the exercise.
 
-## Known gaps / ideas
+## Scope and what is left
 
+The goal is a **simple personal study site** (user, 2026-12-18). For that goal the build is finished; nothing below is required. Do not add features unless the user asks. The most useful next work is fixing what feels wrong while actually studying.
+
+Optional, only on request:
+
+- Lessons not written: eigen/SVD, calculus for ML.
+- The AI tutor has never run with a real key, so its answer quality is unknown.
 - No Playwright smoke test.
-- Main JS bundle is about 1.16 MB minified (378 kB gzip); lessons, editor and the API SDK load on demand.
-- Not written: eigen/SVD, calculus for ML.
-- Try the AI tutor with a real key and judge the quality of its answers.
-- Easy lessons were skipped on purpose (user's request, 2026-12-18); newer lessons may have only 2–3 level-A exercises.
+- Main JS bundle is about 1.16 MB minified (378 kB gzip); fine for local use.
+
+Easy lessons were skipped on purpose (user's request); newer lessons may have only 2–3 level-A exercises.
 
 ## How to continue in a new chat
 

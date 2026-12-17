@@ -35,16 +35,8 @@ No code changes needed:
 
 The tests check the structure, the A/B/C counts, the glossary, and recompute answers.
 
-## Milestones
+## Status
 
-| | | |
-|---|---|---|
-| M1 | App shell, MDX lessons, glossary, FSRS flashcards | ✅ |
-| M2 | Exercise engine, hint ladder, generators, problem sets | ✅ |
-| M3 | Math content (logic → elliptic curves → probability → linear algebra → statistics) | in progress |
-| M4 | Crypto / ZK track | |
-| M5 | Systems Security track + Paper Decoder | |
-| M6 | Rust runner + katas (2 Rust theory lessons already) | |
-| M7 | Pyodide + ML / DL track | |
-| M8 | Quantum + AI Trends | |
-| M9 | AI Tutor (optional) | |
+All milestones (M1–M9) are built: 65 lessons and 495 exercises in math, crypto/ZK, systems security, Rust, ML and quantum, plus AI trend pages, an offline paper decoder and an optional AI tutor (off by default). Details and known gaps: [PROGRESS.md](PROGRESS.md).
+
+Rust katas need `npm run dev` and either cargo with a linker or WSL. Python exercises download Pyodide on first use.

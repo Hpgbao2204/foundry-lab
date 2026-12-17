@@ -1,3 +1,4 @@
+import { MathText } from './MathText';
 import { createContext, useContext, useId, useState, type ReactNode } from 'react';
 import { lookupTerm } from '../engine/content';
 import type { LessonMeta } from '../content-types';
@@ -28,7 +29,7 @@ export function Why({ children }: P) {
       {lesson?.researchBridge && (
         <p className="border-l-2 border-accent pl-3 text-[0.95em] text-neutral-600 dark:text-neutral-400">
           <span className="font-sans text-xs uppercase tracking-wider">Where it shows up · </span>
-          {lesson.researchBridge}
+          <MathText text={lesson.researchBridge} />
         </p>
       )}
     </Section>

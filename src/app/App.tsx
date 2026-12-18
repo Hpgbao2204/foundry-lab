@@ -14,10 +14,12 @@ import { ProblemSetPage } from './pages/ProblemSetPage';
 import { MixedReviewPage } from './pages/MixedReviewPage';
 import { DecoderPage } from './pages/DecoderPage';
 import { TrendPage } from './pages/TrendPage';
+import { BookIndexPage, ChapterPage } from './pages/BookPage';
 import { PracticePage } from './pages/PracticePage';
 
 const nav = [
   ['/', 'Tonight'],
+  ['/book', 'Book'],
   ['/catalog', 'Catalog'],
   ['/review', 'Flashcards'],
   ['/mixed', 'Mixed review'],
@@ -73,6 +75,8 @@ export function App() {
           <Route path="/problem-set/:track/:chapter" element={<ProblemSetPage />} />
           <Route path="/practice/:id" element={<PracticePage />} />
           <Route path="/decoder" element={<DecoderPage />} />
+          <Route path="/book" element={<BookIndexPage />} />
+          <Route path="/book/:id" element={<ChapterPage />} />
           <Route path="/trend/:id" element={<TrendPage />} />
           <Route path="/glossary" element={<GlossaryPage />} />
           <Route path="/notes" element={<NotesPage />} />

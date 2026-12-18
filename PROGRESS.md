@@ -105,15 +105,27 @@ Display math must be written as `$$` on its own line, then the formula, then `$$
 - **Quantum:** `src/lib/quantum.ts`, `<QuantumLab qubits={2} circuit="H 0; CX 0 1" />`.
 - **Paper Decoder:** keyword lists in `content/keywords.json`.
 - **AI trends:** `content/trends/*.md` + `_meta.json`. `verified` means the source titles and arXiv ids were checked on arXiv, not that the papers were read in full. After six months a page shows "needs update".
+- **Book:** `content/book/*.md` (Vietnamese theory, no exercises) + `_toc.json` (parts, chapters, sources). Routes `/book` and `/book/:id`. `BOOK_CHECKED` in `src/engine/book.ts` is the date the chapters were last compared with their sources. `tests/book.test.ts` checks every chapter exists and recomputes every number in the worked examples. Internal links in `.md` pages go through `MdLink` so they keep the Pages base path.
 - **AI tutor:** `src/tutor/`. The key lives in IndexedDB under `secret:tutorKey`; `backup.ts` never exports or overwrites `secret:*` rows. The worked solution is not sent until the learner has opened it or solved the exercise.
 
 ## Deployment
 
 `.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `master`: https://hpgbao2204.github.io/foundry-lab/. It needs Settings → Pages → Source = "GitHub Actions" once. `BASE_PATH` sets the subpath at build time; `404.html` is a copy of `index.html` so deep links work. Rust katas do not run there. Progress is stored per browser; move it with the JSON backup in Settings.
 
+## The Book (2026-12-18)
+
+The user wants the site to become **their own theory book** on the standards behind their research: theory and formulas, few drills. 14 chapters in 4 parts, each written from the spec itself:
+
+- Key encapsulation: KEM/DHKEM, HPKE (RFC 9180), ML-KEM (FIPS 203).
+- Verifiable randomness and oblivious evaluation: VRF (RFC 9381), OPRF/VOPRF/POPRF (RFC 9497).
+- Credentials: W3C VC/VP 2.0, SD-JWT (RFC 9901), BBS (CFRG draft-16).
+- Ethereum: EIP-191/712, EIP-1559, EIP-4844, ERC-4337, EIP-7702, ERC-8004 (Draft; "EIP-804" does not exist, the user meant 8004).
+
+Ideas for more chapters, only on request: hash-to-curve (RFC 9380), FROST threshold signatures (RFC 9591), OPAQUE (RFC 9807), Privacy Pass, ML-DSA (FIPS 204), DIDs, OpenID4VP, ERC-1271/6492, ERC-7201. Volatile chapters (BBS draft, ERC-8004 draft, blob limits after later forks) need re-checking; bump `BOOK_CHECKED` only after re-reading the sources.
+
 ## Scope and what is left
 
-The goal is a **simple personal study site** (user, 2026-12-18). For that goal the build is finished; nothing below is required. Do not add features unless the user asks. The most useful next work is fixing what feels wrong while actually studying.
+The goal is a **simple personal study site** (user, 2026-12-18), and its main growth path is now the Book. Nothing below is required. Do not add features unless the user asks. The most useful next work is fixing what feels wrong while actually studying.
 
 Optional, only on request:
 

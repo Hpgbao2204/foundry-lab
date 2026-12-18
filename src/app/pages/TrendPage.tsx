@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react';
+import { mdComponents } from '../../widgets/MdLink';
 import { Link, useParams } from 'react-router-dom';
 import { getLesson } from '../../engine/content';
 import { loadTrend, needsUpdate, trends, type Trend } from '../../engine/trends';
@@ -16,7 +17,7 @@ export function TrendStatus({ t }: { t: Trend }) {
 export function TrendPage() {
   const { id = '' } = useParams();
   const t = trends.find((x) => x.id === id);
-  const [Content, setContent] = useState<ComponentType | null>(null);
+  const [Content, setContent] = useState<ComponentType<{ components?: Record<string, unknown> }> | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -36,7 +37,7 @@ export function TrendPage() {
       <h1 className="mt-1 font-sans text-3xl font-semibold leading-tight">{t.title}</h1>
       <p className="mt-2"><TrendStatus t={t} /></p>
       <div className="prose prose-neutral mt-6 max-w-none font-serif prose-headings:font-sans prose-h2:text-lg prose-code:before:content-none prose-code:after:content-none dark:prose-invert prose-pre:bg-neutral-900 prose-pre:text-neutral-200">
-        {Content ? <Content /> : <p className="text-neutral-500">Loading…</p>}
+        {Content ? <Content components={mdComponents} /> : <p className="text-neutral-500">Loading…</p>}
       </div>
 
       <h2 className="mt-10 font-sans text-lg font-semibold">Read next</h2>

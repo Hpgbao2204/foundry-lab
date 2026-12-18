@@ -25,6 +25,7 @@ Study app built milestone by milestone from [SPEC.md](SPEC.md). Current state an
 - `src/generators/` — seeded exercise generators
 - `src/runners/`, `server/rust-runner.mjs`, `rust-katas/` — Python (Pyodide) and Rust code exercises
 - `src/tutor/` — optional AI tutor; its key (`secret:*` settings row) must never reach a backup or a log
+- `content/book/` — the Book: theory chapters (plain `.md`, no exercises) + `_toc.json`; write from the spec itself, put numbers in `tests/book.test.ts`, bump `BOOK_CHECKED` in `src/engine/book.ts` only after re-checking sources
 - `content/trends/` — AI trend pages + `_meta.json` (update `lastReviewed` only after re-checking sources)
 - `src/widgets/` — lesson MDX components, `ExerciseCard` (hint ladder), `MathText`
 - `src/app/pages/` — screens

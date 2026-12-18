@@ -14,7 +14,7 @@ export interface Trend {
 
 export const trends = metaJson as unknown as Trend[];
 
-const pages = import.meta.glob<{ default: ComponentType }>('/content/trends/*.md');
+const pages = import.meta.glob<{ default: ComponentType<{ components?: Record<string, unknown> }> }>('/content/trends/*.md');
 
 export const trendHasPage = (id: string) => `/content/trends/${id}.md` in pages;
 export const loadTrend = async (id: string) => (await pages[`/content/trends/${id}.md`]?.())?.default;

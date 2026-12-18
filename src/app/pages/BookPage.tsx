@@ -1,12 +1,15 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { mdComponents } from '../../widgets/MdLink';
 import { Link, useParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { BOOK_CHECKED, chapters, loadChapter, parts } from '../../engine/book';
+import { bookProgress, markChapterOpened } from '../../engine/bookProgress';
 
 const prose =
   'prose prose-neutral max-w-none font-serif prose-headings:font-sans prose-h2:mt-10 prose-h2:text-xl prose-h3:text-base prose-code:before:content-none prose-code:after:content-none dark:prose-invert prose-pre:bg-neutral-900 prose-pre:text-neutral-200 prose-table:text-sm';
 
 export function BookIndexPage() {
+  const progress = useLiveQuery(bookProgress, []);
   let n = 0;
   return (
     <article className="max-w-read">
@@ -21,8 +24,9 @@ export function BookIndexPage() {
           <ol className="space-y-1.5 font-serif text-lg">
             {p.chapters.map((c) => (
               <li key={c.id}>
-                <span className="mr-2 font-mono text-xs text-neutral-500">{++n}</span>
+                <span className="mr-2 inline-block w-5 font-mono text-xs text-neutral-500">{++n}</span>
                 <Link to={`/book/${c.id}`} className="hover:underline">{c.title}</Link>
+                {progress?.read.has(c.id) && <span className="ml-2 font-sans text-sm text-accent" aria-label="opened">✓</span>}
               </li>
             ))}
           </ol>
@@ -41,6 +45,7 @@ export function ChapterPage() {
   useEffect(() => {
     let alive = true;
     setContent(null);
+    if (chapters.some((x) => x.id === id)) void markChapterOpened(id);
     void loadChapter(id).then((m) => alive && m && setContent(() => m));
     window.scrollTo(0, 0);
     return () => {

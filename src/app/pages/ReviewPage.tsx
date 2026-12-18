@@ -56,7 +56,7 @@ export function ReviewPage() {
       <div className="max-w-read font-sans">
         <h1 className="mb-4 text-3xl font-semibold tracking-tight">Flashcards</h1>
         <p className="text-neutral-500">
-          {done > 0 ? `Done: ${done} cards. ` : ''}No cards due. Read more lessons in the <Link className="underline" to="/catalog">Catalog</Link>.
+          {done > 0 ? `Done: ${done} cards. ` : ''}No cards due. Read more lessons in <Link className="underline" to="/lessons">Lessons</Link>.
         </p>
       </div>
     );

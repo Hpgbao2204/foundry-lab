@@ -96,6 +96,10 @@ Answers in 𝔽_{2^k} are typed as bit strings ("011"); verify fns `gf2MulBits`/
 Hand-computed numbers of the algebra/polynomial/curve/NTT lessons are re-checked in `tests/algebra.test.ts` (probability in `tests/probability.test.ts`).
 Display math must be written as `$$` on its own line, then the formula, then `$$` (single-line `$$…$$` renders inline) — `tests/mdx-lint.test.ts` enforces it.
 
+## Layout (2026-12-18)
+
+The user found nine top-level menu items confusing. The nav now has four places plus a settings gear: **Book** (`/book`), **Lessons** (`/lessons`, old `/catalog` redirects), **Practice** (`/practice`: flashcards due, exercises to redo, weekly mix; badge = cards due) and **Tools** (`/tools`: glossary, notes, paper decoder, AI trends). Sub-pages light up their section (`nav` prefixes in `App.tsx`). Home has three blocks: Continue (last book chapter + current lesson), Practice today, Library (Book and Lessons). Book progress (`book:last`, `book:read`) is stored in the settings table by `src/engine/bookProgress.ts`, so it is in the backup; the contents page marks opened chapters with ✓.
+
 ## How the newer parts work
 
 - **Authoring:** lessons can be drafted as one `.les` file (`drafts/`, git-ignored) and compiled by `scripts/author.mjs` into MDX + exercises + glossary + graph. The committed MDX/JSON is the source of truth.

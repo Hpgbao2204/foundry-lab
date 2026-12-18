@@ -20,7 +20,7 @@ export function MixedReviewPage() {
       </p>
       {list.length === 0 ? (
         <p className="mt-6 font-sans text-neutral-500">
-          Read a lesson first (press “Mark as read” at the end). <Link className="underline" to="/catalog">Catalog</Link>
+          Read a lesson first (press “Mark as read” at the end). <Link className="underline" to="/lessons">Lessons</Link>
         </p>
       ) : (
         list.map((ex, i) => <ExerciseCard key={ex.id} exercise={ex} index={i} initialSeed={ex.generator ? hashString(week + ex.id) : 0} />)

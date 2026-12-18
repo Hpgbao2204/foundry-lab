@@ -24,7 +24,7 @@ export function PracticePage() {
       {/* generator exercises get a different seed on every redo (seed = attempts so far) */}
       <ExerciseCard exercise={hit.ex} initialSeed={hit.ex.generator ? attempts + 1 : 0} />
       <p className="font-sans text-sm">
-        <Link to="/" className="underline">← Tonight</Link>
+        <Link to="/practice" className="underline">← Practice</Link>
       </p>
     </div>
   );

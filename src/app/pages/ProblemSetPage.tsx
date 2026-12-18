@@ -21,7 +21,7 @@ export function ProblemSetPage() {
         <ExerciseCard key={ex.id} exercise={ex} index={i} initialSeed={ex.generator ? i + 1 + Math.floor(Date.now() / 86_400_000) : 0} />
       ))}
       <p className="mt-8 font-sans text-sm">
-        <Link to="/catalog" className="underline">← Catalog</Link>
+        <Link to="/lessons" className="underline">← Lessons</Link>
       </p>
     </div>
   );

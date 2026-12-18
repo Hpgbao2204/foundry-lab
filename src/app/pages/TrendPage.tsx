@@ -55,7 +55,7 @@ export function TrendPage() {
           <li key={l}><Link className="hover:underline" to={`/lesson/${l}`}>{getLesson(l)?.title ?? l}</Link></li>
         ))}
       </ul>
-      <p className="mt-10 font-sans text-sm"><Link className="underline" to="/catalog">← Catalog</Link></p>
+      <p className="mt-10 font-sans text-sm"><Link className="underline" to="/tools">← Tools</Link></p>
     </article>
   );
 }

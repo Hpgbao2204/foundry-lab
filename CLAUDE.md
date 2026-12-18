@@ -28,7 +28,7 @@ Study app built milestone by milestone from [SPEC.md](SPEC.md). Current state an
 - `content/book/` — the Book: theory chapters (plain `.md`, no exercises) + `_toc.json`; write from the spec itself, put numbers in `tests/book.test.ts`, bump `BOOK_CHECKED` in `src/engine/book.ts` only after re-checking sources
 - `content/trends/` — AI trend pages + `_meta.json` (update `lastReviewed` only after re-checking sources)
 - `src/widgets/` — lesson MDX components, `ExerciseCard` (hint ladder), `MathText`
-- `src/app/pages/` — screens
+- `src/app/pages/` — screens; nav has four sections (Book, Lessons, Practice, Tools) + settings, defined in `src/app/App.tsx`
 
 ## Git
 

@@ -164,3 +164,17 @@ describe('book numbers', () => {
     expect(25000 - 12500).toBe(12500);
   });
 });
+
+describe('book progress', () => {
+  it('remembers the last chapter and every chapter opened', async () => {
+    const { db } = await import('../src/db/db');
+    const { bookProgress, markChapterOpened } = await import('../src/engine/bookProgress');
+    await db.settings.bulkDelete(['book:last', 'book:read']);
+    await markChapterOpened('hpke');
+    await markChapterOpened('vrf');
+    await markChapterOpened('hpke');
+    const p = await bookProgress();
+    expect(p.last).toBe('hpke');
+    expect([...p.read]).toEqual(['hpke', 'vrf']);
+  });
+});

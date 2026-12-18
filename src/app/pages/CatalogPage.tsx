@@ -3,8 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { getLesson, tracks } from '../../engine/content';
 import { exercisesFor, problemSet } from '../../engine/exercises';
-import { trends } from '../../engine/trends';
-import { TrendStatus } from './TrendPage';
 import { solvedIds } from '../../engine/redo';
 
 export function CatalogPage() {
@@ -15,23 +13,15 @@ export function CatalogPage() {
 
   return (
     <div className="max-w-read">
-      <h1 className="mb-8 font-sans text-3xl font-semibold tracking-tight">Catalog</h1>
-      {tracks.map((t) => (
+      <h1 className="font-sans text-3xl font-semibold tracking-tight">Lessons</h1>
+      <p className="mb-8 mt-2 font-serif text-neutral-600 dark:text-neutral-400">
+        Bài học ngắn, mỗi bài khoảng 10 phút, có bài tập và hint. Đọc xong bấm “Mark as read” để thêm flashcard vào Practice.
+      </p>
+      {tracks.filter((t) => t.id !== 'trends').map((t) => (
         <section key={t.id} className="mb-10">
           <h2 className="font-sans text-lg font-semibold">{t.title}</h2>
           <p className="mb-4 font-sans text-sm text-neutral-500">{t.description}</p>
-          {t.id === 'trends' && (
-            <ul className="space-y-3 font-serif">
-              {trends.map((x) => (
-                <li key={x.id}>
-                  <Link to={`/trend/${x.id}`} className="hover:underline">{x.title}</Link>
-                  <div className="font-sans text-sm text-neutral-500">{x.summary}</div>
-                  <TrendStatus t={x} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {t.id !== 'trends' && t.chapters.length === 0 && <p className="font-sans text-sm italic text-neutral-500">Coming soon.</p>}
+          {t.chapters.length === 0 && <p className="font-sans text-sm italic text-neutral-500">Coming soon.</p>}
           {t.chapters.map((c) => {
             const ps = problemSet(t.id, c.id);
             return (

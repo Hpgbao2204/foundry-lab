@@ -2,35 +2,197 @@
   {
     "part": "Key encapsulation",
     "chapters": [
-      { "id": "kem", "title": "KEM: the shape of modern key exchange", "sources": [["RFC 9180 §4 (KEM interface, DHKEM)", "https://www.rfc-editor.org/rfc/rfc9180.html#section-4"]] },
-      { "id": "hpke", "title": "HPKE (RFC 9180)", "sources": [["RFC 9180: Hybrid Public Key Encryption", "https://www.rfc-editor.org/rfc/rfc9180.html"]] },
-      { "id": "ml-kem", "title": "ML-KEM (FIPS 203)", "sources": [["FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard", "https://doi.org/10.6028/NIST.FIPS.203"]] }
+      {
+        "id": "kem",
+        "title": "KEM: the shape of modern key exchange",
+        "sources": [
+          [
+            "RFC 9180 §4 (KEM interface, DHKEM)",
+            "https://www.rfc-editor.org/rfc/rfc9180.html#section-4"
+          ]
+        ]
+      },
+      {
+        "id": "hpke",
+        "title": "HPKE (RFC 9180)",
+        "sources": [
+          [
+            "RFC 9180: Hybrid Public Key Encryption",
+            "https://www.rfc-editor.org/rfc/rfc9180.html"
+          ]
+        ]
+      },
+      {
+        "id": "ml-kem",
+        "title": "ML-KEM (FIPS 203)",
+        "sources": [
+          [
+            "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+            "https://doi.org/10.6028/NIST.FIPS.203"
+          ]
+        ]
+      }
     ]
   },
   {
     "part": "Verifiable randomness and oblivious evaluation",
     "chapters": [
-      { "id": "vrf", "title": "VRF (RFC 9381)", "sources": [["RFC 9381: Verifiable Random Functions", "https://www.rfc-editor.org/rfc/rfc9381.html"]] },
-      { "id": "oprf", "title": "OPRF, VOPRF, POPRF (RFC 9497)", "sources": [["RFC 9497: Oblivious Pseudorandom Functions using Prime-Order Groups", "https://www.rfc-editor.org/rfc/rfc9497.html"]] }
+      {
+        "id": "vrf",
+        "title": "VRF (RFC 9381)",
+        "sources": [
+          [
+            "RFC 9381: Verifiable Random Functions",
+            "https://www.rfc-editor.org/rfc/rfc9381.html"
+          ]
+        ]
+      },
+      {
+        "id": "oprf",
+        "title": "OPRF, VOPRF, POPRF (RFC 9497)",
+        "sources": [
+          [
+            "RFC 9497: Oblivious Pseudorandom Functions using Prime-Order Groups",
+            "https://www.rfc-editor.org/rfc/rfc9497.html"
+          ]
+        ]
+      }
     ]
   },
   {
     "part": "Credentials",
     "chapters": [
-      { "id": "vc-vp", "title": "Verifiable Credentials and Presentations (W3C VC 2.0)", "sources": [["W3C Verifiable Credentials Data Model v2.0 (Recommendation, 15 May 2025)", "https://www.w3.org/TR/vc-data-model-2.0/"]] },
-      { "id": "sd-jwt", "title": "SD-JWT (RFC 9901)", "sources": [["RFC 9901: Selective Disclosure for JSON Web Tokens", "https://www.rfc-editor.org/rfc/rfc9901.html"]] },
-      { "id": "bbs", "title": "BBS signatures (CFRG draft)", "sources": [["draft-irtf-cfrg-bbs-signatures-16", "https://datatracker.ietf.org/doc/draft-irtf-cfrg-bbs-signatures/"]] }
+      {
+        "id": "did",
+        "title": "Decentralized Identifiers (W3C DID)",
+        "sources": [
+          [
+            "W3C DID v1.0 (Recommendation, 19 July 2022)",
+            "https://www.w3.org/TR/did-core/"
+          ],
+          [
+            "W3C DID v1.1 (Candidate Recommendation Draft, 16 December 2026)",
+            "https://www.w3.org/TR/did-1.1/"
+          ],
+          [
+            "did:web method (W3C CCG)",
+            "https://w3c-ccg.github.io/did-method-web/"
+          ],
+          [
+            "did:key method v0.9 (W3C CCG)",
+            "https://w3c-ccg.github.io/did-key-spec/"
+          ]
+        ]
+      },
+      {
+        "id": "vc-vp",
+        "title": "Verifiable Credentials and Presentations (W3C VC 2.0)",
+        "sources": [
+          [
+            "W3C Verifiable Credentials Data Model v2.0 (Recommendation, 15 May 2025)",
+            "https://www.w3.org/TR/vc-data-model-2.0/"
+          ]
+        ]
+      },
+      {
+        "id": "sd-jwt",
+        "title": "SD-JWT (RFC 9901)",
+        "sources": [
+          [
+            "RFC 9901: Selective Disclosure for JSON Web Tokens",
+            "https://www.rfc-editor.org/rfc/rfc9901.html"
+          ]
+        ]
+      },
+      {
+        "id": "bbs",
+        "title": "BBS signatures (CFRG draft)",
+        "sources": [
+          [
+            "draft-irtf-cfrg-bbs-signatures-16",
+            "https://datatracker.ietf.org/doc/draft-irtf-cfrg-bbs-signatures/"
+          ]
+        ]
+      },
+      {
+        "id": "openid4vp",
+        "title": "OpenID for Verifiable Presentations (OpenID4VP 1.0)",
+        "sources": [
+          [
+            "OpenID for Verifiable Presentations 1.0 (Final, 9 July 2025)",
+            "https://openid.net/specs/openid-4-verifiable-presentations-1_0.html"
+          ]
+        ]
+      }
     ]
   },
   {
     "part": "Ethereum standards",
     "chapters": [
-      { "id": "eip-712", "title": "Signing data: EIP-191 and EIP-712", "sources": [["EIP-191", "https://eips.ethereum.org/EIPS/eip-191"], ["EIP-712", "https://eips.ethereum.org/EIPS/eip-712"]] },
-      { "id": "eip-1559", "title": "Fee market: EIP-1559", "sources": [["EIP-1559", "https://eips.ethereum.org/EIPS/eip-1559"]] },
-      { "id": "eip-4844", "title": "Blobs and KZG: EIP-4844", "sources": [["EIP-4844", "https://eips.ethereum.org/EIPS/eip-4844"]] },
-      { "id": "erc-4337", "title": "Account abstraction: ERC-4337", "sources": [["ERC-4337", "https://eips.ethereum.org/EIPS/eip-4337"]] },
-      { "id": "eip-7702", "title": "Code for EOAs: EIP-7702", "sources": [["EIP-7702", "https://eips.ethereum.org/EIPS/eip-7702"]] },
-      { "id": "erc-8004", "title": "Trustless agents: ERC-8004", "sources": [["ERC-8004 (Draft)", "https://eips.ethereum.org/EIPS/eip-8004"]] }
+      {
+        "id": "eip-712",
+        "title": "Signing data: EIP-191 and EIP-712",
+        "sources": [
+          [
+            "EIP-191",
+            "https://eips.ethereum.org/EIPS/eip-191"
+          ],
+          [
+            "EIP-712",
+            "https://eips.ethereum.org/EIPS/eip-712"
+          ]
+        ]
+      },
+      {
+        "id": "eip-1559",
+        "title": "Fee market: EIP-1559",
+        "sources": [
+          [
+            "EIP-1559",
+            "https://eips.ethereum.org/EIPS/eip-1559"
+          ]
+        ]
+      },
+      {
+        "id": "eip-4844",
+        "title": "Blobs and KZG: EIP-4844",
+        "sources": [
+          [
+            "EIP-4844",
+            "https://eips.ethereum.org/EIPS/eip-4844"
+          ]
+        ]
+      },
+      {
+        "id": "erc-4337",
+        "title": "Account abstraction: ERC-4337",
+        "sources": [
+          [
+            "ERC-4337",
+            "https://eips.ethereum.org/EIPS/eip-4337"
+          ]
+        ]
+      },
+      {
+        "id": "eip-7702",
+        "title": "Code for EOAs: EIP-7702",
+        "sources": [
+          [
+            "EIP-7702",
+            "https://eips.ethereum.org/EIPS/eip-7702"
+          ]
+        ]
+      },
+      {
+        "id": "erc-8004",
+        "title": "Trustless agents: ERC-8004",
+        "sources": [
+          [
+            "ERC-8004 (Draft)",
+            "https://eips.ethereum.org/EIPS/eip-8004"
+          ]
+        ]
+      }
     ]
   }
 ]

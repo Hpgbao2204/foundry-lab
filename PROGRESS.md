@@ -114,14 +114,14 @@ Display math must be written as `$$` on its own line, then the formula, then `$$
 
 ## The Book (2026-12-18)
 
-The user wants the site to become **their own theory book** on the standards behind their research: theory and formulas, few drills. 14 chapters in 4 parts, each written from the spec itself:
+The user wants the site to become **their own theory book** on the standards behind their research: theory and formulas, few drills. 16 chapters in 4 parts, each written from the spec itself:
 
 - Key encapsulation: KEM/DHKEM, HPKE (RFC 9180), ML-KEM (FIPS 203).
 - Verifiable randomness and oblivious evaluation: VRF (RFC 9381), OPRF/VOPRF/POPRF (RFC 9497).
-- Credentials: W3C VC/VP 2.0, SD-JWT (RFC 9901), BBS (CFRG draft-16).
+- Credentials: W3C DID (v1.0 Rec, v1.1 draft; did:web, did:key), W3C VC/VP 2.0, SD-JWT (RFC 9901), BBS (CFRG draft-16), OpenID4VP 1.0 (Final).
 - Ethereum: EIP-191/712, EIP-1559, EIP-4844, ERC-4337, EIP-7702, ERC-8004 (Draft; "EIP-804" does not exist, the user meant 8004).
 
-Ideas for more chapters, only on request: hash-to-curve (RFC 9380), FROST threshold signatures (RFC 9591), OPAQUE (RFC 9807), Privacy Pass, ML-DSA (FIPS 204), DIDs, OpenID4VP, ERC-1271/6492, ERC-7201. Volatile chapters (BBS draft, ERC-8004 draft, blob limits after later forks) need re-checking; bump `BOOK_CHECKED` only after re-reading the sources.
+Ideas for more chapters, only on request: hash-to-curve (RFC 9380), FROST threshold signatures (RFC 9591), OPAQUE (RFC 9807), Privacy Pass, ML-DSA (FIPS 204), OpenID4VCI, SD-JWT VC, ISO mdoc, ERC-1271/6492, ERC-7201. Volatile chapters (BBS draft, ERC-8004 draft, blob limits after later forks, DID v1.1 still a draft) need re-checking; bump `BOOK_CHECKED` only after re-reading the sources.
 
 ## Scope and what is left
 

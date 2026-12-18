@@ -130,6 +130,35 @@ describe('book numbers', () => {
     expect(32 + 32 + 32 + 48 + 48).toBe(192);
   });
 
+  it('did:key prefixes and did:web URLs (did)', () => {
+    const ALPHA = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    const b58 = (bytes: number[]) => {
+      let n = bytes.reduce((a, b) => a * 256n + BigInt(b), 0n);
+      let out = '';
+      while (n > 0n) { out = ALPHA[Number(n % 58n)] + out; n /= 58n; }
+      for (const b of bytes) { if (b !== 0) break; out = '1' + out; }
+      return out;
+    };
+    const cases: [number[], number, number, string][] = [
+      [[0xed, 0x01], 32, 0, 'z6Mk'],
+      [[0xe7, 0x01], 33, 2, 'zQ3s'],
+      [[0x80, 0x24], 33, 2, 'zDn'],
+    ];
+    for (const [prefix, len, first, want] of cases)
+      for (const fill of [0, 0x5a, 0xff]) {
+        const key = Array(len).fill(fill);
+        if (len === 33) key[0] = fill > 0x80 ? 3 : first; // compressed point starts with 02 or 03
+        expect('z' + b58([...prefix, ...key]), `${want} fill ${fill}`).toMatch(new RegExp('^' + want));
+      }
+    const web = (did: string) => {
+      const parts = did.replace(/^did:web:/, '').split(':').map(decodeURIComponent);
+      return 'https://' + (parts.length === 1 ? parts[0] + '/.well-known' : parts.join('/')) + '/did.json';
+    };
+    expect(web('did:web:w3c-ccg.github.io')).toBe('https://w3c-ccg.github.io/.well-known/did.json');
+    expect(web('did:web:w3c-ccg.github.io:user:alice')).toBe('https://w3c-ccg.github.io/user/alice/did.json');
+    expect(web('did:web:example.com%3A3000:user:alice')).toBe('https://example.com:3000/user/alice/did.json');
+  });
+
   it('EIP-7702 delegation indicator is 23 bytes', () => {
     expect(3 + 20).toBe(23);
     expect(25000 - 12500).toBe(12500);
